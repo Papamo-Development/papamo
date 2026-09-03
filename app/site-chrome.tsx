@@ -1,0 +1,25 @@
+import Link from "next/link";
+
+export function Wordmark({ light = true }: { light?: boolean }) {
+  return <Link className={`wordmark ${light ? "wordmark--light" : ""}`} href="/" aria-label="Papamo Software home"><span>PAPA</span><span>MO</span><small>SOFTWARE</small></Link>;
+}
+
+export function SiteHeader({ dark = false }: { dark?: boolean }) {
+  return (
+    <header className={`site-header shell ${dark ? "site-header--dark" : ""}`}>
+      <Wordmark light={!dark} />
+      <nav aria-label="Main navigation"><Link href="/#releases">Releases</Link><a href="https://github.com/keenplify" target="_blank" rel="noreferrer">GitHub ↗</a></nav>
+    </header>
+  );
+}
+
+export function SiteFooter() {
+  return (
+    <footer className="site-footer"><div className="shell site-footer__grid">
+      <Wordmark />
+      <p>Software by Papamo.<br />Made in the Philippines.</p>
+      <div className="site-footer__links"><Link href="/16competitive">1.6 Competitive</Link><a href="https://github.com/keenplify" target="_blank" rel="noreferrer">GitHub ↗</a></div>
+      <p className="copyright">© {new Date().getFullYear()} Papamo Software</p>
+    </div></footer>
+  );
+}
