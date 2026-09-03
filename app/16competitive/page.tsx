@@ -3,7 +3,12 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 
-export const metadata: Metadata = { title: "1.6 Competitive", description: "Classic aim. Modern competition. A matchmaking launcher for Counter-Strike 1.6 on Windows and Linux." };
+export const metadata: Metadata = {
+  title: "1.6 Competitive",
+  description: "Classic aim. Modern competition. A matchmaking launcher for Counter-Strike 1.6 on Windows and Linux.",
+  alternates: { canonical: "/16competitive" },
+  openGraph: { url: "https://papamo.dev/16competitive" },
+};
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
 export default function CompetitivePage() {
