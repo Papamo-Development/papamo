@@ -24,7 +24,7 @@ export default function Home() {
         <div className="shell manifesto__grid">
           <p className="eyebrow">The short version</p>
           <div>
-            <h2>Gawa lang.<br />Ship agad.</h2>
+            <h2>Who made it?<br />Papamo.</h2>
             <p>Papamo is a tiny independent software studio from the Philippines. No grand thesis. We release useful tools, good games, and the occasional weird idea that refused to leave us alone.</p>
           </div>
         </div>
