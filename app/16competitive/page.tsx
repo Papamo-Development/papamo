@@ -48,9 +48,8 @@ export default function CompetitivePage() {
         <div className="download-options">
           <Link href="/16competitive/download/windows"><span><b>Windows</b><small>64-bit · .exe installer</small></span><Arrow /></Link>
           <Link href="/16competitive/download/linux"><span><b>Linux</b><small>64-bit · AppImage</small></span><Arrow /></Link>
-          <a href="https://github.com/keenplify/16competitive-client/releases" target="_blank" rel="noreferrer"><span><b>All releases</b><small>GitHub · checksums &amp; other formats</small></span><Arrow /></a>
         </div>
-        <p className="download-note">The platform links always resolve to the newest GitHub release, even when versioned filenames change.</p>
+        <p className="download-note">The platform links always resolve to the newest published release, even when versioned filenames change.</p>
       </div></section>
       <div className="back-strip"><div className="shell"><Link href="/">← More from Papamo Software</Link><span>Software by Papamo</span></div></div>
       <SiteFooter />

@@ -56,7 +56,7 @@ export default function Home() {
           <p className="eyebrow">What’s next?</p>
           <h2>Could be useful.<br />Could be unhinged.</h2>
           <p className="callout__note">That’s the fun part.<br />Follow the builds, not the roadmap.</p>
-          <a className="button button--dark" href="https://github.com/keenplify" target="_blank" rel="noreferrer">Find us on GitHub <Arrow /></a>
+          <Link className="button button--dark" href="/16competitive">See our first release <Arrow /></Link>
         </div>
       </section>
       <SiteFooter />
