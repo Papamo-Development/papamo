@@ -92,6 +92,18 @@ a { color:inherit; text-decoration:none; }
 .product-stats div:nth-child(2) { padding-left:24px; }
 .product-stats strong { font-size:44px; letter-spacing:-.06em; }
 .product-stats span { font-family:var(--font-mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; }
+.leaderboard { padding:140px 0; background:#080b10; color:#eee; }
+.leaderboard__grid { display:grid; grid-template-columns:.75fr 1.25fr; gap:70px; align-items:start; }
+.leaderboard h2 { margin:0; font-size:clamp(54px,7vw,112px); font-weight:950; line-height:.82; letter-spacing:-.075em; text-transform:uppercase; }
+.leaderboard__grid>div:last-child>p { max-width:520px; margin:0 0 42px; color:#9299a3; font-size:17px; line-height:1.6; }
+.leaderboard-table { border-top:1px solid #3c4550; }
+.leaderboard-table__head,.leaderboard-table__row { display:grid; grid-template-columns:90px 1fr 110px; align-items:center; gap:20px; }
+.leaderboard-table__head { padding:15px 0; color:#8b96a3; font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:.12em; text-transform:uppercase; }
+.leaderboard-table__head span:last-child,.leaderboard-table__row b { text-align:right; }
+.leaderboard-table__row { min-height:62px; border-top:1px solid #252b33; font-size:17px; }
+.leaderboard-table__row strong { color:var(--blue); font-family:var(--font-mono); font-size:13px; }
+.leaderboard-table__row b { font-family:var(--font-mono); font-size:14px; }
+.leaderboard-loading,.leaderboard-error { margin:0; padding:22px 0; border-top:1px solid #3c4550; color:#9299a3; font-size:15px!important; }
 .product-showcase { padding:140px 0; overflow:hidden; }
 .product-showcase--blue { background:#1fb8ef; color:#061017; }
 .product-showcase--dark { background:#080b10; color:#eee; }
@@ -128,8 +140,8 @@ a { color:inherit; text-decoration:none; }
   .home-hero__image { object-position:62% center; }
   .site-header { height:76px; }
   .site-header nav { gap:18px; }
-  .manifesto,.releases,.product-intro,.product-showcase,.download-panel { padding:90px 0; }
-  .manifesto__grid,.callout__grid,.product-intro__grid,.showcase-grid,.showcase-grid--reverse,.download-panel__grid { grid-template-columns:1fr; }
+  .manifesto,.releases,.product-intro,.leaderboard,.product-showcase,.download-panel { padding:90px 0; }
+  .manifesto__grid,.callout__grid,.product-intro__grid,.leaderboard__grid,.showcase-grid,.showcase-grid--reverse,.download-panel__grid { grid-template-columns:1fr; }
   .manifesto__grid>div>p { margin-left:0; }
   .release-card { grid-template-columns:1fr; }
   .release-card__visual { min-height:430px; }

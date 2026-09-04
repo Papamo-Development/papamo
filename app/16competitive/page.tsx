@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 
 export const metadata: Metadata = {
@@ -11,6 +12,60 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image" },
 };
 const Arrow = () => <span aria-hidden="true">↗</span>;
+
+type LeaderboardEntry = {
+  rank: number;
+  username: string;
+  mmr: number;
+};
+
+type Leaderboard = {
+  generatedAt: string;
+  refreshAt: string;
+  entries: LeaderboardEntry[];
+};
+
+async function getLeaderboard(): Promise<Leaderboard | null> {
+  try {
+    const response = await fetch("https://16competitive.papamo.dev/leaderboard/top-mmr", {
+      next: { revalidate: 1800 },
+    });
+
+    if (!response.ok) throw new Error(`Leaderboard request failed: ${response.status}`);
+
+    const leaderboard: Leaderboard = await response.json();
+    if (!Array.isArray(leaderboard.entries)) throw new Error("Invalid leaderboard response");
+
+    return leaderboard;
+  } catch {
+    return null;
+  }
+}
+
+async function LeaderboardTable() {
+  const leaderboard = await getLeaderboard();
+
+  if (!leaderboard) {
+    return <p className="leaderboard-error">Leaderboard is temporarily unavailable. Please check back soon.</p>;
+  }
+
+  return (
+    <div className="leaderboard-table" role="table" aria-label="Top MMR leaderboard">
+      <div className="leaderboard-table__head" role="row">
+        <span role="columnheader">Rank</span><span role="columnheader">Player</span><span role="columnheader">MMR</span>
+      </div>
+      {leaderboard.entries.map((entry) => (
+        <div className="leaderboard-table__row" role="row" key={`${entry.rank}-${entry.username}`}>
+          <strong role="cell">#{entry.rank}</strong><span role="cell">{entry.username}</span><b role="cell">{entry.mmr.toLocaleString()}</b>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function LeaderboardFallback() {
+  return <p className="leaderboard-loading">Loading the leaderboard…</p>;
+}
 
 export default function CompetitivePage() {
   return (
@@ -32,6 +87,11 @@ export default function CompetitivePage() {
         <p className="eyebrow">Built for the 1.6 player</p>
         <div><h2>The old feeling.<br />A better front door.</h2><p>Keep the movement, the recoil, and the maps you know. Add a clean way to find matches, bring a party, track your history, and manage your loadout.</p></div>
         <div className="product-stats"><div><strong>5v5</strong><span>Competitive play</span></div><div><strong>2</strong><span>Desktop platforms</span></div><div><strong>1.6</strong><span>Still undefeated</span></div></div>
+      </div></section>
+
+      <section className="leaderboard"><div className="shell leaderboard__grid">
+        <div><p className="eyebrow eyebrow--blue">Top players</p><h2>Climb the<br />ladder.</h2></div>
+        <div><p>See the ten highest-rated players in 1.6 Competitive. Your next match could put you on the board.</p><Suspense fallback={<LeaderboardFallback />}><LeaderboardTable /></Suspense></div>
       </div></section>
 
       <section className="product-showcase product-showcase--blue"><div className="shell showcase-grid">
