@@ -8,6 +8,7 @@ export const metadata: Metadata = {
   description: "Classic aim. Modern competition. A matchmaking launcher for Counter-Strike 1.6 on Windows and Linux.",
   alternates: { canonical: "/16competitive" },
   openGraph: { url: "https://papamo.dev/16competitive" },
+  twitter: { card: "summary_large_image" },
 };
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
