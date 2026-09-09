@@ -3,8 +3,10 @@
   inset: 0;
   z-index: 99999;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 22px;
   overflow: hidden;
   background: #050505;
   color: #f4f1e8;
@@ -29,12 +31,9 @@
 }
 
 .papamo-intro__roller {
-  position: absolute;
-  left: 50%;
-  bottom: 7vh;
+  position: relative;
   width: min(100% - 48px, 760px);
   height: 42px;
-  transform: translateX(-50%);
   overflow: hidden;
   font-family: var(--font-mono), monospace;
   font-size: 14px;
