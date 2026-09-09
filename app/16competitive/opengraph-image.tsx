@@ -5,6 +5,7 @@ export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
 const dustBackground = "https://papamo.dev/images/16competitive/dust.jpg";
+const competitiveLogo = "https://raw.githubusercontent.com/keenplify/16competitive-client/main/src/renderer/public/favicon.svg";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -83,12 +84,21 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", marginTop: 76 }}>
-          <div style={{ display: "flex", alignItems: "flex-end" }}>
-            <span style={{ color: "#ffbf00", fontSize: 112, fontWeight: 900, lineHeight: 0.78, letterSpacing: "-10px", textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>1.6</span>
-            <span style={{ marginLeft: 25, fontSize: 68, fontWeight: 900, lineHeight: 0.82, letterSpacing: "-3px", textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>COMPETITIVE</span>
-          </div>
-          <div style={{ display: "flex", marginTop: 42, fontSize: 47, fontWeight: 900, letterSpacing: "-2px", textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>CLASSIC AIM. MODERN COMPETITION.</div>
+        <div style={{ display: "flex", flexDirection: "column", marginTop: 46 }}>
+          <img
+            src={competitiveLogo}
+            alt="1.6 Competitive"
+            width="210"
+            height="210"
+            style={{
+              width: 210,
+              height: 210,
+              objectFit: "contain",
+              filter: "brightness(0) invert(1)",
+              opacity: 0.98,
+            }}
+          />
+          <div style={{ display: "flex", marginTop: 24, fontSize: 47, fontWeight: 900, letterSpacing: "-2px", textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>CLASSIC AIM. MODERN COMPETITION.</div>
         </div>
 
         <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 23, borderTop: "2px solid rgba(255,255,255,0.28)" }}>
