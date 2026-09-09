@@ -6,7 +6,7 @@ import { SiteFooter, SiteHeader } from "../site-chrome";
 
 export const metadata: Metadata = {
   title: "1.6 Competitive",
-  description: "Classic aim. Modern competition. A matchmaking launcher for Counter-Strike 1.6 on Windows and Linux.",
+  description: "Classic aim. Modern competition. Counter-Strike 1.6 matchmaking on Windows and Linux, now with SEA and Europe East servers.",
   alternates: { canonical: "/16competitive" },
   openGraph: { url: "https://papamo.dev/16competitive" },
   twitter: { card: "summary_large_image" },
@@ -142,16 +142,16 @@ export default function CompetitivePage() {
           <div className="product-lockup"><strong>1.6</strong><span>COMPETITIVE</span></div>
           <p className="eyebrow eyebrow--light">1.6 Competitive by Papamo</p>
           <h1>Classic aim.<br />Modern competition.</h1>
-          <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and get into the action.</p>
+          <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue on SEA or Europe East servers.</p>
           <div className="product-actions"><Link className="button button--gold" href="/16competitive/download/windows">Download for Windows <Arrow /></Link><Link className="button button--ghost" href="/16competitive/download/linux">Linux AppImage <Arrow /></Link></div>
-          <p className="requirement">Free download · Counter-Strike 1.6 required</p>
+          <p className="requirement">Free download · SEA + Europe East servers · Counter-Strike 1.6 required</p>
         </div>
       </section>
 
       <section className="product-intro"><div className="shell product-intro__grid">
         <p className="eyebrow">Built for the 1.6 player</p>
-        <div><h2>The old feeling.<br />A better front door.</h2><p>Keep the movement, the recoil, and the maps you know. Add a clean way to find matches, bring a party, track your history, and manage your loadout.</p></div>
-        <div className="product-stats"><div><strong>5v5</strong><span>Competitive play</span></div><div><strong>2</strong><span>Desktop platforms</span></div><div><strong>1.6</strong><span>Still undefeated</span></div></div>
+        <div><h2>The old feeling.<br />A better front door.</h2><p>Keep the movement, the recoil, and the maps you know. Add a clean way to find matches across SEA and Europe East, bring a party, track your history, and manage your loadout.</p></div>
+        <div className="product-stats"><div><strong>5v5</strong><span>Competitive play</span></div><div><strong>SEA + EU East</strong><span>Regional servers</span></div><div><strong>1.6</strong><span>Still undefeated</span></div></div>
       </div></section>
 
       <section className="leaderboard"><div className="shell leaderboard__grid">
