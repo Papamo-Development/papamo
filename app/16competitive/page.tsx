@@ -42,6 +42,28 @@ async function getLeaderboard(): Promise<Leaderboard | null> {
   }
 }
 
+function formatLeaderboardTimestamp(value: string): string {
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "Unknown";
+
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZoneName: "short",
+  }).format(date);
+}
+
+function podiumClass(rank: number): string {
+  if (rank === 1) return " leaderboard-table__row--gold";
+  if (rank === 2) return " leaderboard-table__row--silver";
+  if (rank === 3) return " leaderboard-table__row--bronze";
+  return "";
+}
+
 async function LeaderboardTable() {
   const leaderboard = await getLeaderboard();
 
@@ -50,15 +72,22 @@ async function LeaderboardTable() {
   }
 
   return (
-    <div className="leaderboard-table" role="table" aria-label="Top MMR leaderboard">
-      <div className="leaderboard-table__head" role="row">
-        <span role="columnheader">Rank</span><span role="columnheader">Player</span><span role="columnheader">MMR</span>
-      </div>
-      {leaderboard.entries.map((entry) => (
-        <div className="leaderboard-table__row" role="row" key={`${entry.rank}-${entry.username}`}>
-          <strong role="cell">#{entry.rank}</strong><span role="cell">{entry.username}</span><b role="cell">{entry.mmr.toLocaleString()}</b>
+    <div className="leaderboard-data">
+      <div className="leaderboard-table" role="table" aria-label="Top MMR leaderboard">
+        <div className="leaderboard-table__head" role="row">
+          <span role="columnheader">Rank</span><span role="columnheader">Player</span><span role="columnheader">MMR</span>
         </div>
-      ))}
+        {leaderboard.entries.map((entry) => (
+          <div className={`leaderboard-table__row${podiumClass(entry.rank)}`} role="row" key={`${entry.rank}-${entry.username}`}>
+            <strong role="cell">#{entry.rank}</strong><span role="cell">{entry.username}</span><b role="cell">{entry.mmr.toLocaleString()}</b>
+          </div>
+        ))}
+      </div>
+      <p className="leaderboard-refresh">
+        Updated <time dateTime={leaderboard.generatedAt}>{formatLeaderboardTimestamp(leaderboard.generatedAt)}</time>
+        <span aria-hidden="true"> · </span>
+        Next refresh <time dateTime={leaderboard.refreshAt}>{formatLeaderboardTimestamp(leaderboard.refreshAt)}</time>
+      </p>
     </div>
   );
 }
@@ -70,6 +99,42 @@ function LeaderboardFallback() {
 export default function CompetitivePage() {
   return (
     <main className="product-page">
+      <style>{`
+        .leaderboard-data { min-width:0; }
+        .leaderboard-refresh { margin:14px 0 0; color:#7f8995; font-family:var(--font-mono); font-size:10px; line-height:1.6; letter-spacing:.06em; text-transform:uppercase; }
+        .leaderboard-table__row--gold { background:linear-gradient(90deg,rgba(255,191,0,.11),transparent 72%); }
+        .leaderboard-table__row--silver { background:linear-gradient(90deg,rgba(205,214,224,.1),transparent 72%); }
+        .leaderboard-table__row--bronze { background:linear-gradient(90deg,rgba(205,127,50,.11),transparent 72%); }
+        .leaderboard-table__row--gold>* { color:#ffca28; }
+        .leaderboard-table__row--silver>* { color:#d4dbe3; }
+        .leaderboard-table__row--bronze>* { color:#d89452; }
+
+        .skin-creators { padding:135px 0; overflow:hidden; background:#11151b; color:#eee; }
+        .skin-creators__grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:80px; align-items:center; }
+        .skin-creators__visual { min-height:430px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; border:1px solid #29313a; background:radial-gradient(circle at center,rgba(34,184,244,.18),transparent 58%),#0a0d11; }
+        .skin-creators__logo { width:min(64%,320px); height:auto; filter:brightness(0) invert(1); }
+        .skin-creators__visual span { color:#7f8995; font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+        .skin-creators .eyebrow { color:var(--blue); }
+        .skin-creators h2 { margin:0; font-size:clamp(54px,7vw,108px); font-weight:950; line-height:.82; letter-spacing:-.075em; text-transform:uppercase; }
+        .skin-creators__copy>p:last-of-type { max-width:680px; margin:40px 0 34px; color:#a9b0b9; font-size:20px; line-height:1.55; }
+        .skin-creators__email { display:flex; width:min(100%,560px); min-height:72px; align-items:center; justify-content:space-between; gap:20px; padding:0 22px; border-top:1px solid #46505b; border-bottom:1px solid #46505b; color:#fff; font-family:var(--font-mono); font-size:12px; font-weight:800; letter-spacing:.06em; transition:padding .2s,background .2s; }
+        .skin-creators__email:hover { padding-inline:30px; background:rgba(34,184,244,.08); }
+        .skin-creators__email span:first-child { min-width:0; overflow-wrap:anywhere; }
+        .skin-creators__email span:last-child { flex:none; }
+
+        @media (max-width:900px) {
+          .skin-creators { padding:90px 0; }
+          .skin-creators__grid { grid-template-columns:1fr; gap:48px; }
+          .skin-creators__visual { min-height:340px; }
+        }
+        @media (max-width:560px) {
+          .skin-creators h2 { font-size:clamp(48px,15vw,70px); }
+          .skin-creators__visual { min-height:280px; }
+          .skin-creators__copy>p:last-of-type { font-size:17px; }
+          .skin-creators__email { font-size:10px; }
+        }
+      `}</style>
+
       <section className="product-hero">
         <Image src="/images/16competitive/dust.jpg" alt="A classic desert combat arena" fill priority sizes="100vw" className="product-hero__bg" />
         <div className="product-hero__overlay" /><SiteHeader />
@@ -103,6 +168,29 @@ export default function CompetitivePage() {
         <div className="showcase-copy"><span className="feature-number">02</span><p className="eyebrow eyebrow--blue">Make it yours</p><h2>Bring your<br />own style.</h2><p>Browse your collection and equip weapon skins for Terrorist or Counter-Terrorist loadouts before you connect.</p></div>
         <div className="app-frame app-frame--dark"><div className="app-frame__bar"><i /><i /><i /><span>Loadout</span></div><Image src="/images/16competitive/skins.png" alt="Weapon loadout and skins interface" width={1920} height={935} sizes="(max-width: 900px) 94vw, 64vw" /></div>
       </div></section>
+
+      <section className="skin-creators">
+        <div className="shell skin-creators__grid">
+          <div className="skin-creators__visual">
+            <Image
+              src="https://raw.githubusercontent.com/keenplify/16competitive-client/main/src/renderer/public/favicon.svg"
+              alt="1.6 Competitive logo"
+              width={512}
+              height={512}
+              sizes="(max-width: 900px) 60vw, 320px"
+              unoptimized
+              className="skin-creators__logo"
+            />
+            <span>1.6 Competitive creator program</span>
+          </div>
+          <div className="skin-creators__copy">
+            <p className="eyebrow">Skin creators</p>
+            <h2>Release your<br />skin with us.</h2>
+            <p>If you create Counter-Strike 1.6 skins, release them with 1.6 Competitive and earn when players buy your work. To talk about publishing and revenue sharing, message us.</p>
+            <a className="skin-creators__email" href="mailto:16competitive@protonmail.com"><span>16competitive@protonmail.com</span><Arrow /></a>
+          </div>
+        </div>
+      </section>
 
       <section className="download-panel" id="download"><div className="shell download-panel__grid">
         <div><p className="eyebrow">Ready?</p><h2>Get in<br />the game.</h2></div>
