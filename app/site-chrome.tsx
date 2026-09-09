@@ -18,7 +18,7 @@ export function SiteFooter() {
     <footer className="site-footer"><div className="shell site-footer__grid">
       <Wordmark />
       <p>Software by Papamo.<br /><a href="https://papamo.dev">papamo.dev</a></p>
-      <div className="site-footer__links"><Link href="/16competitive">1.6 Competitive</Link><a href="https://papamo.dev">papamo.dev ↗</a></div>
+      <div className="site-footer__links"><Link href="/16competitive">1.6 Competitive</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms &amp; Conditions</Link><a href="https://papamo.dev">papamo.dev ↗</a></div>
       <p className="copyright">© {new Date().getFullYear()} Papamo Software</p>
     </div></footer>
   );
