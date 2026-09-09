@@ -13,12 +13,13 @@ export function SiteHeader({ dark = false }: { dark?: boolean }) {
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ showValveNotice = false }: { showValveNotice?: boolean }) {
   return (
     <footer className="site-footer"><div className="shell site-footer__grid">
       <Wordmark />
       <p>Software by Papamo.<br /><a href="https://papamo.dev">papamo.dev</a></p>
       <div className="site-footer__links"><Link href="/16competitive">1.6 Competitive</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms &amp; Conditions</Link><a href="https://papamo.dev">papamo.dev ↗</a></div>
+      {showValveNotice && <p className="copyright">Counter-Strike and Steam are trademarks and/or registered trademarks of Valve Corporation. 1.6 Competitive is an independent project and is not affiliated with or endorsed by Valve Corporation.</p>}
       <p className="copyright">© {new Date().getFullYear()} Papamo Software</p>
     </div></footer>
   );
