@@ -102,7 +102,7 @@ export default function CompetitivePage() {
       <style>{`
         .leaderboard-data { min-width:0; }
         .leaderboard-refresh { margin:14px 0 0; color:#7f8995; font-family:var(--font-mono); font-size:10px; line-height:1.6; letter-spacing:.06em; text-transform:uppercase; }
-        .leaderboard-table__row--gold { background:linear-gradient(90deg,rgba(255,191,0,.11),transparent 72%); }
+        .leaderboard-table__row--gold { background:linear-gradient(90deg,rgba(255,191,0,.28) 0%,rgba(255,191,0,.28) 25%,transparent 78%); }
         .leaderboard-table__row--silver { background:linear-gradient(90deg,rgba(205,214,224,.1),transparent 72%); }
         .leaderboard-table__row--bronze { background:linear-gradient(90deg,rgba(205,127,50,.11),transparent 72%); }
         .leaderboard-table__row--gold>* { color:#ffca28; }
