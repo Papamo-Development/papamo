@@ -201,7 +201,7 @@ export default function CompetitivePage() {
         <p className="download-note">The platform links always resolve to the newest published release, even when versioned filenames change.</p>
       </div></section>
       <div className="back-strip"><div className="shell"><Link href="/">← More from Papamo Software</Link><span>Software by Papamo</span></div></div>
-      <SiteFooter />
+      <SiteFooter showValveNotice />
     </main>
   );
 }
