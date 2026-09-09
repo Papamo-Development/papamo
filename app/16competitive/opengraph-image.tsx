@@ -62,11 +62,7 @@ export default function OpenGraphImage() {
       <div style={{ position: "absolute", right: 0, top: 0, width: 22, height: "100%", display: "flex", background: "#ffbf00" }} />
 
       <div style={{ width: "100%", padding: "58px 68px 54px", display: "flex", flexDirection: "column", position: "relative" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-          <div style={{ display: "flex", fontSize: 24, fontWeight: 900, letterSpacing: "-1px" }}>
-            PAPA<span style={{ color: "#ff5a23" }}>MO</span>
-            <span style={{ marginLeft: 13, marginTop: 6, color: "#c6d0d8", fontSize: 11, letterSpacing: "3px" }}>SOFTWARE</span>
-          </div>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
           <div
             style={{
               display: "flex",
