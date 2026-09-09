@@ -70,14 +70,13 @@ export default function OpenGraphImage() {
             style={{
               display: "flex",
               color: "#ffbf00",
-              background: "rgba(5,8,12,0.78)",
-              border: "1px solid rgba(255,191,0,0.5)",
-              borderRadius: 8,
+              background: "rgba(0,0,0,0.5)",
+              borderRadius: 6,
               padding: "10px 14px 9px",
               fontSize: 14,
-              fontWeight: 800,
+              fontWeight: 900,
               letterSpacing: "3px",
-              boxShadow: "0 4px 14px rgba(0,0,0,0.28)",
+              textShadow: "0 1px 4px rgba(0,0,0,0.75)",
             }}
           >
             ALPHA · WINDOWS / LINUX
