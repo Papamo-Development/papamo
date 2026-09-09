@@ -36,7 +36,7 @@ export default function OpenGraphImage() {
           position: "absolute",
           inset: 0,
           display: "flex",
-          background: "linear-gradient(90deg, rgba(4,7,10,0.94) 0%, rgba(4,7,10,0.82) 42%, rgba(4,7,10,0.38) 72%, rgba(4,7,10,0.24) 100%)",
+          background: "linear-gradient(90deg, rgba(3,5,8,0.97) 0%, rgba(3,5,8,0.9) 38%, rgba(3,5,8,0.62) 68%, rgba(3,5,8,0.34) 100%)",
         }}
       />
       <div
@@ -44,7 +44,7 @@ export default function OpenGraphImage() {
           position: "absolute",
           inset: 0,
           display: "flex",
-          background: "linear-gradient(0deg, rgba(4,7,10,0.82) 0%, transparent 42%, rgba(4,7,10,0.2) 100%)",
+          background: "linear-gradient(0deg, rgba(3,5,8,0.82) 0%, rgba(3,5,8,0.28) 45%, rgba(3,5,8,0.12) 100%)",
         }}
       />
       <div style={{ position: "absolute", right: 0, top: 0, width: 22, height: "100%", display: "flex", background: "#ffbf00" }} />
@@ -60,10 +60,10 @@ export default function OpenGraphImage() {
 
         <div style={{ display: "flex", flexDirection: "column", marginTop: 76 }}>
           <div style={{ display: "flex", alignItems: "flex-end" }}>
-            <span style={{ color: "#ffbf00", fontSize: 112, fontWeight: 900, lineHeight: 0.78, letterSpacing: "-10px" }}>1.6</span>
-            <span style={{ marginLeft: 25, fontSize: 68, fontWeight: 900, lineHeight: 0.82, letterSpacing: "-3px" }}>COMPETITIVE</span>
+            <span style={{ color: "#ffbf00", fontSize: 112, fontWeight: 900, lineHeight: 0.78, letterSpacing: "-10px", textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>1.6</span>
+            <span style={{ marginLeft: 25, fontSize: 68, fontWeight: 900, lineHeight: 0.82, letterSpacing: "-3px", textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>COMPETITIVE</span>
           </div>
-          <div style={{ display: "flex", marginTop: 42, fontSize: 47, fontWeight: 900, letterSpacing: "-2px" }}>CLASSIC AIM. MODERN COMPETITION.</div>
+          <div style={{ display: "flex", marginTop: 42, fontSize: 47, fontWeight: 900, letterSpacing: "-2px", textShadow: "0 2px 10px rgba(0,0,0,0.65)" }}>CLASSIC AIM. MODERN COMPETITION.</div>
         </div>
 
         <div style={{ marginTop: "auto", display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 23, borderTop: "2px solid rgba(255,255,255,0.28)" }}>
