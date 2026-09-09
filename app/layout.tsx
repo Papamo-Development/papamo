@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { SiteIntro } from "./site-intro";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://papamo.dev"),
@@ -10,5 +11,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
-  return <html lang="en"><body>{children}</body></html>;
+  return <html lang="en"><body><SiteIntro />{children}</body></html>;
 }
