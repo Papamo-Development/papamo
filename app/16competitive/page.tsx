@@ -8,7 +8,7 @@ import { LinuxDownloadLink } from "./download-button";
 
 export const metadata: Metadata = {
   title: "1.6 Competitive",
-  description: "Classic aim. Modern competition. Counter-Strike 1.6 matchmaking on Windows and Linux, now with SEA and Europe East servers.",
+  description: "Classic aim. Modern competition. Counter-Strike 1.6 matchmaking on Windows and Linux, with servers across North America, Europe East, and Southeast Asia.",
   alternates: { canonical: "/16competitive" },
   openGraph: { url: "https://papamo.dev/16competitive" },
   twitter: { card: "summary_large_image" },
@@ -114,6 +114,24 @@ export default async function CompetitivePage() {
         .leaderboard-table__row--silver>* { color:#d4dbe3; }
         .leaderboard-table__row--bronze>* { color:#d89452; }
 
+        .server-regions { position:relative; overflow:hidden; padding:115px 0; background:#080b10; color:#eee; }
+        .server-regions:before { content:""; position:absolute; inset:0; opacity:.11; background:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px); background-size:42px 42px; mask-image:linear-gradient(to bottom,transparent,#000 24%,#000 76%,transparent); }
+        .server-regions__header { position:relative; display:flex; align-items:end; justify-content:space-between; gap:48px; margin-bottom:54px; }
+        .server-regions__header h2 { margin:0; font-size:clamp(58px,8vw,124px); font-weight:950; line-height:.79; letter-spacing:-.075em; text-transform:uppercase; }
+        .server-regions__header>p { max-width:400px; margin:0 0 8px; color:#9299a3; font-size:17px; line-height:1.55; }
+        .server-regions__grid { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+        .server-region { position:relative; min-height:255px; overflow:hidden; padding:28px; border:1px solid #29313a; background:rgba(12,16,22,.88); transition:transform .25s,border-color .25s,box-shadow .25s; }
+        .server-region:after { content:""; position:absolute; right:-45px; bottom:-95px; width:210px; height:210px; border-radius:50%; background:var(--region-color); opacity:.12; filter:blur(3px); }
+        .server-region:hover { z-index:1; transform:translateY(-7px); border-color:var(--region-color); box-shadow:0 22px 55px color-mix(in srgb,var(--region-color) 16%,transparent); }
+        .server-region--na { --region-color:#ffbf00; }
+        .server-region--eue { --region-color:#22b8f4; }
+        .server-region--sea { --region-color:#8249ff; }
+        .server-region__status { display:flex; align-items:center; gap:9px; color:#aeb6c0; font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+        .server-region__status i { width:8px; height:8px; border-radius:50%; background:#78ff71; box-shadow:0 0 14px #78ff71; animation:region-pulse 1.8s ease-in-out infinite; }
+        .server-region strong { position:relative; z-index:1; display:block; margin-top:52px; color:var(--region-color); font-size:clamp(64px,7vw,108px); line-height:.7; letter-spacing:-.09em; }
+        .server-region h3 { position:relative; z-index:1; margin:22px 0 0; font-family:var(--font-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+        @keyframes region-pulse { 50% { opacity:.45; transform:scale(.72); } }
+
         .skin-creators { padding:135px 0; overflow:hidden; background:#11151b; color:#eee; }
         .skin-creators__grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:80px; align-items:center; }
         .skin-creators__visual { min-height:430px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; border:1px solid #29313a; background:radial-gradient(circle at center,rgba(34,184,244,.18),transparent 58%),#0a0d11; }
@@ -128,6 +146,11 @@ export default async function CompetitivePage() {
         .skin-creators__email span:last-child { flex:none; }
 
         @media (max-width:900px) {
+          .server-regions { padding:90px 0; }
+          .server-regions__header { align-items:start; flex-direction:column; }
+          .server-regions__grid { grid-template-columns:1fr; }
+          .server-region { min-height:205px; }
+          .server-region strong { margin-top:38px; }
           .skin-creators { padding:90px 0; }
           .skin-creators__grid { grid-template-columns:1fr; gap:48px; }
           .skin-creators__visual { min-height:340px; }
@@ -147,16 +170,30 @@ export default async function CompetitivePage() {
           <div className="product-lockup"><strong>1.6</strong><span>COMPETITIVE</span></div>
           <p className="eyebrow eyebrow--light">1.6 Competitive by Papamo</p>
           <h1>Classic aim.<br />Modern competition.</h1>
-          <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue on SEA or Europe East servers.</p>
+          <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, or Southeast Asia.</p>
           <div className="product-actions">{isLinux ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink> : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}{isLinux ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link> : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}</div>
-          <p className="requirement">Free download · SEA + Europe East servers · Counter-Strike 1.6 required</p>
+          <p className="requirement">Free download · NA + Europe East + SEA · Counter-Strike 1.6 required</p>
+        </div>
+      </section>
+
+      <section className="server-regions" aria-labelledby="server-regions-title">
+        <div className="shell">
+          <div className="server-regions__header">
+            <div><p className="eyebrow eyebrow--blue">Global matchmaking</p><h2 id="server-regions-title">Three regions.<br />One ladder.</h2></div>
+            <p>Queue closer to home, play with lower latency, and climb the same competitive ladder worldwide.</p>
+          </div>
+          <div className="server-regions__grid">
+            <article className="server-region server-region--na"><span className="server-region__status"><i aria-hidden="true" />Servers available</span><strong>NA</strong><h3>North America</h3></article>
+            <article className="server-region server-region--eue"><span className="server-region__status"><i aria-hidden="true" />Servers available</span><strong>EU·E</strong><h3>Europe East</h3></article>
+            <article className="server-region server-region--sea"><span className="server-region__status"><i aria-hidden="true" />Servers available</span><strong>SEA</strong><h3>Southeast Asia</h3></article>
+          </div>
         </div>
       </section>
 
       <section className="product-intro"><div className="shell product-intro__grid">
         <p className="eyebrow">Built for the 1.6 player</p>
-        <div><h2>The old feeling.<br />A better front door.</h2><p>Keep the movement, the recoil, and the maps you know. Add a clean way to find matches across SEA and Europe East, bring a party, track your history, and manage your loadout.</p></div>
-        <div className="product-stats"><div><strong>5v5</strong><span>Competitive play</span></div><div><strong>SEA + EU East</strong><span>Regional servers</span></div><div><strong>1.6</strong><span>Still undefeated</span></div></div>
+        <div><h2>The old feeling.<br />A better front door.</h2><p>Keep the movement, the recoil, and the maps you know. Add a clean way to find matches across North America, Europe East, and Southeast Asia, bring a party, track your history, and manage your loadout.</p></div>
+        <div className="product-stats"><div><strong>5v5</strong><span>Competitive play</span></div><div><strong>3</strong><span>Global regions</span></div><div><strong>1</strong><span>Shared ladder</span></div></div>
       </div></section>
 
       <section className="leaderboard"><div className="shell leaderboard__grid">
