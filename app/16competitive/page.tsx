@@ -132,6 +132,16 @@ export default async function CompetitivePage() {
         .server-region h3 { position:relative; z-index:1; margin:22px 0 0; font-family:var(--font-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
         @keyframes region-pulse { 50% { opacity:.45; transform:scale(.72); } }
 
+        .linux-downloads { grid-column:2; margin-top:8px; border-top:1px solid rgba(0,0,0,.5); }
+        .linux-downloads__heading { display:flex; align-items:baseline; justify-content:space-between; gap:20px; padding:22px 0; }
+        .linux-downloads__heading strong { font-size:20px; letter-spacing:-.04em; text-transform:uppercase; }
+        .linux-downloads__heading span { font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+        .linux-downloads__options { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+        .linux-downloads__options a { display:flex; min-height:106px; flex-direction:column; justify-content:space-between; padding:16px; border:1px solid rgba(0,0,0,.6); font-family:var(--font-mono); transition:transform .2s,background .2s; }
+        .linux-downloads__options a:hover { transform:translateY(-4px); background:#fff2bd; }
+        .linux-downloads__options b { font-size:14px; letter-spacing:.03em; }
+        .linux-downloads__options small { font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+
         .skin-creators { padding:135px 0; overflow:hidden; background:#11151b; color:#eee; }
         .skin-creators__grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:80px; align-items:center; }
         .skin-creators__visual { min-height:430px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; border:1px solid #29313a; background:radial-gradient(circle at center,rgba(34,184,244,.18),transparent 58%),#0a0d11; }
@@ -151,11 +161,14 @@ export default async function CompetitivePage() {
           .server-regions__grid { grid-template-columns:1fr; }
           .server-region { min-height:205px; }
           .server-region strong { margin-top:38px; }
+          .linux-downloads { grid-column:1; }
           .skin-creators { padding:90px 0; }
           .skin-creators__grid { grid-template-columns:1fr; gap:48px; }
           .skin-creators__visual { min-height:340px; }
         }
         @media (max-width:560px) {
+          .linux-downloads__heading { align-items:start; flex-direction:column; }
+          .linux-downloads__options { grid-template-columns:1fr; }
           .skin-creators h2 { font-size:clamp(48px,15vw,70px); }
           .skin-creators__visual { min-height:280px; }
           .skin-creators__copy>p:last-of-type { font-size:17px; }
@@ -238,7 +251,15 @@ export default async function CompetitivePage() {
         <div><p className="eyebrow">Ready?</p><h2>Get in<br />the game.</h2></div>
         <div className="download-options">
           <Link href="/16competitive/download/windows"><span><b>Windows</b><small>64-bit · .exe installer</small></span><Arrow /></Link>
-          <Link href="/16competitive/download/linux"><span><b>Linux</b><small>64-bit · AppImage</small></span><Arrow /></Link>
+          <LinuxDownloadLink><span><b>Linux</b><small>Choose your architecture · AppImage</small></span><Arrow /></LinuxDownloadLink>
+        </div>
+        <div className="linux-downloads" id="linux-downloads">
+          <div className="linux-downloads__heading"><strong>Linux AppImage</strong><span>Choose your device architecture</span></div>
+          <div className="linux-downloads__options">
+            <Link href="/16competitive/download/linux?arch=x64"><b>x64</b><small>Intel / AMD 64-bit</small></Link>
+            <Link href="/16competitive/download/linux?arch=arm64"><b>ARM64</b><small>Asahi · Modern ARM</small></Link>
+            <Link href="/16competitive/download/linux?arch=armv7l"><b>ARMv7l</b><small>Older 32-bit ARM</small></Link>
+          </div>
         </div>
         <p className="download-note">The platform links always resolve to the newest published release, even when versioned filenames change.</p>
       </div></section>

@@ -16,22 +16,12 @@ function normalizeArchitecture(value: string | null): LinuxArchitecture | null {
   return null;
 }
 
-function detectLinuxArchitecture(request: Request): LinuxArchitecture {
-  const requested = normalizeArchitecture(new URL(request.url).searchParams.get("arch"));
-  if (requested) return requested;
-
-  const clientHint = normalizeArchitecture(request.headers.get("sec-ch-ua-arch"));
-  if (clientHint) return clientHint;
-
-  const userAgent = request.headers.get("user-agent") ?? "";
-  if (/aarch64|arm64|armv8/i.test(userAgent)) return "arm64";
-  if (/armv7|armhf|armv6/i.test(userAgent)) return "armv7l";
-  return "x64";
-}
-
 export async function GET(request: Request, { params }: RouteContext<"/16competitive/download/[platform]">) {
   const { platform } = await params;
-  const linuxArchitecture = platform === "linux" ? detectLinuxArchitecture(request) : null;
+  const linuxArchitecture = platform === "linux" ? normalizeArchitecture(new URL(request.url).searchParams.get("arch")) : null;
+  if (platform === "linux" && !linuxArchitecture) {
+    return NextResponse.redirect(new URL("/16competitive#linux-downloads", request.url));
+  }
   const matches = platform === "windows"
     ? (name: string) => name.endsWith("-setup.exe")
     : platform === "linux"
