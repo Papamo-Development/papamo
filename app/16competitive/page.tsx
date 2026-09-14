@@ -106,7 +106,7 @@ export default async function CompetitivePage() {
     <main className="product-page">
       <style>{`
         .leaderboard-data { min-width:0; }
-        .leaderboard-refresh { margin:14px 0 0; color:#7f8995; font-family:var(--font-mono); font-size:10px; line-height:1.6; letter-spacing:.06em; text-transform:uppercase; }
+        .leaderboard-refresh { margin:14px 0 0; color:#7f8995; font-family:var(--font-mono); font-size:12px; line-height:1.6; letter-spacing:.05em; text-transform:uppercase; }
         .leaderboard-table__row--gold { background:linear-gradient(90deg,rgba(255,191,0,.28) 0%,rgba(255,191,0,.28) 25%,transparent 78%); }
         .leaderboard-table__row--silver { background:linear-gradient(90deg,rgba(205,214,224,.1),transparent 72%); }
         .leaderboard-table__row--bronze { background:linear-gradient(90deg,rgba(205,127,50,.11),transparent 72%); }
@@ -126,27 +126,27 @@ export default async function CompetitivePage() {
         .server-region--na { --region-color:#ffbf00; }
         .server-region--eue { --region-color:#22b8f4; }
         .server-region--sea { --region-color:#8249ff; }
-        .server-region__status { display:flex; align-items:center; gap:9px; color:#aeb6c0; font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+        .server-region__status { display:flex; align-items:center; gap:9px; color:#aeb6c0; font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
         .server-region__status i { width:8px; height:8px; border-radius:50%; background:#78ff71; box-shadow:0 0 14px #78ff71; animation:region-pulse 1.8s ease-in-out infinite; }
         .server-region strong { position:relative; z-index:1; display:block; margin-top:52px; color:var(--region-color); font-size:clamp(64px,7vw,108px); line-height:.7; letter-spacing:-.09em; }
-        .server-region h3 { position:relative; z-index:1; margin:22px 0 0; font-family:var(--font-mono); font-size:12px; letter-spacing:.14em; text-transform:uppercase; }
+        .server-region h3 { position:relative; z-index:1; margin:22px 0 0; font-family:var(--font-mono); font-size:14px; letter-spacing:.1em; text-transform:uppercase; }
         @keyframes region-pulse { 50% { opacity:.45; transform:scale(.72); } }
 
         .linux-downloads { grid-column:2; margin-top:8px; border-top:1px solid rgba(0,0,0,.5); }
         .linux-downloads__heading { display:flex; align-items:baseline; justify-content:space-between; gap:20px; padding:22px 0; }
         .linux-downloads__heading strong { font-size:20px; letter-spacing:-.04em; text-transform:uppercase; }
-        .linux-downloads__heading span { font-family:var(--font-mono); font-size:10px; letter-spacing:.08em; text-transform:uppercase; }
+        .linux-downloads__heading span { font-family:var(--font-mono); font-size:12px; letter-spacing:.06em; text-transform:uppercase; }
         .linux-downloads__options { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
         .linux-downloads__options a { display:flex; min-height:106px; flex-direction:column; justify-content:space-between; padding:16px; border:1px solid rgba(0,0,0,.6); font-family:var(--font-mono); transition:transform .2s,background .2s; }
         .linux-downloads__options a:hover { transform:translateY(-4px); background:#fff2bd; }
         .linux-downloads__options b { font-size:14px; letter-spacing:.03em; }
-        .linux-downloads__options small { font-size:9px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; }
+        .linux-downloads__options small { font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
 
         .skin-creators { padding:135px 0; overflow:hidden; background:#11151b; color:#eee; }
         .skin-creators__grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:80px; align-items:center; }
         .skin-creators__visual { min-height:430px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:28px; border:1px solid #29313a; background:radial-gradient(circle at center,rgba(34,184,244,.18),transparent 58%),#0a0d11; }
         .skin-creators__logo { width:min(64%,320px); height:auto; filter:brightness(0) invert(1); }
-        .skin-creators__visual span { color:#7f8995; font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+        .skin-creators__visual span { color:#7f8995; font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
         .skin-creators .eyebrow { color:var(--blue); }
         .skin-creators h2 { margin:0; font-size:clamp(54px,7vw,108px); font-weight:950; line-height:.82; letter-spacing:-.075em; text-transform:uppercase; }
         .skin-creators__copy>p:last-of-type { max-width:680px; margin:40px 0 34px; color:#a9b0b9; font-size:20px; line-height:1.55; }
@@ -172,7 +172,7 @@ export default async function CompetitivePage() {
           .skin-creators h2 { font-size:clamp(48px,15vw,70px); }
           .skin-creators__visual { min-height:280px; }
           .skin-creators__copy>p:last-of-type { font-size:17px; }
-          .skin-creators__email { font-size:10px; }
+          .skin-creators__email { font-size:12px; }
         }
       `}</style>
 
