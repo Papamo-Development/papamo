@@ -3,6 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import { SiteFooter, SiteHeader } from "../site-chrome";
+import { headers } from "next/headers";
+import { LinuxDownloadLink } from "./download-button";
 
 export const metadata: Metadata = {
   title: "1.6 Competitive",
@@ -96,7 +98,10 @@ function LeaderboardFallback() {
   return <p className="leaderboard-loading">Loading the leaderboard…</p>;
 }
 
-export default function CompetitivePage() {
+export default async function CompetitivePage() {
+  const isLinux = /linux/i.test((await headers()).get("user-agent") ?? "");
+  const primaryLabel = isLinux ? "Download for Linux" : "Download for Windows";
+  const secondaryLabel = isLinux ? "Windows installer" : "Linux AppImage";
   return (
     <main className="product-page">
       <style>{`
@@ -143,7 +148,7 @@ export default function CompetitivePage() {
           <p className="eyebrow eyebrow--light">1.6 Competitive by Papamo</p>
           <h1>Classic aim.<br />Modern competition.</h1>
           <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue on SEA or Europe East servers.</p>
-          <div className="product-actions"><Link className="button button--gold" href="/16competitive/download/windows">Download for Windows <Arrow /></Link><Link className="button button--ghost" href="/16competitive/download/linux">Linux AppImage <Arrow /></Link></div>
+          <div className="product-actions">{isLinux ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink> : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}{isLinux ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link> : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}</div>
           <p className="requirement">Free download · SEA + Europe East servers · Counter-Strike 1.6 required</p>
         </div>
       </section>
