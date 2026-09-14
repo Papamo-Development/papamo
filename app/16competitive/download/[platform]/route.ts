@@ -5,13 +5,12 @@ const API_URL = "https://api.github.com/repos/keenplify/16competitive-client/rel
 type ReleaseAsset = { name: string; browser_download_url: string };
 type LatestRelease = { assets?: ReleaseAsset[] };
 
-type LinuxArchitecture = "x64" | "arm64" | "armv7l";
+type LinuxArchitecture = "x64" | "arm64";
 
 function normalizeArchitecture(value: string | null): LinuxArchitecture | null {
   const architecture = value?.replace(/["']/g, "").toLowerCase();
   if (!architecture) return null;
   if (["arm64", "aarch64", "armv8"].includes(architecture)) return "arm64";
-  if (["arm", "armv7", "armv7l", "armhf"].includes(architecture)) return "armv7l";
   if (["x86_64", "amd64", "x64"].includes(architecture)) return "x64";
   return null;
 }
