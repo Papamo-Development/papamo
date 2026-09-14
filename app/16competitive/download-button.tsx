@@ -7,9 +7,9 @@ type LinuxArchitecture = "x64" | "arm64" | "armv7l";
 
 function normalizeArchitecture(value: string): LinuxArchitecture | null {
   const architecture = value.toLowerCase();
-  if (["arm64", "aarch64", "armv8"].includes(architecture)) return "arm64";
-  if (["arm", "armv7", "armv7l", "armhf"].includes(architecture)) return "armv7l";
-  if (["x86_64", "amd64", "x64"].includes(architecture)) return "x64";
+  if (/arm64|aarch64|armv8/.test(architecture)) return "arm64";
+  if (/armv7|armhf|armv6|(^|[^a-z])arm($|[^a-z])/.test(architecture)) return "armv7l";
+  if (/x86_64|amd64|x64/.test(architecture)) return "x64";
   return null;
 }
 
