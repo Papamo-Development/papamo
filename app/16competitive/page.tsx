@@ -177,7 +177,7 @@ export default async function CompetitivePage() {
       `}</style>
 
       <section className="product-hero">
-        <Image src="/images/16competitive/dust.jpg" alt="A classic desert combat arena" fill priority sizes="100vw" className="product-hero__bg" />
+        <Image src="/images/16competitive/lobby.png" alt="1.6 Competitive lobby with a full party ready to play" fill priority sizes="100vw" className="product-hero__bg" />
         <div className="product-hero__overlay" /><SiteHeader />
         <div className="shell product-hero__content">
           <div className="product-lockup"><strong>1.6</strong><span>COMPETITIVE</span></div>
@@ -212,11 +212,6 @@ export default async function CompetitivePage() {
       <section className="leaderboard"><div className="shell leaderboard__grid">
         <div><p className="eyebrow eyebrow--blue">Top players</p><h2>Climb the<br />ladder.</h2></div>
         <div><p>See the ten highest-rated players in 1.6 Competitive. Your next match could put you on the board.</p><Suspense fallback={<LeaderboardFallback />}><LeaderboardTable /></Suspense></div>
-      </div></section>
-
-      <section className="product-showcase product-showcase--blue"><div className="shell showcase-grid">
-        <div className="showcase-copy"><span className="feature-number">01</span><p className="eyebrow">Squad up</p><h2>From lobby<br />to server.</h2><p>Create a party, invite players by username, and follow every step from queue to match found to connect.</p></div>
-        <div className="app-frame"><div className="app-frame__bar"><i /><i /><i /><span>1.6 Competitive</span></div><Image src="/images/16competitive/lobby.png" alt="1.6 Competitive lobby and party interface" width={1920} height={1048} sizes="(max-width: 900px) 94vw, 64vw" /></div>
       </div></section>
 
       <section className="product-showcase product-showcase--dark"><div className="shell showcase-grid showcase-grid--reverse">
