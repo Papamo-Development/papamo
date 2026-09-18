@@ -205,7 +205,7 @@ export default async function CompetitivePage() {
           <div className="product-lockup"><strong>1.6</strong><span>COMPETITIVE</span></div>
           <p className="eyebrow eyebrow--light">1.6 Competitive by Papamo</p>
           <h1>Classic aim.<br />Modern competition.</h1>
-          <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, or Southeast Asia.</p>
+          <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, or Southeast Asia. Finish your first game to unlock a Welcome Gift with three rewards to choose from.</p>
           <div className="product-actions">{isLinux ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink> : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}{isLinux ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link> : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}</div>
           <p className="requirement">Free download · NA + Europe East + SEA · Counter-Strike 1.6 required</p>
         </div>
