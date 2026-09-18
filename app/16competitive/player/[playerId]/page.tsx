@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Flag from "react-world-flags";
 import { notFound } from "next/navigation";
 import { SiteFooter, SiteHeader } from "../../../site-chrome";
 
@@ -15,12 +16,6 @@ type PlayerProfile = {
   assists: number;
   createdAt: string;
 };
-
-function countryFlagEmoji(code: string): string {
-  return code
-    .toUpperCase()
-    .replace(/[A-Z]/g, (letter) => String.fromCodePoint(127397 + letter.charCodeAt(0)));
-}
 
 async function getPlayer(playerId: string): Promise<PlayerProfile | null> {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(playerId)) {
@@ -74,7 +69,7 @@ export default async function CompetitivePlayerPage({
         .player-profile-back:hover { color:#fff; }
         .player-profile-card { margin-top:28px; overflow:hidden; border:1px solid #29313a; background:#11161d; }
         .player-profile-header { display:flex; align-items:center; gap:18px; padding:34px; border-bottom:1px solid #29313a; background:linear-gradient(110deg,rgba(34,184,244,.11),transparent 55%); }
-        .player-profile-flag { font-size:48px; line-height:1; }
+        .player-profile-flag { width:48px; height:36px; flex:none; border-radius:3px; object-fit:cover; }
         .player-profile-kicker { margin:0 0 8px; color:#22b8f4; font-family:var(--font-mono); font-size:11px; font-weight:800; letter-spacing:.15em; text-transform:uppercase; }
         .player-profile-header h1 { margin:0; font-size:clamp(38px,7vw,72px); line-height:.9; letter-spacing:-.055em; }
         .player-profile-stats { display:grid; grid-template-columns:repeat(5,1fr); }
@@ -91,9 +86,11 @@ export default async function CompetitivePlayerPage({
         <section className="player-profile-card">
           <header className="player-profile-header">
             {player.flagCountryCode ? (
-              <span className="player-profile-flag" aria-label={player.flagCountryCode}>
-                {countryFlagEmoji(player.flagCountryCode)}
-              </span>
+              <Flag
+                code={player.flagCountryCode}
+                className="player-profile-flag"
+                alt={`${player.flagCountryCode} flag`}
+              />
             ) : null}
             <div>
               <p className="player-profile-kicker">Player profile</p>
