@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import Flag from "react-world-flags";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { headers } from "next/headers";
 import { LinuxDownloadLink } from "./download-button";
@@ -17,7 +18,9 @@ const Arrow = () => <span aria-hidden="true">↗</span>;
 
 type LeaderboardEntry = {
   rank: number;
+  playerId: string;
   username: string;
+  flagCountryCode: string | null;
   mmr: number;
 };
 
@@ -81,7 +84,23 @@ async function LeaderboardTable() {
         </div>
         {leaderboard.entries.map((entry) => (
           <div className={`leaderboard-table__row${podiumClass(entry.rank)}`} role="row" key={`${entry.rank}-${entry.username}`}>
-            <strong role="cell">#{entry.rank}</strong><span role="cell">{entry.username}</span><b role="cell">{entry.mmr.toLocaleString()}</b>
+            <strong role="cell">#{entry.rank}</strong>
+            <Link
+              role="cell"
+              href={`/16competitive/player/${entry.playerId}`}
+              className="leaderboard-player"
+              aria-label={`View ${entry.username}'s profile`}
+            >
+              {entry.flagCountryCode ? (
+                <Flag
+                  code={entry.flagCountryCode}
+                  className="leaderboard-player__flag"
+                  alt={`${entry.flagCountryCode} flag`}
+                />
+              ) : null}
+              <span>{entry.username}</span>
+            </Link>
+            <b role="cell">{entry.mmr.toLocaleString()}</b>
           </div>
         ))}
       </div>
@@ -106,6 +125,9 @@ export default async function CompetitivePage() {
     <main className="product-page">
       <style>{`
         .leaderboard-data { min-width:0; }
+        .leaderboard-player { display:flex; min-width:0; align-items:center; gap:9px; color:inherit; text-decoration:none; }
+        .leaderboard-player:hover span:last-child { text-decoration:underline; text-underline-offset:3px; }
+        .leaderboard-player__flag { width:20px; height:15px; flex:none; border-radius:2px; object-fit:cover; }
         .leaderboard-refresh { margin:14px 0 0; color:#7f8995; font-family:var(--font-mono); font-size:12px; line-height:1.6; letter-spacing:.05em; text-transform:uppercase; }
         .leaderboard-table__row--gold { background:linear-gradient(90deg,rgba(255,191,0,.28) 0%,rgba(255,191,0,.28) 25%,transparent 78%); }
         .leaderboard-table__row--silver { background:linear-gradient(90deg,rgba(205,214,224,.1),transparent 72%); }
