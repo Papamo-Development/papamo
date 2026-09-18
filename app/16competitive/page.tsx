@@ -124,9 +124,18 @@ export default async function CompetitivePage() {
   return (
     <main className="product-page">
       <style>{`
-        .welcome-gift-callout { display:inline-flex; align-items:center; gap:10px; margin:18px 0 4px; padding:11px 14px; border:1px solid rgba(255,191,0,.75); background:linear-gradient(90deg,rgba(255,191,0,.22),rgba(255,191,0,.08)); box-shadow:0 0 28px rgba(255,191,0,.16); color:#fff3c4; font-family:var(--font-mono); font-size:12px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+        .welcome-gift-callout { position:fixed; right:28px; bottom:28px; z-index:40; display:flex; width:min(330px,calc(100vw - 56px)); align-items:center; gap:12px; padding:14px 16px; border:1px solid rgba(255,191,0,.72); background:linear-gradient(135deg,rgba(20,16,4,.96),rgba(45,34,3,.92)); box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 28px rgba(255,191,0,.18); color:#fff3c4; font-family:var(--font-mono); font-size:12px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; cursor:default; transform-origin:bottom right; backdrop-filter:blur(12px); animation:welcome-gift-float 3.4s ease-in-out infinite,welcome-gift-glow 2.8s ease-in-out infinite; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background .25s ease; }
+        .welcome-gift-callout:hover,.welcome-gift-callout:focus-visible { transform:translateY(-7px) scale(1.025); border-color:#ffca28; background:linear-gradient(135deg,rgba(28,21,3,.98),rgba(63,46,2,.96)); box-shadow:0 20px 46px rgba(0,0,0,.48),0 0 34px rgba(255,191,0,.3); outline:none; animation-play-state:paused; }
         .welcome-gift-callout strong { color:#ffca28; }
-        .welcome-gift-callout__icon { font-size:18px; line-height:1; }
+        .welcome-gift-callout__icon { flex:none; font-size:22px; line-height:1; filter:drop-shadow(0 0 8px rgba(255,191,0,.42)); animation:welcome-gift-icon 2.6s ease-in-out infinite; }
+        .welcome-gift-callout__copy { display:block; min-width:0; }
+        .welcome-gift-callout__title { display:block; }
+        .welcome-gift-callout__title small { display:block; margin-top:4px; color:#bda94f; font-size:10px; letter-spacing:.07em; }
+        .welcome-gift-callout__detail { display:block; max-height:0; margin-top:0; overflow:hidden; color:#fff8dc; font-size:11px; line-height:1.45; letter-spacing:.035em; text-transform:none; opacity:0; transform:translateY(5px); transition:max-height .3s ease,margin-top .3s ease,opacity .22s ease,transform .22s ease; }
+        .welcome-gift-callout:hover .welcome-gift-callout__detail,.welcome-gift-callout:focus-visible .welcome-gift-callout__detail { max-height:54px; margin-top:8px; opacity:1; transform:translateY(0); }
+        @keyframes welcome-gift-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
+        @keyframes welcome-gift-glow { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 22px rgba(255,191,0,.12); } 50% { box-shadow:0 16px 42px rgba(0,0,0,.42),0 0 34px rgba(255,191,0,.26); } }
+        @keyframes welcome-gift-icon { 0%,72%,100% { transform:rotate(0deg) scale(1); } 78% { transform:rotate(-8deg) scale(1.08); } 84% { transform:rotate(8deg) scale(1.08); } 90% { transform:rotate(-4deg) scale(1.04); } }
         .leaderboard-data { min-width:0; }
         .leaderboard-player { display:flex; min-width:0; align-items:center; gap:9px; color:inherit; text-decoration:none; }
         .leaderboard-player:hover span:last-child { text-decoration:underline; text-underline-offset:3px; }
@@ -181,6 +190,8 @@ export default async function CompetitivePage() {
         .skin-creators__email span:last-child { flex:none; }
 
         @media (max-width:900px) {
+          .welcome-gift-callout { position:relative; right:auto; bottom:auto; z-index:auto; width:auto; max-width:420px; margin:18px 0 4px; transform-origin:left center; animation:welcome-gift-glow 2.8s ease-in-out infinite; }
+          .welcome-gift-callout:hover,.welcome-gift-callout:focus-visible { transform:translateY(-3px) scale(1.01); }
           .server-regions { padding:90px 0; }
           .server-regions__header { align-items:start; flex-direction:column; }
           .server-regions__grid { grid-template-columns:1fr; }
@@ -209,7 +220,7 @@ export default async function CompetitivePage() {
           <p className="eyebrow eyebrow--light">1.6 Competitive by Papamo</p>
           <h1>Classic aim.<br />Modern competition.</h1>
           <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, or Southeast Asia.</p>
-          <div className="welcome-gift-callout"><span className="welcome-gift-callout__icon" aria-hidden="true">🎁</span><span><strong>Welcome Gift</strong> after your first game</span></div>
+          <div className="welcome-gift-callout" role="note" tabIndex={0}><span className="welcome-gift-callout__icon" aria-hidden="true">🎁</span><span className="welcome-gift-callout__copy"><span className="welcome-gift-callout__title"><strong>Welcome Gift</strong><small>After your first game</small></span><span className="welcome-gift-callout__detail">Play your first game and select 1 from 3 random gifts!</span></span></div>
           <div className="product-actions">{isLinux ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink> : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}{isLinux ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link> : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}</div>
           <p className="requirement">Free download · NA + Europe East + SEA · Counter-Strike 1.6 required</p>
         </div>
