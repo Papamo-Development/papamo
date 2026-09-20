@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 import { ImageResponse } from "next/og";
 import { normalizeLocale, resolveLocale, translations } from "../i18n";
 
@@ -37,7 +38,7 @@ export async function GET(request: Request) {
           overflow: "hidden",
           background: "#090b0f",
           color: "white",
-          fontFamily: "Arial, Helvetica, sans-serif",
+          fontFamily: "Noto Sans",
         }}
       >
         <img
