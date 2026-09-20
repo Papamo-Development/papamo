@@ -171,8 +171,10 @@ export default async function CompetitivePage() {
         @keyframes welcome-gift-glow { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 22px rgba(255,191,0,.12); } 50% { box-shadow:0 16px 42px rgba(0,0,0,.42),0 0 34px rgba(255,191,0,.26); } }
         @keyframes welcome-gift-icon { 0%,72%,100% { transform:rotate(0deg) scale(1); } 78% { transform:rotate(-8deg) scale(1.08); } 84% { transform:rotate(8deg) scale(1.08); } 90% { transform:rotate(-4deg) scale(1.04); } }
 
-        .product-language { display:flex; width:max-content; max-width:100%; align-items:center; gap:10px; margin:0 0 22px; padding:8px 10px 8px 12px; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.26); color:#fff; font-family:var(--font-mono); font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; backdrop-filter:blur(10px); }
-        .product-language select { min-width:150px; border:0; outline:0; background:transparent; color:#fff; font:inherit; text-transform:none; cursor:pointer; }
+        .product-language { position:relative; display:inline-flex; height:30px; align-items:center; gap:6px; padding:0 8px; border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.24); color:#fff; font-family:var(--font-mono); backdrop-filter:blur(10px); }
+        .product-language svg { width:14px; height:14px; flex:none; }
+        .product-language__label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+        .product-language select { max-width:122px; border:0; outline:0; background:transparent; color:inherit; font:inherit; font-size:10px; font-weight:800; letter-spacing:.03em; cursor:pointer; }
         .product-language option { color:#111; background:#fff; }
 
         .leaderboard-data { min-width:0; }
@@ -242,8 +244,8 @@ export default async function CompetitivePage() {
           .skin-creators__visual { min-height:340px; }
         }
         @media (max-width:560px) {
-          .product-language { width:100%; justify-content:space-between; }
-          .product-language select { min-width:0; max-width:58%; }
+          .product-language { height:28px; padding-inline:7px; }
+          .product-language select { max-width:108px; font-size:9px; }
           .linux-downloads__heading { align-items:start; flex-direction:column; }
           .linux-downloads__options { grid-template-columns:1fr; }
           .skin-creators h2 { font-size:clamp(48px,15vw,70px); }
@@ -256,9 +258,11 @@ export default async function CompetitivePage() {
       <section className="product-hero">
         <Image src="/images/16competitive/lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
         <div className="product-hero__overlay" />
-        <SiteHeader copy={copy.chrome} />
+        <SiteHeader
+          copy={copy.chrome}
+          action={<LanguageSwitcher locale={locale} label={copy.language.label} />}
+        />
         <div className="shell product-hero__content">
-          <LanguageSwitcher locale={locale} label={copy.language.label} />
           <div className="product-lockup"><strong>1.6</strong><span>COMPETITIVE</span></div>
           <p className="eyebrow eyebrow--light">{copy.hero.eyebrow}</p>
           <h1>{copy.hero.headlineTop}<br />{copy.hero.headlineBottom}</h1>
