@@ -1,0 +1,496 @@
+export const supportedLocales = ["en", "id", "ru", "vi"] as const;
+
+export type Locale = (typeof supportedLocales)[number];
+
+export const localeLabels: Record<Locale, string> = {
+  en: "English",
+  id: "Bahasa Indonesia",
+  ru: "Русский",
+  vi: "Tiếng Việt",
+};
+
+export const localeTags: Record<Locale, string> = {
+  en: "en-US",
+  id: "id-ID",
+  ru: "ru-RU",
+  vi: "vi-VN",
+};
+
+const en = {
+  language: {
+    label: "Language",
+  },
+  chrome: {
+    homeAriaLabel: "Papamo Software home",
+    mainNavigationAriaLabel: "Main navigation",
+    releases: "Releases",
+    softwareBy: "Software by Papamo.",
+    privacy: "Privacy Policy",
+    terms: "Terms & Conditions",
+    valveNotice:
+      "Counter-Strike and Steam are trademarks and/or registered trademarks of Valve Corporation. 1.6 Competitive is an independent project and is not affiliated with or endorsed by Valve Corporation.",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive by Papamo",
+    headlineTop: "Classic aim.",
+    headlineBottom: "Modern competition.",
+    description:
+      "A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, or Southeast Asia.",
+    welcomeGift: "Welcome Gift",
+    afterFirstGame: "After your first game",
+    giftDetail: "Play your first game and select 1 from 3 random gifts!",
+    downloadWindows: "Download for Windows",
+    downloadLinux: "Download for Linux",
+    windowsInstaller: "Windows installer",
+    linuxAppImage: "Linux AppImage",
+    requirement:
+      "Free download · NA + Europe East + SEA · Counter-Strike 1.6 required",
+  },
+  regions: {
+    eyebrow: "Global matchmaking",
+    headlineTop: "Three regions.",
+    headlineBottom: "One ladder.",
+    description:
+      "Queue closer to home, play with lower latency, and climb the same competitive ladder worldwide.",
+    available: "Servers available",
+    northAmerica: "North America",
+    europeEast: "Europe East",
+    southeastAsia: "Southeast Asia",
+  },
+  intro: {
+    eyebrow: "Built for the 1.6 player",
+    headlineTop: "The old feeling.",
+    headlineBottom: "A better front door.",
+    description:
+      "Keep the movement, the recoil, and the maps you know. Add a clean way to find matches across North America, Europe East, and Southeast Asia, bring a party, track your history, and manage your loadout.",
+    competitivePlay: "Competitive play",
+    globalRegions: "Global regions",
+    sharedLadder: "Shared ladder",
+  },
+  leaderboard: {
+    eyebrow: "Top players",
+    headlineTop: "Climb the",
+    headlineBottom: "ladder.",
+    description:
+      "See the ten highest-rated players in 1.6 Competitive. Your next match could put you on the board.",
+    ariaLabel: "Top MMR leaderboard",
+    rank: "Rank",
+    player: "Player",
+    mmr: "MMR",
+    viewProfile: "View {username}'s profile",
+    flagAlt: "{country} flag",
+    unavailable:
+      "Leaderboard is temporarily unavailable. Please check back soon.",
+    loading: "Loading the leaderboard…",
+    updated: "Updated",
+    nextRefresh: "Next refresh",
+    unknownTime: "Unknown",
+  },
+  showcase: {
+    eyebrow: "Make it yours",
+    headlineTop: "Bring your",
+    headlineBottom: "own style.",
+    description:
+      "Browse your collection and equip weapon skins for Terrorist or Counter-Terrorist loadouts before you connect.",
+    loadout: "Loadout",
+    imageAlt: "Weapon loadout and skins interface",
+  },
+  creators: {
+    program: "1.6 Competitive creator program",
+    eyebrow: "Skin creators",
+    headlineTop: "Release your",
+    headlineBottom: "skin with us.",
+    description:
+      "If you create Counter-Strike 1.6 skins, release them with 1.6 Competitive and earn when players buy your work. To talk about publishing and revenue sharing, message us.",
+    logoAlt: "1.6 Competitive logo",
+  },
+  download: {
+    eyebrow: "Ready?",
+    headlineTop: "Get in",
+    headlineBottom: "the game.",
+    windows: "Windows",
+    windowsDetail: "64-bit · .exe installer",
+    linux: "Linux",
+    linuxDetail: "Choose your architecture · AppImage",
+    appImageHeading: "Linux AppImage",
+    chooseArchitecture: "Choose your device architecture",
+    intelAmd: "Intel / AMD 64-bit",
+    armModern: "Asahi · Modern ARM",
+    note:
+      "The platform links always resolve to the newest published release, even when versioned filenames change.",
+  },
+  back: {
+    more: "← More from Papamo Software",
+    softwareBy: "Software by Papamo",
+  },
+  alt: {
+    lobby: "1.6 Competitive lobby with a full party ready to play",
+  },
+} as const;
+
+type DeepStringify<T> = {
+  [K in keyof T]: T[K] extends string
+    ? string
+    : T[K] extends Record<string, unknown>
+      ? DeepStringify<T[K]>
+      : T[K];
+};
+
+export type CompetitiveCopy = DeepStringify<typeof en>;
+
+const id: CompetitiveCopy = {
+  language: { label: "Bahasa" },
+  chrome: {
+    homeAriaLabel: "Beranda Papamo Software",
+    mainNavigationAriaLabel: "Navigasi utama",
+    releases: "Rilis",
+    softwareBy: "Software oleh Papamo.",
+    privacy: "Kebijakan Privasi",
+    terms: "Syarat & Ketentuan",
+    valveNotice:
+      "Counter-Strike dan Steam adalah merek dagang dan/atau merek dagang terdaftar milik Valve Corporation. 1.6 Competitive adalah proyek independen dan tidak berafiliasi dengan atau didukung oleh Valve Corporation.",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive oleh Papamo",
+    headlineTop: "Aim klasik.",
+    headlineBottom: "Kompetisi modern.",
+    description:
+      "Launcher matchmaking modern untuk Counter-Strike 1.6. Temukan skuadmu, atur loadout, lalu antre di Amerika Utara, Eropa Timur, atau Asia Tenggara.",
+    welcomeGift: "Hadiah Selamat Datang",
+    afterFirstGame: "Setelah game pertamamu",
+    giftDetail: "Mainkan game pertamamu dan pilih 1 dari 3 hadiah acak!",
+    downloadWindows: "Unduh untuk Windows",
+    downloadLinux: "Unduh untuk Linux",
+    windowsInstaller: "Installer Windows",
+    linuxAppImage: "AppImage Linux",
+    requirement:
+      "Unduhan gratis · NA + Eropa Timur + SEA · Memerlukan Counter-Strike 1.6",
+  },
+  regions: {
+    eyebrow: "Matchmaking global",
+    headlineTop: "Tiga wilayah.",
+    headlineBottom: "Satu ladder.",
+    description:
+      "Antre di server yang lebih dekat, main dengan latensi lebih rendah, dan naik di ladder kompetitif yang sama di seluruh dunia.",
+    available: "Server tersedia",
+    northAmerica: "Amerika Utara",
+    europeEast: "Eropa Timur",
+    southeastAsia: "Asia Tenggara",
+  },
+  intro: {
+    eyebrow: "Dibuat untuk pemain 1.6",
+    headlineTop: "Rasa yang lama.",
+    headlineBottom: "Cara masuk yang lebih baik.",
+    description:
+      "Pertahankan movement, recoil, dan map yang kamu kenal. Tambahkan cara yang rapi untuk mencari match di Amerika Utara, Eropa Timur, dan Asia Tenggara, bermain bersama party, melacak riwayat, dan mengatur loadout.",
+    competitivePlay: "Permainan kompetitif",
+    globalRegions: "Wilayah global",
+    sharedLadder: "Ladder bersama",
+  },
+  leaderboard: {
+    eyebrow: "Pemain teratas",
+    headlineTop: "Naikkan",
+    headlineBottom: "peringkatmu.",
+    description:
+      "Lihat sepuluh pemain dengan rating tertinggi di 1.6 Competitive. Match berikutnya bisa membawamu masuk ke papan peringkat.",
+    ariaLabel: "Papan peringkat MMR teratas",
+    rank: "Peringkat",
+    player: "Pemain",
+    mmr: "MMR",
+    viewProfile: "Lihat profil {username}",
+    flagAlt: "Bendera {country}",
+    unavailable:
+      "Papan peringkat sedang tidak tersedia. Silakan coba lagi nanti.",
+    loading: "Memuat papan peringkat…",
+    updated: "Diperbarui",
+    nextRefresh: "Pembaruan berikutnya",
+    unknownTime: "Tidak diketahui",
+  },
+  showcase: {
+    eyebrow: "Bikin jadi milikmu",
+    headlineTop: "Tunjukkan",
+    headlineBottom: "gayamu.",
+    description:
+      "Jelajahi koleksimu dan pasang skin senjata untuk loadout Terrorist atau Counter-Terrorist sebelum terhubung ke server.",
+    loadout: "Loadout",
+    imageAlt: "Tampilan loadout senjata dan skin",
+  },
+  creators: {
+    program: "Program kreator 1.6 Competitive",
+    eyebrow: "Kreator skin",
+    headlineTop: "Rilis skinmu",
+    headlineBottom: "bersama kami.",
+    description:
+      "Jika kamu membuat skin Counter-Strike 1.6, rilis bersama 1.6 Competitive dan dapatkan penghasilan saat pemain membeli karyamu. Untuk membahas publikasi dan pembagian pendapatan, hubungi kami.",
+    logoAlt: "Logo 1.6 Competitive",
+  },
+  download: {
+    eyebrow: "Siap?",
+    headlineTop: "Masuk",
+    headlineBottom: "ke game.",
+    windows: "Windows",
+    windowsDetail: "64-bit · installer .exe",
+    linux: "Linux",
+    linuxDetail: "Pilih arsitektur · AppImage",
+    appImageHeading: "AppImage Linux",
+    chooseArchitecture: "Pilih arsitektur perangkatmu",
+    intelAmd: "Intel / AMD 64-bit",
+    armModern: "Asahi · ARM modern",
+    note:
+      "Tautan platform selalu mengarah ke rilis terbaru yang telah dipublikasikan, meskipun nama file berversi berubah.",
+  },
+  back: {
+    more: "← Lihat lainnya dari Papamo Software",
+    softwareBy: "Software oleh Papamo",
+  },
+  alt: {
+    lobby: "Lobby 1.6 Competitive dengan party lengkap yang siap bermain",
+  },
+};
+
+const ru: CompetitiveCopy = {
+  language: { label: "Язык" },
+  chrome: {
+    homeAriaLabel: "Главная Papamo Software",
+    mainNavigationAriaLabel: "Основная навигация",
+    releases: "Релизы",
+    softwareBy: "Софт от Papamo.",
+    privacy: "Политика конфиденциальности",
+    terms: "Условия использования",
+    valveNotice:
+      "Counter-Strike и Steam являются товарными знаками и/или зарегистрированными товарными знаками Valve Corporation. 1.6 Competitive является независимым проектом и не связан с Valve Corporation и не одобрен ею.",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive от Papamo",
+    headlineTop: "Классический аим.",
+    headlineBottom: "Современные матчи.",
+    description:
+      "Современный лаунчер матчмейкинга для Counter-Strike 1.6. Соберите команду, настройте снаряжение и ищите матчи в Северной Америке, Восточной Европе или Юго-Восточной Азии.",
+    welcomeGift: "Приветственный подарок",
+    afterFirstGame: "После первой игры",
+    giftDetail: "Сыграйте первый матч и выберите 1 из 3 случайных подарков!",
+    downloadWindows: "Скачать для Windows",
+    downloadLinux: "Скачать для Linux",
+    windowsInstaller: "Установщик Windows",
+    linuxAppImage: "Linux AppImage",
+    requirement:
+      "Бесплатно · NA + Восточная Европа + SEA · Требуется Counter-Strike 1.6",
+  },
+  regions: {
+    eyebrow: "Глобальный матчмейкинг",
+    headlineTop: "Три региона.",
+    headlineBottom: "Один рейтинг.",
+    description:
+      "Ищите сервер ближе к себе, играйте с меньшей задержкой и поднимайтесь в общей соревновательной таблице.",
+    available: "Серверы доступны",
+    northAmerica: "Северная Америка",
+    europeEast: "Восточная Европа",
+    southeastAsia: "Юго-Восточная Азия",
+  },
+  intro: {
+    eyebrow: "Для игроков 1.6",
+    headlineTop: "То самое ощущение.",
+    headlineBottom: "Удобный вход в игру.",
+    description:
+      "Сохраните знакомые движение, отдачу и карты. Получите удобный поиск матчей в Северной Америке, Восточной Европе и Юго-Восточной Азии, собирайте группу, отслеживайте историю и управляйте снаряжением.",
+    competitivePlay: "Соревновательная игра",
+    globalRegions: "Глобальные регионы",
+    sharedLadder: "Общий рейтинг",
+  },
+  leaderboard: {
+    eyebrow: "Лучшие игроки",
+    headlineTop: "Поднимайтесь",
+    headlineBottom: "в рейтинге.",
+    description:
+      "Посмотрите десять игроков с самым высоким рейтингом в 1.6 Competitive. Следующий матч может вывести вас в таблицу.",
+    ariaLabel: "Таблица лидеров MMR",
+    rank: "Место",
+    player: "Игрок",
+    mmr: "MMR",
+    viewProfile: "Открыть профиль {username}",
+    flagAlt: "Флаг {country}",
+    unavailable:
+      "Таблица лидеров временно недоступна. Попробуйте позже.",
+    loading: "Загрузка таблицы лидеров…",
+    updated: "Обновлено",
+    nextRefresh: "Следующее обновление",
+    unknownTime: "Неизвестно",
+  },
+  showcase: {
+    eyebrow: "Сделайте по-своему",
+    headlineTop: "Добавьте",
+    headlineBottom: "свой стиль.",
+    description:
+      "Просматривайте коллекцию и выбирайте скины оружия для наборов Terrorist и Counter-Terrorist до подключения к серверу.",
+    loadout: "Снаряжение",
+    imageAlt: "Интерфейс снаряжения и скинов оружия",
+  },
+  creators: {
+    program: "Программа авторов 1.6 Competitive",
+    eyebrow: "Авторы скинов",
+    headlineTop: "Выпустите свой",
+    headlineBottom: "скин вместе с нами.",
+    description:
+      "Если вы создаёте скины для Counter-Strike 1.6, выпускайте их в 1.6 Competitive и получайте доход, когда игроки покупают ваши работы. По вопросам публикации и разделения дохода напишите нам.",
+    logoAlt: "Логотип 1.6 Competitive",
+  },
+  download: {
+    eyebrow: "Готовы?",
+    headlineTop: "Заходите",
+    headlineBottom: "в игру.",
+    windows: "Windows",
+    windowsDetail: "64-bit · установщик .exe",
+    linux: "Linux",
+    linuxDetail: "Выберите архитектуру · AppImage",
+    appImageHeading: "Linux AppImage",
+    chooseArchitecture: "Выберите архитектуру устройства",
+    intelAmd: "Intel / AMD 64-bit",
+    armModern: "Asahi · современный ARM",
+    note:
+      "Ссылки для платформ всегда ведут на последний опубликованный релиз, даже если имена версионных файлов меняются.",
+  },
+  back: {
+    more: "← Другие проекты Papamo Software",
+    softwareBy: "Софт от Papamo",
+  },
+  alt: {
+    lobby: "Лобби 1.6 Competitive с полной группой, готовой к игре",
+  },
+};
+
+const vi: CompetitiveCopy = {
+  language: { label: "Ngôn ngữ" },
+  chrome: {
+    homeAriaLabel: "Trang chủ Papamo Software",
+    mainNavigationAriaLabel: "Điều hướng chính",
+    releases: "Phát hành",
+    softwareBy: "Phần mềm bởi Papamo.",
+    privacy: "Chính sách quyền riêng tư",
+    terms: "Điều khoản & Điều kiện",
+    valveNotice:
+      "Counter-Strike và Steam là nhãn hiệu và/hoặc nhãn hiệu đã đăng ký của Valve Corporation. 1.6 Competitive là một dự án độc lập, không liên kết và không được Valve Corporation chứng thực.",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive bởi Papamo",
+    headlineTop: "Aim cổ điển.",
+    headlineBottom: "Thi đấu hiện đại.",
+    description:
+      "Trình khởi chạy matchmaking hiện đại cho Counter-Strike 1.6. Tìm đội của bạn, tùy chỉnh loadout và xếp hàng tại Bắc Mỹ, Đông Âu hoặc Đông Nam Á.",
+    welcomeGift: "Quà chào mừng",
+    afterFirstGame: "Sau trận đầu tiên",
+    giftDetail: "Chơi trận đầu tiên và chọn 1 trong 3 phần quà ngẫu nhiên!",
+    downloadWindows: "Tải cho Windows",
+    downloadLinux: "Tải cho Linux",
+    windowsInstaller: "Bộ cài Windows",
+    linuxAppImage: "Linux AppImage",
+    requirement:
+      "Tải miễn phí · NA + Đông Âu + SEA · Yêu cầu Counter-Strike 1.6",
+  },
+  regions: {
+    eyebrow: "Matchmaking toàn cầu",
+    headlineTop: "Ba khu vực.",
+    headlineBottom: "Một bảng xếp hạng.",
+    description:
+      "Xếp hàng ở máy chủ gần hơn, chơi với độ trễ thấp hơn và cùng leo một bảng xếp hạng thi đấu trên toàn cầu.",
+    available: "Máy chủ khả dụng",
+    northAmerica: "Bắc Mỹ",
+    europeEast: "Đông Âu",
+    southeastAsia: "Đông Nam Á",
+  },
+  intro: {
+    eyebrow: "Dành cho người chơi 1.6",
+    headlineTop: "Cảm giác quen thuộc.",
+    headlineBottom: "Cách vào trận tốt hơn.",
+    description:
+      "Giữ nguyên movement, recoil và những bản đồ bạn quen thuộc. Thêm cách tìm trận gọn gàng tại Bắc Mỹ, Đông Âu và Đông Nam Á, lập party, theo dõi lịch sử và quản lý loadout.",
+    competitivePlay: "Thi đấu cạnh tranh",
+    globalRegions: "Khu vực toàn cầu",
+    sharedLadder: "Bảng xếp hạng chung",
+  },
+  leaderboard: {
+    eyebrow: "Người chơi hàng đầu",
+    headlineTop: "Leo",
+    headlineBottom: "bảng xếp hạng.",
+    description:
+      "Xem mười người chơi có rating cao nhất trong 1.6 Competitive. Trận tiếp theo có thể đưa bạn lên bảng.",
+    ariaLabel: "Bảng xếp hạng MMR hàng đầu",
+    rank: "Hạng",
+    player: "Người chơi",
+    mmr: "MMR",
+    viewProfile: "Xem hồ sơ của {username}",
+    flagAlt: "Cờ {country}",
+    unavailable:
+      "Bảng xếp hạng tạm thời không khả dụng. Vui lòng thử lại sau.",
+    loading: "Đang tải bảng xếp hạng…",
+    updated: "Đã cập nhật",
+    nextRefresh: "Lần làm mới tiếp theo",
+    unknownTime: "Không xác định",
+  },
+  showcase: {
+    eyebrow: "Theo phong cách của bạn",
+    headlineTop: "Mang",
+    headlineBottom: "chất riêng.",
+    description:
+      "Duyệt bộ sưu tập và trang bị skin vũ khí cho loadout Terrorist hoặc Counter-Terrorist trước khi kết nối.",
+    loadout: "Loadout",
+    imageAlt: "Giao diện loadout và skin vũ khí",
+  },
+  creators: {
+    program: "Chương trình nhà sáng tạo 1.6 Competitive",
+    eyebrow: "Nhà sáng tạo skin",
+    headlineTop: "Phát hành skin",
+    headlineBottom: "cùng chúng tôi.",
+    description:
+      "Nếu bạn tạo skin Counter-Strike 1.6, hãy phát hành cùng 1.6 Competitive và nhận thu nhập khi người chơi mua tác phẩm của bạn. Để trao đổi về phát hành và chia sẻ doanh thu, hãy nhắn cho chúng tôi.",
+    logoAlt: "Logo 1.6 Competitive",
+  },
+  download: {
+    eyebrow: "Sẵn sàng?",
+    headlineTop: "Vào",
+    headlineBottom: "trận thôi.",
+    windows: "Windows",
+    windowsDetail: "64-bit · bộ cài .exe",
+    linux: "Linux",
+    linuxDetail: "Chọn kiến trúc · AppImage",
+    appImageHeading: "Linux AppImage",
+    chooseArchitecture: "Chọn kiến trúc thiết bị",
+    intelAmd: "Intel / AMD 64-bit",
+    armModern: "Asahi · ARM hiện đại",
+    note:
+      "Các liên kết nền tảng luôn trỏ đến bản phát hành mới nhất đã được xuất bản, ngay cả khi tên tệp theo phiên bản thay đổi.",
+  },
+  back: {
+    more: "← Xem thêm từ Papamo Software",
+    softwareBy: "Phần mềm bởi Papamo",
+  },
+  alt: {
+    lobby: "Sảnh 1.6 Competitive với đầy đủ party sẵn sàng chơi",
+  },
+};
+
+export const translations: Record<Locale, CompetitiveCopy> = {
+  en,
+  id,
+  ru,
+  vi,
+};
+
+export function resolveLocale(value: string | null | undefined): Locale {
+  if (!value) return "en";
+
+  for (const part of value.toLowerCase().split(",")) {
+    const language = part.trim().split(";")[0]?.split("-")[0];
+    if (supportedLocales.includes(language as Locale)) {
+      return language as Locale;
+    }
+  }
+
+  return "en";
+}
+
+export function interpolate(
+  template: string,
+  values: Record<string, string>,
+): string {
+  return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
+}
