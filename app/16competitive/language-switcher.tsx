@@ -1,5 +1,6 @@
 "use client";
 
+import { Languages } from "lucide-react";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { localeLabels, supportedLocales, type Locale } from "./i18n";
@@ -19,7 +20,8 @@ export function LanguageSwitcher({
 
   return (
     <label className="product-language">
-      <span>{label}</span>
+      <Languages size={14} strokeWidth={1.8} aria-hidden="true" />
+      <span className="product-language__label">{label}</span>
       <select
         aria-label={label}
         value={locale}
