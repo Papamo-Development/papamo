@@ -156,7 +156,7 @@ export default async function CompetitivePage() {
   const secondaryLabel = isLinux ? copy.hero.windowsInstaller : copy.hero.linuxAppImage;
 
   return (
-    <main className="product-page">
+    <main className="product-page" lang={locale}>
       <style>{`
         .welcome-gift-callout { position:fixed; right:28px; bottom:28px; z-index:40; display:flex; width:min(330px,calc(100vw - 56px)); align-items:center; gap:12px; padding:14px 16px; border:1px solid rgba(255,191,0,.72); background:linear-gradient(135deg,rgba(20,16,4,.96),rgba(45,34,3,.92)); box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 28px rgba(255,191,0,.18); color:#fff3c4; font-family:var(--font-mono); font-size:12px; font-weight:900; letter-spacing:.06em; text-transform:uppercase; cursor:default; transform-origin:bottom right; backdrop-filter:blur(12px); animation:welcome-gift-float 3.4s ease-in-out infinite,welcome-gift-glow 2.8s ease-in-out infinite; transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease,background .25s ease; }
         .welcome-gift-callout:hover,.welcome-gift-callout:focus-visible { transform:translateY(-7px) scale(1.025); border-color:#ffca28; background:linear-gradient(135deg,rgba(28,21,3,.98),rgba(63,46,2,.96)); box-shadow:0 20px 46px rgba(0,0,0,.48),0 0 34px rgba(255,191,0,.3); outline:none; animation-play-state:paused; }
