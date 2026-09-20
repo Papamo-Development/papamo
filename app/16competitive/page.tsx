@@ -10,20 +10,88 @@ import { LanguageSwitcher } from "./language-switcher";
 import {
   interpolate,
   localeTags,
+  normalizeLocale,
   resolveLocale,
-  supportedLocales,
   translations,
   type CompetitiveCopy,
   type Locale,
 } from "./i18n";
 
-export const metadata: Metadata = {
-  title: "1.6 Competitive",
-  description: "Classic aim. Modern competition. Counter-Strike 1.6 matchmaking on Windows and Linux, with servers across North America, Europe East, and Southeast Asia.",
-  alternates: { canonical: "/16competitive" },
-  openGraph: { url: "https://papamo.dev/16competitive" },
-  twitter: { card: "summary_large_image" },
-};
+type CompetitiveSearchParams = Record<
+  string,
+  string | string[] | undefined
+>;
+
+function firstParam(value: string | string[] | undefined): string | undefined {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function cleanOgOverride(
+  value: string | string[] | undefined,
+  maxLength: number,
+): string | null {
+  const trimmed = firstParam(value)?.trim();
+  return trimmed ? trimmed.slice(0, maxLength) : null;
+}
+
+async function resolvePageLocale(
+  params: CompetitiveSearchParams,
+): Promise<Locale> {
+  const explicitLocale = normalizeLocale(firstParam(params.lang));
+  if (explicitLocale) return explicitLocale;
+
+  const savedLocale = normalizeLocale(
+    (await cookies()).get("papamo_locale")?.value,
+  );
+  if (savedLocale) return savedLocale;
+
+  return resolveLocale((await headers()).get("accept-language"));
+}
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<CompetitiveSearchParams>;
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const locale = await resolvePageLocale(params);
+  const copy = translations[locale];
+  const title =
+    cleanOgOverride(params.title, 110) ??
+    `${copy.hero.headlineTop} ${copy.hero.headlineBottom}`;
+  const description =
+    cleanOgOverride(params.subtitle, 260) ?? copy.hero.description;
+
+  const ogParams = new URLSearchParams({ lang: locale });
+  const eyebrow = cleanOgOverride(params.eyebrow, 80);
+  const customTitle = cleanOgOverride(params.title, 110);
+  const customSubtitle = cleanOgOverride(params.subtitle, 260);
+  if (eyebrow) ogParams.set("eyebrow", eyebrow);
+  if (customTitle) ogParams.set("title", customTitle);
+  if (customSubtitle) ogParams.set("subtitle", customSubtitle);
+
+  const imageUrl = `/16competitive/og?${ogParams.toString()}`;
+  const pageUrl = `https://papamo.dev/16competitive?lang=${locale}`;
+
+  return {
+    title: "1.6 Competitive",
+    description,
+    alternates: { canonical: "/16competitive" },
+    openGraph: {
+      title,
+      description,
+      url: pageUrl,
+      type: "website",
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [imageUrl],
+    },
+  };
+}
 
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
@@ -142,13 +210,14 @@ function LeaderboardFallback({ copy }: { copy: CompetitiveCopy }) {
   return <p className="leaderboard-loading">{copy.leaderboard.loading}</p>;
 }
 
-export default async function CompetitivePage() {
+export default async function CompetitivePage({
+  searchParams,
+}: {
+  searchParams: Promise<CompetitiveSearchParams>;
+}) {
+  const params = await searchParams;
   const requestHeaders = await headers();
-  const cookieStore = await cookies();
-  const savedLocale = cookieStore.get("papamo_locale")?.value;
-  const locale = supportedLocales.includes(savedLocale as Locale)
-    ? (savedLocale as Locale)
-    : resolveLocale(requestHeaders.get("accept-language"));
+  const locale = await resolvePageLocale(params);
   const copy = translations[locale];
 
   const isLinux = /linux/i.test(requestHeaders.get("user-agent") ?? "");
