@@ -475,14 +475,17 @@ export const translations: Record<Locale, CompetitiveCopy> = {
   vi,
 };
 
+export function normalizeLocale(value: string | null | undefined): Locale | null {
+  const language = value?.trim().toLowerCase().split("-")[0];
+  return supportedLocales.includes(language as Locale) ? (language as Locale) : null;
+}
+
 export function resolveLocale(value: string | null | undefined): Locale {
   if (!value) return "en";
 
   for (const part of value.toLowerCase().split(",")) {
-    const language = part.trim().split(";")[0]?.split("-")[0];
-    if (supportedLocales.includes(language as Locale)) {
-      return language as Locale;
-    }
+    const locale = normalizeLocale(part.trim().split(";")[0]);
+    if (locale) return locale;
   }
 
   return "en";
