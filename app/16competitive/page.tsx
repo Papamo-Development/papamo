@@ -4,8 +4,18 @@ import Link from "next/link";
 import { Suspense } from "react";
 import Flag from "react-world-flags";
 import { SiteFooter, SiteHeader } from "../site-chrome";
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { LinuxDownloadLink } from "./download-button";
+import { LanguageSwitcher } from "./language-switcher";
+import {
+  interpolate,
+  localeTags,
+  resolveLocale,
+  supportedLocales,
+  translations,
+  type CompetitiveCopy,
+  type Locale,
+} from "./i18n";
 
 export const metadata: Metadata = {
   title: "1.6 Competitive",
@@ -14,6 +24,7 @@ export const metadata: Metadata = {
   openGraph: { url: "https://papamo.dev/16competitive" },
   twitter: { card: "summary_large_image" },
 };
+
 const Arrow = () => <span aria-hidden="true">↗</span>;
 
 type LeaderboardEntry = {
@@ -47,11 +58,11 @@ async function getLeaderboard(): Promise<Leaderboard | null> {
   }
 }
 
-function formatLeaderboardTimestamp(value: string): string {
+function formatLeaderboardTimestamp(value: string, locale: Locale, copy: CompetitiveCopy): string {
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Unknown";
+  if (Number.isNaN(date.getTime())) return copy.leaderboard.unknownTime;
 
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(localeTags[locale], {
     timeZone: "UTC",
     year: "numeric",
     month: "short",
@@ -69,18 +80,26 @@ function podiumClass(rank: number): string {
   return "";
 }
 
-async function LeaderboardTable() {
+async function LeaderboardTable({
+  copy,
+  locale,
+}: {
+  copy: CompetitiveCopy;
+  locale: Locale;
+}) {
   const leaderboard = await getLeaderboard();
 
   if (!leaderboard) {
-    return <p className="leaderboard-error">Leaderboard is temporarily unavailable. Please check back soon.</p>;
+    return <p className="leaderboard-error">{copy.leaderboard.unavailable}</p>;
   }
 
   return (
     <div className="leaderboard-data">
-      <div className="leaderboard-table" role="table" aria-label="Top MMR leaderboard">
+      <div className="leaderboard-table" role="table" aria-label={copy.leaderboard.ariaLabel}>
         <div className="leaderboard-table__head" role="row">
-          <span role="columnheader">Rank</span><span role="columnheader">Player</span><span role="columnheader">MMR</span>
+          <span role="columnheader">{copy.leaderboard.rank}</span>
+          <span role="columnheader">{copy.leaderboard.player}</span>
+          <span role="columnheader">{copy.leaderboard.mmr}</span>
         </div>
         {leaderboard.entries.map((entry) => (
           <div className={`leaderboard-table__row${podiumClass(entry.rank)}`} role="row" key={`${entry.rank}-${entry.username}`}>
@@ -89,38 +108,53 @@ async function LeaderboardTable() {
               role="cell"
               href={`/16competitive/player/${entry.playerId}`}
               className="leaderboard-player"
-              aria-label={`View ${entry.username}'s profile`}
+              aria-label={interpolate(copy.leaderboard.viewProfile, { username: entry.username })}
             >
               {entry.flagCountryCode ? (
                 <Flag
                   code={entry.flagCountryCode}
                   className="leaderboard-player__flag"
-                  alt={`${entry.flagCountryCode} flag`}
+                  alt={interpolate(copy.leaderboard.flagAlt, { country: entry.flagCountryCode })}
                 />
               ) : null}
               <span>{entry.username}</span>
             </Link>
-            <b role="cell">{entry.mmr.toLocaleString()}</b>
+            <b role="cell">{entry.mmr.toLocaleString(localeTags[locale])}</b>
           </div>
         ))}
       </div>
       <p className="leaderboard-refresh">
-        Updated <time dateTime={leaderboard.generatedAt}>{formatLeaderboardTimestamp(leaderboard.generatedAt)}</time>
+        {copy.leaderboard.updated}{" "}
+        <time dateTime={leaderboard.generatedAt}>
+          {formatLeaderboardTimestamp(leaderboard.generatedAt, locale, copy)}
+        </time>
         <span aria-hidden="true"> · </span>
-        Next refresh <time dateTime={leaderboard.refreshAt}>{formatLeaderboardTimestamp(leaderboard.refreshAt)}</time>
+        {copy.leaderboard.nextRefresh}{" "}
+        <time dateTime={leaderboard.refreshAt}>
+          {formatLeaderboardTimestamp(leaderboard.refreshAt, locale, copy)}
+        </time>
       </p>
     </div>
   );
 }
 
-function LeaderboardFallback() {
-  return <p className="leaderboard-loading">Loading the leaderboard…</p>;
+function LeaderboardFallback({ copy }: { copy: CompetitiveCopy }) {
+  return <p className="leaderboard-loading">{copy.leaderboard.loading}</p>;
 }
 
 export default async function CompetitivePage() {
-  const isLinux = /linux/i.test((await headers()).get("user-agent") ?? "");
-  const primaryLabel = isLinux ? "Download for Linux" : "Download for Windows";
-  const secondaryLabel = isLinux ? "Windows installer" : "Linux AppImage";
+  const requestHeaders = await headers();
+  const cookieStore = await cookies();
+  const savedLocale = cookieStore.get("papamo_locale")?.value;
+  const locale = supportedLocales.includes(savedLocale as Locale)
+    ? (savedLocale as Locale)
+    : resolveLocale(requestHeaders.get("accept-language"));
+  const copy = translations[locale];
+
+  const isLinux = /linux/i.test(requestHeaders.get("user-agent") ?? "");
+  const primaryLabel = isLinux ? copy.hero.downloadLinux : copy.hero.downloadWindows;
+  const secondaryLabel = isLinux ? copy.hero.windowsInstaller : copy.hero.linuxAppImage;
+
   return (
     <main className="product-page">
       <style>{`
@@ -136,6 +170,11 @@ export default async function CompetitivePage() {
         @keyframes welcome-gift-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
         @keyframes welcome-gift-glow { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 22px rgba(255,191,0,.12); } 50% { box-shadow:0 16px 42px rgba(0,0,0,.42),0 0 34px rgba(255,191,0,.26); } }
         @keyframes welcome-gift-icon { 0%,72%,100% { transform:rotate(0deg) scale(1); } 78% { transform:rotate(-8deg) scale(1.08); } 84% { transform:rotate(8deg) scale(1.08); } 90% { transform:rotate(-4deg) scale(1.04); } }
+
+        .product-language { display:flex; width:max-content; max-width:100%; align-items:center; gap:10px; margin:0 0 22px; padding:8px 10px 8px 12px; border:1px solid rgba(255,255,255,.25); background:rgba(0,0,0,.26); color:#fff; font-family:var(--font-mono); font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; backdrop-filter:blur(10px); }
+        .product-language select { min-width:150px; border:0; outline:0; background:transparent; color:#fff; font:inherit; text-transform:none; cursor:pointer; }
+        .product-language option { color:#111; background:#fff; }
+
         .leaderboard-data { min-width:0; }
         .leaderboard-player { display:flex; min-width:0; align-items:center; gap:9px; color:inherit; text-decoration:none; }
         .leaderboard-player:hover span:last-child { text-decoration:underline; text-underline-offset:3px; }
@@ -203,6 +242,8 @@ export default async function CompetitivePage() {
           .skin-creators__visual { min-height:340px; }
         }
         @media (max-width:560px) {
+          .product-language { width:100%; justify-content:space-between; }
+          .product-language select { min-width:0; max-width:58%; }
           .linux-downloads__heading { align-items:start; flex-direction:column; }
           .linux-downloads__options { grid-template-columns:1fr; }
           .skin-creators h2 { font-size:clamp(48px,15vw,70px); }
@@ -213,47 +254,72 @@ export default async function CompetitivePage() {
       `}</style>
 
       <section className="product-hero">
-        <Image src="/images/16competitive/lobby.png" alt="1.6 Competitive lobby with a full party ready to play" fill priority sizes="100vw" className="product-hero__bg" />
-        <div className="product-hero__overlay" /><SiteHeader />
+        <Image src="/images/16competitive/lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
+        <div className="product-hero__overlay" />
+        <SiteHeader copy={copy.chrome} />
         <div className="shell product-hero__content">
+          <LanguageSwitcher locale={locale} label={copy.language.label} />
           <div className="product-lockup"><strong>1.6</strong><span>COMPETITIVE</span></div>
-          <p className="eyebrow eyebrow--light">1.6 Competitive by Papamo</p>
-          <h1>Classic aim.<br />Modern competition.</h1>
-          <p>A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, or Southeast Asia.</p>
-          <div className="welcome-gift-callout" role="note" tabIndex={0}><span className="welcome-gift-callout__icon" aria-hidden="true">🎁</span><span className="welcome-gift-callout__copy"><span className="welcome-gift-callout__title"><strong>Welcome Gift</strong><small>After your first game</small></span><span className="welcome-gift-callout__detail">Play your first game and select 1 from 3 random gifts!</span></span></div>
-          <div className="product-actions">{isLinux ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink> : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}{isLinux ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link> : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}</div>
-          <p className="requirement">Free download · NA + Europe East + SEA · Counter-Strike 1.6 required</p>
+          <p className="eyebrow eyebrow--light">{copy.hero.eyebrow}</p>
+          <h1>{copy.hero.headlineTop}<br />{copy.hero.headlineBottom}</h1>
+          <p>{copy.hero.description}</p>
+          <div className="welcome-gift-callout" role="note" tabIndex={0}>
+            <span className="welcome-gift-callout__icon" aria-hidden="true">🎁</span>
+            <span className="welcome-gift-callout__copy">
+              <span className="welcome-gift-callout__title">
+                <strong>{copy.hero.welcomeGift}</strong>
+                <small>{copy.hero.afterFirstGame}</small>
+              </span>
+              <span className="welcome-gift-callout__detail">{copy.hero.giftDetail}</span>
+            </span>
+          </div>
+          <div className="product-actions">
+            {isLinux
+              ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink>
+              : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}
+            {isLinux
+              ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link>
+              : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}
+          </div>
+          <p className="requirement">{copy.hero.requirement}</p>
         </div>
       </section>
 
       <section className="server-regions" aria-labelledby="server-regions-title">
         <div className="shell">
           <div className="server-regions__header">
-            <div><p className="eyebrow eyebrow--blue">Global matchmaking</p><h2 id="server-regions-title">Three regions.<br />One ladder.</h2></div>
-            <p>Queue closer to home, play with lower latency, and climb the same competitive ladder worldwide.</p>
+            <div>
+              <p className="eyebrow eyebrow--blue">{copy.regions.eyebrow}</p>
+              <h2 id="server-regions-title">{copy.regions.headlineTop}<br />{copy.regions.headlineBottom}</h2>
+            </div>
+            <p>{copy.regions.description}</p>
           </div>
           <div className="server-regions__grid">
-            <article className="server-region server-region--na"><span className="server-region__status"><i aria-hidden="true" />Servers available</span><strong>NA</strong><h3>North America</h3></article>
-            <article className="server-region server-region--eue"><span className="server-region__status"><i aria-hidden="true" />Servers available</span><strong>EU·E</strong><h3>Europe East</h3></article>
-            <article className="server-region server-region--sea"><span className="server-region__status"><i aria-hidden="true" />Servers available</span><strong>SEA</strong><h3>Southeast Asia</h3></article>
+            <article className="server-region server-region--na"><span className="server-region__status"><i aria-hidden="true" />{copy.regions.available}</span><strong>NA</strong><h3>{copy.regions.northAmerica}</h3></article>
+            <article className="server-region server-region--eue"><span className="server-region__status"><i aria-hidden="true" />{copy.regions.available}</span><strong>EU·E</strong><h3>{copy.regions.europeEast}</h3></article>
+            <article className="server-region server-region--sea"><span className="server-region__status"><i aria-hidden="true" />{copy.regions.available}</span><strong>SEA</strong><h3>{copy.regions.southeastAsia}</h3></article>
           </div>
         </div>
       </section>
 
       <section className="product-intro"><div className="shell product-intro__grid">
-        <p className="eyebrow">Built for the 1.6 player</p>
-        <div><h2>The old feeling.<br />A better front door.</h2><p>Keep the movement, the recoil, and the maps you know. Add a clean way to find matches across North America, Europe East, and Southeast Asia, bring a party, track your history, and manage your loadout.</p></div>
-        <div className="product-stats"><div><strong>5v5</strong><span>Competitive play</span></div><div><strong>3</strong><span>Global regions</span></div><div><strong>1</strong><span>Shared ladder</span></div></div>
+        <p className="eyebrow">{copy.intro.eyebrow}</p>
+        <div><h2>{copy.intro.headlineTop}<br />{copy.intro.headlineBottom}</h2><p>{copy.intro.description}</p></div>
+        <div className="product-stats">
+          <div><strong>5v5</strong><span>{copy.intro.competitivePlay}</span></div>
+          <div><strong>3</strong><span>{copy.intro.globalRegions}</span></div>
+          <div><strong>1</strong><span>{copy.intro.sharedLadder}</span></div>
+        </div>
       </div></section>
 
       <section className="leaderboard"><div className="shell leaderboard__grid">
-        <div><p className="eyebrow eyebrow--blue">Top players</p><h2>Climb the<br />ladder.</h2></div>
-        <div><p>See the ten highest-rated players in 1.6 Competitive. Your next match could put you on the board.</p><Suspense fallback={<LeaderboardFallback />}><LeaderboardTable /></Suspense></div>
+        <div><p className="eyebrow eyebrow--blue">{copy.leaderboard.eyebrow}</p><h2>{copy.leaderboard.headlineTop}<br />{copy.leaderboard.headlineBottom}</h2></div>
+        <div><p>{copy.leaderboard.description}</p><Suspense fallback={<LeaderboardFallback copy={copy} />}><LeaderboardTable copy={copy} locale={locale} /></Suspense></div>
       </div></section>
 
       <section className="product-showcase product-showcase--dark"><div className="shell showcase-grid showcase-grid--reverse">
-        <div className="showcase-copy"><span className="feature-number">02</span><p className="eyebrow eyebrow--blue">Make it yours</p><h2>Bring your<br />own style.</h2><p>Browse your collection and equip weapon skins for Terrorist or Counter-Terrorist loadouts before you connect.</p></div>
-        <div className="app-frame app-frame--dark"><div className="app-frame__bar"><i /><i /><i /><span>Loadout</span></div><Image src="/images/16competitive/skins.png" alt="Weapon loadout and skins interface" width={1920} height={935} sizes="(max-width: 900px) 94vw, 64vw" /></div>
+        <div className="showcase-copy"><span className="feature-number">02</span><p className="eyebrow eyebrow--blue">{copy.showcase.eyebrow}</p><h2>{copy.showcase.headlineTop}<br />{copy.showcase.headlineBottom}</h2><p>{copy.showcase.description}</p></div>
+        <div className="app-frame app-frame--dark"><div className="app-frame__bar"><i /><i /><i /><span>{copy.showcase.loadout}</span></div><Image src="/images/16competitive/skins.png" alt={copy.showcase.imageAlt} width={1920} height={935} sizes="(max-width: 900px) 94vw, 64vw" /></div>
       </div></section>
 
       <section className="skin-creators">
@@ -261,41 +327,42 @@ export default async function CompetitivePage() {
           <div className="skin-creators__visual">
             <Image
               src="https://raw.githubusercontent.com/keenplify/16competitive-client/main/src/renderer/public/favicon.svg"
-              alt="1.6 Competitive logo"
+              alt={copy.creators.logoAlt}
               width={512}
               height={512}
               sizes="(max-width: 900px) 60vw, 320px"
               unoptimized
               className="skin-creators__logo"
             />
-            <span>1.6 Competitive creator program</span>
+            <span>{copy.creators.program}</span>
           </div>
           <div className="skin-creators__copy">
-            <p className="eyebrow">Skin creators</p>
-            <h2>Release your<br />skin with us.</h2>
-            <p>If you create Counter-Strike 1.6 skins, release them with 1.6 Competitive and earn when players buy your work. To talk about publishing and revenue sharing, message us.</p>
+            <p className="eyebrow">{copy.creators.eyebrow}</p>
+            <h2>{copy.creators.headlineTop}<br />{copy.creators.headlineBottom}</h2>
+            <p>{copy.creators.description}</p>
             <a className="skin-creators__email" href="mailto:16competitive@protonmail.com"><span>16competitive@protonmail.com</span><Arrow /></a>
           </div>
         </div>
       </section>
 
       <section className="download-panel" id="download"><div className="shell download-panel__grid">
-        <div><p className="eyebrow">Ready?</p><h2>Get in<br />the game.</h2></div>
+        <div><p className="eyebrow">{copy.download.eyebrow}</p><h2>{copy.download.headlineTop}<br />{copy.download.headlineBottom}</h2></div>
         <div className="download-options">
-          <Link href="/16competitive/download/windows"><span><b>Windows</b><small>64-bit · .exe installer</small></span><Arrow /></Link>
-          <LinuxDownloadLink><span><b>Linux</b><small>Choose your architecture · AppImage</small></span><Arrow /></LinuxDownloadLink>
+          <Link href="/16competitive/download/windows"><span><b>{copy.download.windows}</b><small>{copy.download.windowsDetail}</small></span><Arrow /></Link>
+          <LinuxDownloadLink><span><b>{copy.download.linux}</b><small>{copy.download.linuxDetail}</small></span><Arrow /></LinuxDownloadLink>
         </div>
         <div className="linux-downloads" id="linux-downloads">
-          <div className="linux-downloads__heading"><strong>Linux AppImage</strong><span>Choose your device architecture</span></div>
+          <div className="linux-downloads__heading"><strong>{copy.download.appImageHeading}</strong><span>{copy.download.chooseArchitecture}</span></div>
           <div className="linux-downloads__options">
-            <Link href="/16competitive/download/linux?arch=x64"><b>x64</b><small>Intel / AMD 64-bit</small></Link>
-            <Link href="/16competitive/download/linux?arch=arm64"><b>ARM64</b><small>Asahi · Modern ARM</small></Link>
+            <Link href="/16competitive/download/linux?arch=x64"><b>x64</b><small>{copy.download.intelAmd}</small></Link>
+            <Link href="/16competitive/download/linux?arch=arm64"><b>ARM64</b><small>{copy.download.armModern}</small></Link>
           </div>
         </div>
-        <p className="download-note">The platform links always resolve to the newest published release, even when versioned filenames change.</p>
+        <p className="download-note">{copy.download.note}</p>
       </div></section>
-      <div className="back-strip"><div className="shell"><Link href="/">← More from Papamo Software</Link><span>Software by Papamo</span></div></div>
-      <SiteFooter showValveNotice />
+
+      <div className="back-strip"><div className="shell"><Link href="/">{copy.back.more}</Link><span>{copy.back.softwareBy}</span></div></div>
+      <SiteFooter showValveNotice copy={copy.chrome} />
     </main>
   );
 }
