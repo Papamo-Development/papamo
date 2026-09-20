@@ -24,7 +24,7 @@ export async function GET(request: Request) {
     `${copy.hero.headlineTop} ${copy.hero.headlineBottom}`;
   const subtitle =
     clamp(url.searchParams.get("subtitle"), 260) ?? copy.hero.description;
-  const background = new URL("/images/16competitive/lobby.png", request.url).toString();
+  const background = new URL("/images/16competitive/dust.jpg", request.url).toString();
 
   return new ImageResponse(
     (
@@ -52,6 +52,8 @@ export async function GET(request: Request) {
             width: "100%",
             height: "100%",
             objectFit: "cover",
+            filter: "blur(10px) brightness(0.45)",
+            transform: "scale(1.08)",
           }}
         />
         <div
@@ -60,7 +62,7 @@ export async function GET(request: Request) {
             inset: 0,
             display: "flex",
             background:
-              "linear-gradient(90deg, rgba(3,4,7,.96) 0%, rgba(3,4,7,.82) 48%, rgba(3,4,7,.28) 78%, rgba(3,4,7,.48) 100%)",
+              "linear-gradient(90deg, rgba(4,5,8,.94) 0%, rgba(4,5,8,.88) 42%, rgba(4,5,8,.72) 72%, rgba(4,5,8,.82) 100%)",
           }}
         />
         <div
