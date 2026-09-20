@@ -18,6 +18,7 @@ export function LanguageSwitcher({
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    document.cookie = `papamo_locale=${locale}; Path=/; Max-Age=31536000; SameSite=Lax`;
   }, [locale]);
 
   return (
