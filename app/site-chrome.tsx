@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 export type SiteChromeCopy = {
   homeAriaLabel?: string;
@@ -46,9 +47,11 @@ export function Wordmark({
 export function SiteHeader({
   dark = false,
   copy,
+  action,
 }: {
   dark?: boolean;
   copy?: SiteChromeCopy;
+  action?: ReactNode;
 }) {
   const text = withDefaults(copy);
 
@@ -57,7 +60,7 @@ export function SiteHeader({
       <Wordmark light={!dark} homeAriaLabel={text.homeAriaLabel} />
       <nav aria-label={text.mainNavigationAriaLabel}>
         <Link href="/#releases">{text.releases}</Link>
-        <Link href="/16competitive">1.6 Competitive ↗</Link>
+        {action}
       </nav>
     </header>
   );
