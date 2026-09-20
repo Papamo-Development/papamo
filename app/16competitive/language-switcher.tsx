@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { localeLabels, supportedLocales, type Locale } from "./i18n";
 
@@ -11,6 +12,10 @@ export function LanguageSwitcher({
   label: string;
 }) {
   const router = useRouter();
+
+  useEffect(() => {
+    document.documentElement.lang = locale;
+  }, [locale]);
 
   return (
     <label className="product-language">
