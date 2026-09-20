@@ -1,4 +1,4 @@
-export const supportedLocales = ["en", "id", "ru", "vi"] as const;
+export const supportedLocales = ["en", "id", "ru", "vi", "th"] as const;
 
 export type Locale = (typeof supportedLocales)[number];
 
@@ -7,6 +7,7 @@ export const localeLabels: Record<Locale, string> = {
   id: "Bahasa Indonesia",
   ru: "Русский",
   vi: "Tiếng Việt",
+  th: "ไทย",
 };
 
 export const localeTags: Record<Locale, string> = {
@@ -14,6 +15,7 @@ export const localeTags: Record<Locale, string> = {
   id: "id-ID",
   ru: "ru-RU",
   vi: "vi-VN",
+  th: "th-TH",
 };
 
 const en = {
@@ -468,11 +470,122 @@ const vi: CompetitiveCopy = {
   },
 };
 
+const th: CompetitiveCopy = {
+  language: { label: "ภาษา" },
+  chrome: {
+    homeAriaLabel: "หน้าแรก Papamo Software",
+    mainNavigationAriaLabel: "เมนูหลัก",
+    releases: "ผลงาน",
+    softwareBy: "ซอฟต์แวร์โดย Papamo.",
+    privacy: "นโยบายความเป็นส่วนตัว",
+    terms: "ข้อกำหนดและเงื่อนไข",
+    valveNotice:
+      "Counter-Strike และ Steam เป็นเครื่องหมายการค้าและ/หรือเครื่องหมายการค้าจดทะเบียนของ Valve Corporation ส่วน 1.6 Competitive เป็นโครงการอิสระที่ไม่มีความเกี่ยวข้องและไม่ได้รับการรับรองจาก Valve Corporation",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive โดย Papamo",
+    headlineTop: "ความแม่นแบบคลาสสิก.",
+    headlineBottom: "การแข่งขันสมัยใหม่.",
+    description:
+      "ลอนเชอร์ matchmaking สมัยใหม่สำหรับ Counter-Strike 1.6 หาเพื่อนร่วมทีม ปรับแต่ง loadout และเข้าคิวเล่นในอเมริกาเหนือ ยุโรปตะวันออก หรือเอเชียตะวันออกเฉียงใต้",
+    welcomeGift: "ของขวัญต้อนรับ",
+    afterFirstGame: "หลังจบเกมแรกของคุณ",
+    giftDetail: "เล่นเกมแรกให้จบ แล้วเลือก 1 จาก 3 ของขวัญแบบสุ่ม!",
+    downloadWindows: "ดาวน์โหลดสำหรับ Windows",
+    downloadLinux: "ดาวน์โหลดสำหรับ Linux",
+    windowsInstaller: "ตัวติดตั้ง Windows",
+    linuxAppImage: "Linux AppImage",
+    requirement:
+      "ดาวน์โหลดฟรี · NA + ยุโรปตะวันออก + SEA · ต้องมี Counter-Strike 1.6",
+  },
+  regions: {
+    eyebrow: "Matchmaking ทั่วโลก",
+    headlineTop: "สามภูมิภาค.",
+    headlineBottom: "อันดับเดียว.",
+    description:
+      "เข้าคิวบนเซิร์ฟเวอร์ที่ใกล้กว่า เล่นด้วย latency ที่ต่ำลง และไต่อันดับการแข่งขันเดียวกันกับผู้เล่นทั่วโลก",
+    available: "เซิร์ฟเวอร์พร้อมใช้งาน",
+    northAmerica: "อเมริกาเหนือ",
+    europeEast: "ยุโรปตะวันออก",
+    southeastAsia: "เอเชียตะวันออกเฉียงใต้",
+  },
+  intro: {
+    eyebrow: "สร้างมาสำหรับผู้เล่น 1.6",
+    headlineTop: "ความรู้สึกแบบเดิม.",
+    headlineBottom: "ทางเข้าเกมที่ดีกว่า.",
+    description:
+      "ยังคง movement, recoil และแผนที่ที่คุณคุ้นเคย พร้อมวิธีหาแมตช์ที่ง่ายขึ้นในอเมริกาเหนือ ยุโรปตะวันออก และเอเชียตะวันออกเฉียงใต้ สร้างปาร์ตี้ ดูประวัติการเล่น และจัดการ loadout ของคุณ",
+    competitivePlay: "การแข่งขัน 5v5",
+    globalRegions: "ภูมิภาคทั่วโลก",
+    sharedLadder: "อันดับร่วมกัน",
+  },
+  leaderboard: {
+    eyebrow: "ผู้เล่นอันดับสูงสุด",
+    headlineTop: "ไต่อันดับ",
+    headlineBottom: "ให้สูงขึ้น.",
+    description:
+      "ดูผู้เล่น 10 อันดับที่มีเรตติ้งสูงสุดใน 1.6 Competitive แมตช์ถัดไปอาจพาคุณขึ้นสู่ตารางอันดับ",
+    ariaLabel: "ตารางอันดับ MMR สูงสุด",
+    rank: "อันดับ",
+    player: "ผู้เล่น",
+    mmr: "MMR",
+    viewProfile: "ดูโปรไฟล์ของ {username}",
+    flagAlt: "ธง {country}",
+    unavailable:
+      "ตารางอันดับไม่พร้อมใช้งานชั่วคราว โปรดลองใหม่อีกครั้งในภายหลัง",
+    loading: "กำลังโหลดตารางอันดับ…",
+    updated: "อัปเดตเมื่อ",
+    nextRefresh: "อัปเดตครั้งถัดไป",
+    unknownTime: "ไม่ทราบ",
+  },
+  showcase: {
+    eyebrow: "ปรับให้เป็นสไตล์ของคุณ",
+    headlineTop: "ใส่",
+    headlineBottom: "สไตล์ของคุณ.",
+    description:
+      "เลือกดูคอลเลกชันและติดตั้งสกินอาวุธสำหรับ loadout ฝั่ง Terrorist หรือ Counter-Terrorist ก่อนเชื่อมต่อเข้าเซิร์ฟเวอร์",
+    loadout: "Loadout",
+    imageAlt: "หน้าจอ loadout และสกินอาวุธ",
+  },
+  creators: {
+    program: "โปรแกรมครีเอเตอร์ 1.6 Competitive",
+    eyebrow: "ครีเอเตอร์สกิน",
+    headlineTop: "ปล่อยสกินของคุณ",
+    headlineBottom: "ไปกับเรา.",
+    description:
+      "ถ้าคุณสร้างสกินสำหรับ Counter-Strike 1.6 คุณสามารถปล่อยผลงานกับ 1.6 Competitive และรับรายได้เมื่อผู้เล่นซื้อสกินของคุณ หากต้องการคุยเรื่องการเผยแพร่และการแบ่งรายได้ ส่งข้อความหาเราได้เลย",
+    logoAlt: "โลโก้ 1.6 Competitive",
+  },
+  download: {
+    eyebrow: "พร้อมไหม?",
+    headlineTop: "เข้า",
+    headlineBottom: "เกมกันเลย.",
+    windows: "Windows",
+    windowsDetail: "64-bit · ตัวติดตั้ง .exe",
+    linux: "Linux",
+    linuxDetail: "เลือกสถาปัตยกรรม · AppImage",
+    appImageHeading: "Linux AppImage",
+    chooseArchitecture: "เลือกสถาปัตยกรรมของอุปกรณ์",
+    intelAmd: "Intel / AMD 64-bit",
+    armModern: "Asahi · ARM รุ่นใหม่",
+    note:
+      "ลิงก์ดาวน์โหลดของแต่ละแพลตฟอร์มจะชี้ไปยังเวอร์ชันล่าสุดที่เผยแพร่เสมอ แม้ว่าชื่อไฟล์ตามเวอร์ชันจะเปลี่ยนไป",
+  },
+  back: {
+    more: "← ดูผลงานอื่นจาก Papamo Software",
+    softwareBy: "ซอฟต์แวร์โดย Papamo",
+  },
+  alt: {
+    lobby: "ล็อบบี้ 1.6 Competitive ที่มีปาร์ตี้พร้อมเล่น",
+  },
+};
+
 export const translations: Record<Locale, CompetitiveCopy> = {
   en,
   id,
   ru,
   vi,
+  th,
 };
 
 export function normalizeLocale(value: string | null | undefined): Locale | null {
