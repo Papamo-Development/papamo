@@ -2,7 +2,7 @@
 
 import { Languages } from "lucide-react";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { localeLabels, supportedLocales, type Locale } from "./i18n";
 
 export function LanguageSwitcher({
@@ -12,7 +12,9 @@ export function LanguageSwitcher({
   locale: Locale;
   label: string;
 }) {
+  const pathname = usePathname();
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   useEffect(() => {
     document.documentElement.lang = locale;
@@ -30,7 +32,10 @@ export function LanguageSwitcher({
           if (!supportedLocales.includes(nextLocale)) return;
 
           document.cookie = `papamo_locale=${nextLocale}; Path=/; Max-Age=31536000; SameSite=Lax`;
-          router.refresh();
+
+          const params = new URLSearchParams(searchParams.toString());
+          params.set("lang", nextLocale);
+          router.replace(`${pathname}?${params.toString()}`, { scroll: false });
         }}
       >
         {supportedLocales.map((option) => (
