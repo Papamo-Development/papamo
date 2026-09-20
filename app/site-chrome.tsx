@@ -1,25 +1,88 @@
 import Link from "next/link";
 
-export function Wordmark({ light = true }: { light?: boolean }) {
-  return <Link className={`wordmark ${light ? "wordmark--light" : ""}`} href="/" aria-label="Papamo Software home"><span>PAPA</span><span>MO</span><small>SOFTWARE</small></Link>;
+export type SiteChromeCopy = {
+  homeAriaLabel?: string;
+  mainNavigationAriaLabel?: string;
+  releases?: string;
+  softwareBy?: string;
+  privacy?: string;
+  terms?: string;
+  valveNotice?: string;
+};
+
+const defaultCopy: Required<SiteChromeCopy> = {
+  homeAriaLabel: "Papamo Software home",
+  mainNavigationAriaLabel: "Main navigation",
+  releases: "Releases",
+  softwareBy: "Software by Papamo.",
+  privacy: "Privacy Policy",
+  terms: "Terms & Conditions",
+  valveNotice:
+    "Counter-Strike and Steam are trademarks and/or registered trademarks of Valve Corporation. 1.6 Competitive is an independent project and is not affiliated with or endorsed by Valve Corporation.",
+};
+
+function withDefaults(copy?: SiteChromeCopy): Required<SiteChromeCopy> {
+  return { ...defaultCopy, ...copy };
 }
 
-export function SiteHeader({ dark = false }: { dark?: boolean }) {
+export function Wordmark({
+  light = true,
+  homeAriaLabel = defaultCopy.homeAriaLabel,
+}: {
+  light?: boolean;
+  homeAriaLabel?: string;
+}) {
+  return (
+    <Link
+      className={`wordmark ${light ? "wordmark--light" : ""}`}
+      href="/"
+      aria-label={homeAriaLabel}
+    >
+      <span>PAPA</span><span>MO</span><small>SOFTWARE</small>
+    </Link>
+  );
+}
+
+export function SiteHeader({
+  dark = false,
+  copy,
+}: {
+  dark?: boolean;
+  copy?: SiteChromeCopy;
+}) {
+  const text = withDefaults(copy);
+
   return (
     <header className={`site-header shell ${dark ? "site-header--dark" : ""}`}>
-      <Wordmark light={!dark} />
-      <nav aria-label="Main navigation"><Link href="/#releases">Releases</Link><Link href="/16competitive">1.6 Competitive ↗</Link></nav>
+      <Wordmark light={!dark} homeAriaLabel={text.homeAriaLabel} />
+      <nav aria-label={text.mainNavigationAriaLabel}>
+        <Link href="/#releases">{text.releases}</Link>
+        <Link href="/16competitive">1.6 Competitive ↗</Link>
+      </nav>
     </header>
   );
 }
 
-export function SiteFooter({ showValveNotice = false }: { showValveNotice?: boolean }) {
+export function SiteFooter({
+  showValveNotice = false,
+  copy,
+}: {
+  showValveNotice?: boolean;
+  copy?: SiteChromeCopy;
+}) {
+  const text = withDefaults(copy);
+
   return (
     <footer className="site-footer"><div className="shell site-footer__grid">
-      <Wordmark />
-      <p>Software by Papamo.<br /><a href="https://papamo.dev">papamo.dev</a></p>
-      <div className="site-footer__links"><Link href="/16competitive">1.6 Competitive</Link><Link href="/privacy">Privacy Policy</Link><Link href="/terms">Terms &amp; Conditions</Link><a href="https://papamo.dev">papamo.dev ↗</a></div>
-      {showValveNotice && <p className="copyright">Counter-Strike and Steam are trademarks and/or registered trademarks of Valve Corporation. 1.6 Competitive is an independent project and is not affiliated with or endorsed by Valve Corporation.</p>}
+      <Wordmark homeAriaLabel={text.homeAriaLabel} />
+      <p>{text.softwareBy}<br /><a href="https://papamo.dev">papamo.dev</a></p>
+      <div className="site-footer__links">
+        <Link href="/16competitive">1.6 Competitive</Link>
+        <Link href="/privacy">{text.privacy}</Link>
+        <Link href="/terms">{text.terms}</Link>
+        <a href="https://papamo.dev">papamo.dev ↗</a>
+      </div>
+      {showValveNotice && <p className="copyright">{text.valveNotice}</p>}
       <p className="copyright">© {new Date().getFullYear()} Papamo Software</p>
     </div></footer>
   );
