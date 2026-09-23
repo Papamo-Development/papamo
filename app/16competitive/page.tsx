@@ -360,9 +360,10 @@ export default async function CompetitivePage({
             <span>{copy.operation.jumpToSection} {'>'} </span>
           </a>
           <div className="product-actions">
+            <a className="button button--gold" href="https://16competitive.papamo.dev/web">{copy.hero.playWeb} <Arrow /></a>
             {isLinux
-              ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink>
-              : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}
+              ? <LinuxDownloadLink className="button button--ghost">{primaryLabel} <Arrow /></LinuxDownloadLink>
+              : <Link className="button button--ghost" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}
             {isLinux
               ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link>
               : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}
