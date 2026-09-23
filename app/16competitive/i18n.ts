@@ -69,6 +69,17 @@ const en = {
     globalRegions: "Global regions",
     sharedLadder: "Shared ladder",
   },
+  operation: {
+    eyebrow: "Live operation · Free for early alpha players",
+    headlineTop: "Operation",
+    headlineBottom: "First Wave.",
+    description:
+      "The first wave starts here. Play matches, earn Operation Points, and progress through a free reward track made for our earliest alpha players.",
+    imageAlt: "Operation First Wave screen in the 1.6 Competitive launcher, showing the reward track and Operation Points",
+    caption: "Your progress and rewards are waiting in the 1.6 Competitive launcher.",
+    cta: "Play First Wave",
+    jumpToSection: "Explore First Wave",
+  },
   leaderboard: {
     eyebrow: "Top players",
     headlineTop: "Climb the",
@@ -189,6 +200,17 @@ const id: CompetitiveCopy = {
     globalRegions: "Wilayah global",
     sharedLadder: "Ladder bersama",
   },
+  operation: {
+    eyebrow: "Operasi aktif · Gratis untuk pemain alfa awal",
+    headlineTop: "Operasi",
+    headlineBottom: "First Wave.",
+    description:
+      "Gelombang pertama dimulai di sini. Mainkan match, kumpulkan Operation Points, dan maju di jalur hadiah gratis untuk pemain alfa paling awal.",
+    imageAlt: "Layar Operation First Wave di launcher 1.6 Competitive, menampilkan jalur hadiah dan Operation Points",
+    caption: "Progres dan hadiahmu tersedia di launcher 1.6 Competitive.",
+    cta: "Mainkan First Wave",
+    jumpToSection: "Jelajahi First Wave",
+  },
   leaderboard: {
     eyebrow: "Pemain teratas",
     headlineTop: "Naikkan",
@@ -298,6 +320,17 @@ const ru: CompetitiveCopy = {
     competitivePlay: "Соревновательная игра",
     globalRegions: "Глобальные регионы",
     sharedLadder: "Общий рейтинг",
+  },
+  operation: {
+    eyebrow: "Текущая операция · Бесплатно для первых альфа-игроков",
+    headlineTop: "Операция",
+    headlineBottom: "First Wave.",
+    description:
+      "Первая волна начинается здесь. Играйте матчи, получайте очки операции и открывайте награды в бесплатной шкале прогресса для первых альфа-игроков.",
+    imageAlt: "Экран операции First Wave в клиенте 1.6 Competitive с наградами и очками операции",
+    caption: "Ваш прогресс и награды ждут вас в клиенте 1.6 Competitive.",
+    cta: "Играть в First Wave",
+    jumpToSection: "Открыть First Wave",
   },
   leaderboard: {
     eyebrow: "Лучшие игроки",
@@ -409,6 +442,17 @@ const vi: CompetitiveCopy = {
     globalRegions: "Khu vực toàn cầu",
     sharedLadder: "Bảng xếp hạng chung",
   },
+  operation: {
+    eyebrow: "Chiến dịch đang diễn ra · Miễn phí cho người chơi alpha đầu tiên",
+    headlineTop: "Chiến dịch",
+    headlineBottom: "First Wave.",
+    description:
+      "Làn sóng đầu tiên bắt đầu tại đây. Chơi trận đấu, kiếm Operation Points và tiến qua lộ trình phần thưởng miễn phí dành cho những người chơi alpha đầu tiên.",
+    imageAlt: "Màn hình First Wave trong ứng dụng 1.6 Competitive, hiển thị lộ trình phần thưởng và Operation Points",
+    caption: "Tiến độ và phần thưởng của bạn đang chờ trong ứng dụng 1.6 Competitive.",
+    cta: "Chơi First Wave",
+    jumpToSection: "Khám phá First Wave",
+  },
   leaderboard: {
     eyebrow: "Người chơi hàng đầu",
     headlineTop: "Leo",
@@ -518,6 +562,17 @@ const th: CompetitiveCopy = {
     competitivePlay: "การแข่งขัน 5v5",
     globalRegions: "ภูมิภาคทั่วโลก",
     sharedLadder: "อันดับร่วมกัน",
+  },
+  operation: {
+    eyebrow: "ปฏิบัติการที่กำลังดำเนินอยู่ · ฟรีสำหรับผู้เล่นอัลฟารุ่นแรก",
+    headlineTop: "ปฏิบัติการ",
+    headlineBottom: "First Wave.",
+    description:
+      "คลื่นลูกแรกเริ่มแล้ว เล่นแมตช์ รับ Operation Points และปลดล็อกรางวัลในเส้นทางฟรีสำหรับผู้เล่นอัลฟารุ่นแรก",
+    imageAlt: "หน้าจอ First Wave ในโปรแกรม 1.6 Competitive ที่แสดงเส้นทางรางวัลและ Operation Points",
+    caption: "ความคืบหน้าและรางวัลของคุณอยู่ในโปรแกรม 1.6 Competitive",
+    cta: "เล่น First Wave",
+    jumpToSection: "ดู First Wave",
   },
   leaderboard: {
     eyebrow: "ผู้เล่นอันดับสูงสุด",

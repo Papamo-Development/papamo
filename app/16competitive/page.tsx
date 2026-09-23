@@ -326,6 +326,9 @@ export default async function CompetitivePage({
 
       <section className="product-hero">
         <Image src="/images/16competitive/lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
+        <video className="product-hero__video" autoPlay loop muted playsInline preload="metadata" aria-hidden="true">
+          <source src="/videos/16competitive-hero.mp4" type="video/mp4" />
+        </video>
         <div className="product-hero__overlay" />
         <SiteHeader
           copy={copy.chrome}
@@ -346,6 +349,16 @@ export default async function CompetitivePage({
               <span className="welcome-gift-callout__detail">{copy.hero.giftDetail}</span>
             </span>
           </div>
+          <a className="operation-float" href="#operation" aria-label={copy.operation.jumpToSection}>
+            <Image
+              src="/images/16competitive/operation-first-wave-logo.png"
+              alt=""
+              width={1774}
+              height={887}
+              sizes="(max-width: 900px) 110px, 210px"
+            />
+            <span>{copy.operation.jumpToSection} {'>'} </span>
+          </a>
           <div className="product-actions">
             {isLinux
               ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink>
@@ -384,6 +397,32 @@ export default async function CompetitivePage({
           <div><strong>1</strong><span>{copy.intro.sharedLadder}</span></div>
         </div>
       </div></section>
+
+      <section className="operation-highlight" id="operation" aria-labelledby="operation-title">
+        <div className="operation-highlight__background" aria-hidden="true" />
+        <div className="shell operation-highlight__content">
+          <div className="operation-highlight__heading">
+            <div>
+              <p className="eyebrow eyebrow--blue">{copy.operation.eyebrow}</p>
+              <h2 id="operation-title">{copy.operation.headlineTop}<br /><span>{copy.operation.headlineBottom}</span></h2>
+            </div>
+            <p className="operation-highlight__description">{copy.operation.description}</p>
+          </div>
+          <div className="operation-highlight__preview">
+            <Image
+              src="/images/16competitive/operation-first-wave.png"
+              alt={copy.operation.imageAlt}
+              width={1919}
+              height={1079}
+              sizes="(max-width: 900px) 94vw, 80vw"
+            />
+          </div>
+          <div className="operation-highlight__footer">
+            <p>{copy.operation.caption}</p>
+            <Link href="#download" className="operation-highlight__link">{copy.operation.cta}<Arrow /></Link>
+          </div>
+        </div>
+      </section>
 
       <section className="leaderboard"><div className="shell leaderboard__grid">
         <div><p className="eyebrow eyebrow--blue">{copy.leaderboard.eyebrow}</p><h2>{copy.leaderboard.headlineTop}<br />{copy.leaderboard.headlineBottom}</h2></div>
