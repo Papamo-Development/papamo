@@ -6,6 +6,7 @@ import Flag from "react-world-flags";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { cookies, headers } from "next/headers";
 import { LinuxDownloadLink } from "./download-button";
+import { BrowserPlayLink } from "./browser-play-link";
 import { LanguageSwitcher } from "./language-switcher";
 import {
   interpolate,
@@ -244,6 +245,32 @@ export default async function CompetitivePage({
         .product-actions__browser:hover { color:#fff; transform:translateY(-2px); }
         .product-actions__browser:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:4px; }
 
+        .browser-play-modal__backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:24px; background:rgba(2,3,5,.84); backdrop-filter:blur(12px); }
+        .browser-play-modal { position:relative; width:min(720px,100%); max-height:calc(100vh - 48px); overflow:auto; padding:34px; border:1px solid rgba(255,191,0,.5); background:linear-gradient(145deg,#10141a 0%,#090c10 70%); box-shadow:0 28px 90px rgba(0,0,0,.65),0 0 42px rgba(255,191,0,.08); color:#f2f4f7; }
+        .browser-play-modal__close { position:absolute; top:16px; right:16px; display:grid; width:38px; height:38px; place-items:center; border:1px solid #303843; background:#10151b; color:#aeb6c0; font-size:22px; cursor:pointer; transition:border-color .2s,color .2s,transform .2s; }
+        .browser-play-modal__close:hover { border-color:#6d7885; color:#fff; transform:rotate(4deg); }
+        .browser-play-modal__kicker { margin:0 48px 10px 0; color:#ffca28; font-family:var(--font-mono); font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+        .browser-play-modal h2 { max-width:620px; margin:0; font-size:clamp(34px,5vw,58px); font-weight:950; line-height:.9; letter-spacing:-.055em; text-transform:uppercase; }
+        .browser-play-modal__lead { max-width:620px; margin:18px 0 0; color:#aeb6c0; font-size:16px; line-height:1.6; }
+        .browser-play-modal__limit { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:24px; padding:14px 16px; border:1px solid rgba(255,191,0,.34); background:rgba(255,191,0,.08); font-family:var(--font-mono); }
+        .browser-play-modal__limit span { color:#b7bec7; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+        .browser-play-modal__limit strong { color:#ffca28; font-size:13px; letter-spacing:.04em; text-transform:uppercase; }
+        .browser-play-modal__missing { margin-top:28px; }
+        .browser-play-modal__missing h3 { margin:0 0 12px; color:#dce1e7; font-family:var(--font-mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; }
+        .browser-play-modal__missing ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
+        .browser-play-modal__missing li { min-height:66px; padding:13px 14px; border:1px solid #28313b; background:#0c1015; color:#d2d7dd; font-size:13px; line-height:1.45; }
+        .browser-play-modal__missing li:before { content:"×"; margin-right:9px; color:#ff6b5f; font-family:var(--font-mono); font-weight:950; }
+        .browser-play-modal__nosteam { margin-top:18px; padding:16px; border-left:3px solid #22b8f4; background:rgba(34,184,244,.08); }
+        .browser-play-modal__nosteam strong { display:block; color:#8ddcff; font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+        .browser-play-modal__nosteam p { margin:6px 0 0; color:#cbd2da; font-size:13px; line-height:1.55; }
+        .browser-play-modal__actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:28px; }
+        .browser-play-modal__action { display:flex; min-height:52px; align-items:center; justify-content:center; padding:0 16px; border:1px solid #3c4652; background:#11161c; color:#fff; font-family:var(--font-mono); font-size:11px; font-weight:900; letter-spacing:.06em; text-align:center; text-transform:uppercase; cursor:pointer; text-decoration:none; transition:transform .2s,border-color .2s,background .2s,color .2s; }
+        .browser-play-modal__action:hover { transform:translateY(-2px); border-color:#697583; }
+        .browser-play-modal__action--primary { border-color:#ffbf00; background:#ffbf00; color:#090b0e; }
+        .browser-play-modal__action--primary:hover { border-color:#ffcf3f; background:#ffcf3f; }
+        .browser-play-modal__action--forget { grid-column:1/-1; min-height:auto; padding:9px; border:0; background:transparent; color:#7f8995; font-size:10px; }
+        .browser-play-modal__action--forget:hover { color:#cfd5dc; background:rgba(255,255,255,.03); transform:none; }
+
         .product-language { position:relative; display:inline-flex; height:30px; align-items:center; gap:6px; padding:0 8px; border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.24); color:#fff; font-family:var(--font-mono); backdrop-filter:blur(10px); }
         .product-language svg { width:14px; height:14px; flex:none; }
         .product-language__label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
@@ -325,6 +352,12 @@ export default async function CompetitivePage({
           .skin-creators__visual { min-height:280px; }
           .skin-creators__copy>p:last-of-type { font-size:17px; }
           .skin-creators__email { font-size:12px; }
+          .browser-play-modal__backdrop { padding:12px; }
+          .browser-play-modal { max-height:calc(100vh - 24px); padding:26px 18px 20px; }
+          .browser-play-modal__limit { align-items:flex-start; flex-direction:column; gap:4px; }
+          .browser-play-modal__missing ul { grid-template-columns:1fr; }
+          .browser-play-modal__actions { grid-template-columns:1fr; }
+          .browser-play-modal__action--forget { grid-column:1; }
         }
       `}</style>
 
@@ -370,9 +403,14 @@ export default async function CompetitivePage({
             {isLinux
               ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link>
               : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}
-            <a className="product-actions__browser" href="https://16competitive.papamo.dev/web">
+            <BrowserPlayLink
+              className="product-actions__browser"
+              locale={locale}
+              downloadHref={isLinux ? "#linux-downloads" : "/16competitive/download/windows"}
+              downloadLabel={primaryLabel}
+            >
               {copy.hero.playWeb} <Arrow />
-            </a>
+            </BrowserPlayLink>
           </div>
           <p className="requirement">{copy.hero.requirement}</p>
         </div>
