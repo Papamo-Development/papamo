@@ -240,6 +240,10 @@ export default async function CompetitivePage({
         @keyframes welcome-gift-glow { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 22px rgba(255,191,0,.12); } 50% { box-shadow:0 16px 42px rgba(0,0,0,.42),0 0 34px rgba(255,191,0,.26); } }
         @keyframes welcome-gift-icon { 0%,72%,100% { transform:rotate(0deg) scale(1); } 78% { transform:rotate(-8deg) scale(1.08); } 84% { transform:rotate(8deg) scale(1.08); } 90% { transform:rotate(-4deg) scale(1.04); } }
 
+        .product-actions__browser { display:inline-flex; align-items:center; gap:7px; align-self:center; padding:8px 4px; color:rgba(255,255,255,.66); font-family:var(--font-mono); font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; transition:color .2s,transform .2s; }
+        .product-actions__browser:hover { color:#fff; transform:translateY(-2px); }
+        .product-actions__browser:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:4px; }
+
         .product-language { position:relative; display:inline-flex; height:30px; align-items:center; gap:6px; padding:0 8px; border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.24); color:#fff; font-family:var(--font-mono); backdrop-filter:blur(10px); }
         .product-language svg { width:14px; height:14px; flex:none; }
         .product-language__label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
@@ -360,13 +364,15 @@ export default async function CompetitivePage({
             <span>{copy.operation.jumpToSection} {'>'} </span>
           </a>
           <div className="product-actions">
-            <a className="button button--gold" href="https://16competitive.papamo.dev/web">{copy.hero.playWeb} <Arrow /></a>
             {isLinux
-              ? <LinuxDownloadLink className="button button--ghost">{primaryLabel} <Arrow /></LinuxDownloadLink>
-              : <Link className="button button--ghost" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}
+              ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink>
+              : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}
             {isLinux
               ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link>
               : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}
+            <a className="product-actions__browser" href="https://16competitive.papamo.dev/web">
+              {copy.hero.playWeb} <Arrow />
+            </a>
           </div>
           <p className="requirement">{copy.hero.requirement}</p>
         </div>
