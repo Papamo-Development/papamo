@@ -124,6 +124,26 @@ const promptCopy: Record<Locale, PromptCopy> = {
     dontAskAgain: "ไม่ต้องถามอีก",
     close: "ปิด",
   },
+  hi: {
+    kicker: "सीमित ब्राउज़र संस्करण",
+    title: "क्या आप निश्चित हैं?",
+    lead: "ब्राउज़र संस्करण सीमित सुविधाओं वाला हल्का विकल्प है। डेस्कटॉप ऐप में आपको 1.6 Competitive का पूरा अनुभव मिलता है।",
+    availabilityLabel: "ब्राउज़र मैचमेकिंग",
+    availabilityValue: "केवल अनरेटेड",
+    missingTitle: "वेब संस्करण में उपलब्ध नहीं",
+    missing: [
+      "रैंक्ड मैचमेकिंग और MMR",
+      "CS 1.6 का अपने आप खुलना और एक क्लिक में सर्वर से जुड़ना",
+      "कस्टम स्किन/मॉडल डाउनलोड और लोडआउट सिंक",
+      "Discord Rich Presence और डेस्कटॉप इंटीग्रेशन",
+    ],
+    nosteamTitle: "No-Steam समर्थित है",
+    nosteamBody: "डेस्कटॉप लॉन्चर इस्तेमाल करने के लिए Steam ज़रूरी नहीं है। Counter-Strike 1.6 का No-Steam इंस्टॉलेशन भी ऐप के साथ काम करता है।",
+    download: "पूरा ऐप डाउनलोड करें",
+    continue: "ब्राउज़र में जारी रखें",
+    dontAskAgain: "फिर न पूछें",
+    close: "बंद करें",
+  },
 };
 
 export function BrowserPlayLink({

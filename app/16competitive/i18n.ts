@@ -1,4 +1,4 @@
-export const supportedLocales = ["en", "id", "ru", "vi", "th"] as const;
+export const supportedLocales = ["en", "id", "ru", "vi", "th", "hi"] as const;
 
 export type Locale = (typeof supportedLocales)[number];
 
@@ -8,6 +8,7 @@ export const localeLabels: Record<Locale, string> = {
   ru: "Русский",
   vi: "Tiếng Việt",
   th: "ไทย",
+  hi: "हिन्दी",
 };
 
 export const localeTags: Record<Locale, string> = {
@@ -16,6 +17,7 @@ export const localeTags: Record<Locale, string> = {
   ru: "ru-RU",
   vi: "vi-VN",
   th: "th-TH",
+  hi: "hi-IN",
 };
 
 const en = {
@@ -37,7 +39,7 @@ const en = {
     headlineTop: "Classic aim.",
     headlineBottom: "Modern competition.",
     description:
-      "A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, or Southeast Asia.",
+      "A modern matchmaking launcher for Counter-Strike 1.6. Find your squad, customize your loadout, and queue across North America, Europe East, Southeast Asia, or India.",
     welcomeGift: "Welcome Gift",
     afterFirstGame: "After your first game",
     giftDetail: "Play your first game and select 1 from 3 random gifts!",
@@ -48,11 +50,11 @@ const en = {
     windowsInstaller: "Windows installer",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Free download · NA + Europe East + SEA · Counter-Strike 1.6 required",
+      "Free download · NA + Europe East + SEA + India · Counter-Strike 1.6 required",
   },
   regions: {
     eyebrow: "Global matchmaking",
-    headlineTop: "Three regions.",
+    headlineTop: "Four regions.",
     headlineBottom: "One ladder.",
     description:
       "Queue closer to home, play with lower latency, and climb the same competitive ladder worldwide.",
@@ -60,13 +62,14 @@ const en = {
     northAmerica: "North America",
     europeEast: "Europe East",
     southeastAsia: "Southeast Asia",
+    india: "India",
   },
   intro: {
     eyebrow: "Built for the 1.6 player",
     headlineTop: "The old feeling.",
     headlineBottom: "A better front door.",
     description:
-      "Keep the movement, the recoil, and the maps you know. Add a clean way to find matches across North America, Europe East, and Southeast Asia, bring a party, track your history, and manage your loadout.",
+      "Keep the movement, the recoil, and the maps you know. Add a clean way to find matches across North America, Europe East, Southeast Asia, and India, bring a party, track your history, and manage your loadout.",
     competitivePlay: "Competitive play",
     globalRegions: "Global regions",
     sharedLadder: "Shared ladder",
@@ -172,7 +175,7 @@ const id: CompetitiveCopy = {
     headlineTop: "Aim klasik.",
     headlineBottom: "Kompetisi modern.",
     description:
-      "Launcher matchmaking modern untuk Counter-Strike 1.6. Temukan skuadmu, atur loadout, lalu antre di Amerika Utara, Eropa Timur, atau Asia Tenggara.",
+      "Launcher matchmaking modern untuk Counter-Strike 1.6. Temukan skuadmu, atur loadout, lalu antre di Amerika Utara, Eropa Timur, Asia Tenggara, atau India.",
     welcomeGift: "Hadiah Selamat Datang",
     afterFirstGame: "Setelah game pertamamu",
     giftDetail: "Mainkan game pertamamu dan pilih 1 dari 3 hadiah acak!",
@@ -183,11 +186,11 @@ const id: CompetitiveCopy = {
     windowsInstaller: "Installer Windows",
     linuxAppImage: "AppImage Linux",
     requirement:
-      "Unduhan gratis · NA + Eropa Timur + SEA · Memerlukan Counter-Strike 1.6",
+      "Unduhan gratis · NA + Eropa Timur + SEA + India · Memerlukan Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking global",
-    headlineTop: "Tiga wilayah.",
+    headlineTop: "Empat wilayah.",
     headlineBottom: "Satu ladder.",
     description:
       "Antre di server yang lebih dekat, main dengan latensi lebih rendah, dan naik di ladder kompetitif yang sama di seluruh dunia.",
@@ -195,13 +198,14 @@ const id: CompetitiveCopy = {
     northAmerica: "Amerika Utara",
     europeEast: "Eropa Timur",
     southeastAsia: "Asia Tenggara",
+    india: "India",
   },
   intro: {
     eyebrow: "Dibuat untuk pemain 1.6",
     headlineTop: "Rasa yang lama.",
     headlineBottom: "Cara masuk yang lebih baik.",
     description:
-      "Pertahankan movement, recoil, dan map yang kamu kenal. Tambahkan cara yang rapi untuk mencari match di Amerika Utara, Eropa Timur, dan Asia Tenggara, bermain bersama party, melacak riwayat, dan mengatur loadout.",
+      "Pertahankan movement, recoil, dan map yang kamu kenal. Tambahkan cara yang rapi untuk mencari match di Amerika Utara, Eropa Timur, Asia Tenggara, dan India, bermain bersama party, melacak riwayat, dan mengatur loadout.",
     competitivePlay: "Permainan kompetitif",
     globalRegions: "Wilayah global",
     sharedLadder: "Ladder bersama",
@@ -297,7 +301,7 @@ const ru: CompetitiveCopy = {
     headlineTop: "Классический аим.",
     headlineBottom: "Современные матчи.",
     description:
-      "Современный лаунчер матчмейкинга для Counter-Strike 1.6. Соберите команду, настройте снаряжение и ищите матчи в Северной Америке, Восточной Европе или Юго-Восточной Азии.",
+      "Современный лаунчер матчмейкинга для Counter-Strike 1.6. Соберите команду, настройте снаряжение и ищите матчи в Северной Америке, Восточной Европе, Юго-Восточной Азии или Индии.",
     welcomeGift: "Приветственный подарок",
     afterFirstGame: "После первой игры",
     giftDetail: "Сыграйте первый матч и выберите 1 из 3 случайных подарков!",
@@ -308,11 +312,11 @@ const ru: CompetitiveCopy = {
     windowsInstaller: "Установщик Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Бесплатно · NA + Восточная Европа + SEA · Требуется Counter-Strike 1.6",
+      "Бесплатно · NA + Восточная Европа + SEA + Индия · Требуется Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Глобальный матчмейкинг",
-    headlineTop: "Три региона.",
+    headlineTop: "Четыре региона.",
     headlineBottom: "Один рейтинг.",
     description:
       "Ищите сервер ближе к себе, играйте с меньшей задержкой и поднимайтесь в общей соревновательной таблице.",
@@ -320,13 +324,14 @@ const ru: CompetitiveCopy = {
     northAmerica: "Северная Америка",
     europeEast: "Восточная Европа",
     southeastAsia: "Юго-Восточная Азия",
+    india: "Индия",
   },
   intro: {
     eyebrow: "Для игроков 1.6",
     headlineTop: "То самое ощущение.",
     headlineBottom: "Удобный вход в игру.",
     description:
-      "Сохраните знакомые движение, отдачу и карты. Получите удобный поиск матчей в Северной Америке, Восточной Европе и Юго-Восточной Азии, собирайте группу, отслеживайте историю и управляйте снаряжением.",
+      "Сохраните знакомые движение, отдачу и карты. Получите удобный поиск матчей в Северной Америке, Восточной Европе, Юго-Восточной Азии и Индии, собирайте группу, отслеживайте историю и управляйте снаряжением.",
     competitivePlay: "Соревновательная игра",
     globalRegions: "Глобальные регионы",
     sharedLadder: "Общий рейтинг",
@@ -422,7 +427,7 @@ const vi: CompetitiveCopy = {
     headlineTop: "Aim cổ điển.",
     headlineBottom: "Thi đấu hiện đại.",
     description:
-      "Trình khởi chạy matchmaking hiện đại cho Counter-Strike 1.6. Tìm đội của bạn, tùy chỉnh loadout và xếp hàng tại Bắc Mỹ, Đông Âu hoặc Đông Nam Á.",
+      "Trình khởi chạy matchmaking hiện đại cho Counter-Strike 1.6. Tìm đội của bạn, tùy chỉnh loadout và xếp hàng tại Bắc Mỹ, Đông Âu, Đông Nam Á hoặc Ấn Độ.",
     welcomeGift: "Quà chào mừng",
     afterFirstGame: "Sau trận đầu tiên",
     giftDetail: "Chơi trận đầu tiên và chọn 1 trong 3 phần quà ngẫu nhiên!",
@@ -433,11 +438,11 @@ const vi: CompetitiveCopy = {
     windowsInstaller: "Bộ cài Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Tải miễn phí · NA + Đông Âu + SEA · Yêu cầu Counter-Strike 1.6",
+      "Tải miễn phí · NA + Đông Âu + SEA + Ấn Độ · Yêu cầu Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking toàn cầu",
-    headlineTop: "Ba khu vực.",
+    headlineTop: "Bốn khu vực.",
     headlineBottom: "Một bảng xếp hạng.",
     description:
       "Xếp hàng ở máy chủ gần hơn, chơi với độ trễ thấp hơn và cùng leo một bảng xếp hạng thi đấu trên toàn cầu.",
@@ -445,13 +450,14 @@ const vi: CompetitiveCopy = {
     northAmerica: "Bắc Mỹ",
     europeEast: "Đông Âu",
     southeastAsia: "Đông Nam Á",
+    india: "Ấn Độ",
   },
   intro: {
     eyebrow: "Dành cho người chơi 1.6",
     headlineTop: "Cảm giác quen thuộc.",
     headlineBottom: "Cách vào trận tốt hơn.",
     description:
-      "Giữ nguyên movement, recoil và những bản đồ bạn quen thuộc. Thêm cách tìm trận gọn gàng tại Bắc Mỹ, Đông Âu và Đông Nam Á, lập party, theo dõi lịch sử và quản lý loadout.",
+      "Giữ nguyên movement, recoil và những bản đồ bạn quen thuộc. Thêm cách tìm trận gọn gàng tại Bắc Mỹ, Đông Âu, Đông Nam Á và Ấn Độ, lập party, theo dõi lịch sử và quản lý loadout.",
     competitivePlay: "Thi đấu cạnh tranh",
     globalRegions: "Khu vực toàn cầu",
     sharedLadder: "Bảng xếp hạng chung",
@@ -547,7 +553,7 @@ const th: CompetitiveCopy = {
     headlineTop: "ความแม่นแบบคลาสสิก.",
     headlineBottom: "การแข่งขันสมัยใหม่.",
     description:
-      "ลอนเชอร์ matchmaking สมัยใหม่สำหรับ Counter-Strike 1.6 หาเพื่อนร่วมทีม ปรับแต่ง loadout และเข้าคิวเล่นในอเมริกาเหนือ ยุโรปตะวันออก หรือเอเชียตะวันออกเฉียงใต้",
+      "ลอนเชอร์ matchmaking สมัยใหม่สำหรับ Counter-Strike 1.6 หาเพื่อนร่วมทีม ปรับแต่ง loadout และเข้าคิวเล่นในอเมริกาเหนือ ยุโรปตะวันออก เอเชียตะวันออกเฉียงใต้ หรืออินเดีย",
     welcomeGift: "ของขวัญต้อนรับ",
     afterFirstGame: "หลังจบเกมแรกของคุณ",
     giftDetail: "เล่นเกมแรกให้จบ แล้วเลือก 1 จาก 3 ของขวัญแบบสุ่ม!",
@@ -558,11 +564,11 @@ const th: CompetitiveCopy = {
     windowsInstaller: "ตัวติดตั้ง Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "ดาวน์โหลดฟรี · NA + ยุโรปตะวันออก + SEA · ต้องมี Counter-Strike 1.6",
+      "ดาวน์โหลดฟรี · NA + ยุโรปตะวันออก + SEA + อินเดีย · ต้องมี Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking ทั่วโลก",
-    headlineTop: "สามภูมิภาค.",
+    headlineTop: "สี่ภูมิภาค.",
     headlineBottom: "อันดับเดียว.",
     description:
       "เข้าคิวบนเซิร์ฟเวอร์ที่ใกล้กว่า เล่นด้วย latency ที่ต่ำลง และไต่อันดับการแข่งขันเดียวกันกับผู้เล่นทั่วโลก",
@@ -570,13 +576,14 @@ const th: CompetitiveCopy = {
     northAmerica: "อเมริกาเหนือ",
     europeEast: "ยุโรปตะวันออก",
     southeastAsia: "เอเชียตะวันออกเฉียงใต้",
+    india: "อินเดีย",
   },
   intro: {
     eyebrow: "สร้างมาสำหรับผู้เล่น 1.6",
     headlineTop: "ความรู้สึกแบบเดิม.",
     headlineBottom: "ทางเข้าเกมที่ดีกว่า.",
     description:
-      "ยังคง movement, recoil และแผนที่ที่คุณคุ้นเคย พร้อมวิธีหาแมตช์ที่ง่ายขึ้นในอเมริกาเหนือ ยุโรปตะวันออก และเอเชียตะวันออกเฉียงใต้ สร้างปาร์ตี้ ดูประวัติการเล่น และจัดการ loadout ของคุณ",
+      "ยังคง movement, recoil และแผนที่ที่คุณคุ้นเคย พร้อมวิธีหาแมตช์ที่ง่ายขึ้นในอเมริกาเหนือ ยุโรปตะวันออก เอเชียตะวันออกเฉียงใต้ และอินเดีย สร้างปาร์ตี้ ดูประวัติการเล่น และจัดการ loadout ของคุณ",
     competitivePlay: "การแข่งขัน 5v5",
     globalRegions: "ภูมิภาคทั่วโลก",
     sharedLadder: "อันดับร่วมกัน",
@@ -655,12 +662,138 @@ const th: CompetitiveCopy = {
   },
 };
 
+const hi: CompetitiveCopy = {
+  language: { label: "भाषा" },
+  chrome: {
+    homeAriaLabel: "Papamo Software का होम पेज",
+    mainNavigationAriaLabel: "मुख्य नेविगेशन",
+    releases: "रिलीज़",
+    softwareBy: "Papamo का सॉफ़्टवेयर।",
+    privacy: "गोपनीयता नीति",
+    terms: "नियम और शर्तें",
+    valveNotice:
+      "Counter-Strike और Steam, Valve Corporation के ट्रेडमार्क और/या पंजीकृत ट्रेडमार्क हैं। 1.6 Competitive एक स्वतंत्र प्रोजेक्ट है और Valve Corporation से संबद्ध या उसके द्वारा समर्थित नहीं है।",
+  },
+  hero: {
+    eyebrow: "Papamo का 1.6 Competitive",
+    headlineTop: "क्लासिक निशाना।",
+    headlineBottom: "आधुनिक मुकाबला।",
+    description:
+      "Counter-Strike 1.6 के लिए आधुनिक मैचमेकिंग लॉन्चर। अपनी टीम बनाएँ, लोडआउट बदलें और उत्तरी अमेरिका, पूर्वी यूरोप, दक्षिण-पूर्व एशिया या भारत में मैच खोजें।",
+    welcomeGift: "स्वागत उपहार",
+    afterFirstGame: "अपने पहले गेम के बाद",
+    giftDetail: "अपना पहला गेम खेलें और 3 यादृच्छिक उपहारों में से 1 चुनें!",
+    playWeb: "ब्राउज़र में खेलें",
+    viewOtherDownloads: "अन्य प्लेटफ़ॉर्म",
+    downloadWindows: "Windows के लिए डाउनलोड करें",
+    downloadLinux: "Linux के लिए डाउनलोड करें",
+    windowsInstaller: "Windows इंस्टॉलर",
+    linuxAppImage: "Linux AppImage",
+    requirement:
+      "मुफ़्त डाउनलोड · NA + पूर्वी यूरोप + SEA + भारत · Counter-Strike 1.6 आवश्यक",
+  },
+  regions: {
+    eyebrow: "वैश्विक मैचमेकिंग",
+    headlineTop: "चार क्षेत्र।",
+    headlineBottom: "एक रैंकिंग।",
+    description:
+      "अपने नज़दीकी सर्वर पर मैच खोजें, कम विलंबता के साथ खेलें और दुनिया भर के खिलाड़ियों के साथ एक ही प्रतिस्पर्धी रैंकिंग में आगे बढ़ें।",
+    available: "सर्वर उपलब्ध हैं",
+    northAmerica: "उत्तरी अमेरिका",
+    europeEast: "पूर्वी यूरोप",
+    southeastAsia: "दक्षिण-पूर्व एशिया",
+    india: "भारत",
+  },
+  intro: {
+    eyebrow: "1.6 खिलाड़ियों के लिए बनाया गया",
+    headlineTop: "वही पुराना अनुभव।",
+    headlineBottom: "खेलने का बेहतर तरीका।",
+    description:
+      "अपनी पसंदीदा मूवमेंट, रिकॉइल और मैप बनाए रखें। उत्तरी अमेरिका, पूर्वी यूरोप, दक्षिण-पूर्व एशिया और भारत में आसानी से मैच खोजें, दोस्तों के साथ पार्टी बनाएँ, अपना इतिहास देखें और लोडआउट संभालें।",
+    competitivePlay: "प्रतिस्पर्धी खेल",
+    globalRegions: "वैश्विक क्षेत्र",
+    sharedLadder: "साझा रैंकिंग",
+  },
+  operation: {
+    eyebrow: "जारी ऑपरेशन · शुरुआती अल्फ़ा खिलाड़ियों के लिए मुफ़्त",
+    headlineTop: "ऑपरेशन",
+    headlineBottom: "First Wave.",
+    description:
+      "पहली लहर यहीं से शुरू होती है। मैच खेलें, ऑपरेशन पॉइंट्स कमाएँ और शुरुआती अल्फ़ा खिलाड़ियों के लिए मुफ़्त इनाम ट्रैक पर आगे बढ़ें।",
+    imageAlt: "1.6 Competitive लॉन्चर में First Wave ऑपरेशन की स्क्रीन, जिसमें इनाम ट्रैक और ऑपरेशन पॉइंट्स दिखते हैं",
+    caption: "आपकी प्रगति और इनाम 1.6 Competitive लॉन्चर में आपका इंतज़ार कर रहे हैं।",
+    cta: "First Wave खेलें",
+    jumpToSection: "First Wave देखें",
+  },
+  leaderboard: {
+    eyebrow: "शीर्ष खिलाड़ी",
+    headlineTop: "रैंकिंग में",
+    headlineBottom: "ऊपर चढ़ें।",
+    description:
+      "1.6 Competitive के दस सबसे अधिक रेटिंग वाले खिलाड़ियों को देखें। आपका अगला मैच आपको इस सूची में ला सकता है।",
+    ariaLabel: "शीर्ष MMR रैंकिंग",
+    rank: "स्थान",
+    player: "खिलाड़ी",
+    mmr: "MMR",
+    viewProfile: "{username} की प्रोफ़ाइल देखें",
+    flagAlt: "{country} का झंडा",
+    unavailable: "रैंकिंग अभी उपलब्ध नहीं है। कृपया थोड़ी देर बाद फिर देखें।",
+    loading: "रैंकिंग लोड हो रही है…",
+    updated: "अपडेट किया गया",
+    nextRefresh: "अगला अपडेट",
+    unknownTime: "अज्ञात",
+  },
+  showcase: {
+    eyebrow: "अपना अंदाज़ दिखाएँ",
+    headlineTop: "खेलें अपने",
+    headlineBottom: "अंदाज़ में।",
+    description:
+      "कनेक्ट होने से पहले अपना संग्रह देखें और Terrorist या Counter-Terrorist लोडआउट के लिए हथियार स्किन चुनें।",
+    loadout: "लोडआउट",
+    imageAlt: "हथियार लोडआउट और स्किन इंटरफ़ेस",
+  },
+  creators: {
+    program: "1.6 Competitive क्रिएटर प्रोग्राम",
+    eyebrow: "स्किन क्रिएटर",
+    headlineTop: "अपनी स्किन",
+    headlineBottom: "हमारे साथ जारी करें।",
+    description:
+      "अगर आप Counter-Strike 1.6 की स्किन बनाते हैं, तो उन्हें 1.6 Competitive पर जारी करें और खिलाड़ियों की खरीद पर कमाई करें। प्रकाशन और कमाई बाँटने के बारे में बात करने के लिए हमें संदेश भेजें।",
+    logoAlt: "1.6 Competitive का लोगो",
+  },
+  download: {
+    eyebrow: "तैयार हैं?",
+    headlineTop: "खेल में",
+    headlineBottom: "उतरें।",
+    windows: "Windows",
+    windowsDetail: "64-बिट · .exe इंस्टॉलर",
+    linux: "Linux",
+    linuxDetail: "आर्किटेक्चर चुनें · AppImage",
+    web: "वेब",
+    webDetail: "अनरेटेड मैचमेकिंग · इंस्टॉल की ज़रूरत नहीं",
+    appImageHeading: "Linux AppImage",
+    chooseArchitecture: "अपने डिवाइस का आर्किटेक्चर चुनें",
+    intelAmd: "Intel / AMD 64-बिट",
+    armModern: "Asahi · आधुनिक ARM",
+    note:
+      "प्लेटफ़ॉर्म लिंक हमेशा सबसे नई प्रकाशित रिलीज़ पर ले जाते हैं, भले ही संस्करण वाले फ़ाइल नाम बदल जाएँ।",
+  },
+  back: {
+    more: "← Papamo Software के और प्रोजेक्ट",
+    softwareBy: "Papamo का सॉफ़्टवेयर",
+  },
+  alt: {
+    lobby: "1.6 Competitive की लॉबी, जिसमें पूरी पार्टी खेलने के लिए तैयार है",
+  },
+};
+
 export const translations: Record<Locale, CompetitiveCopy> = {
   en,
   id,
   ru,
   vi,
   th,
+  hi,
 };
 
 export function normalizeLocale(value: string | null | undefined): Locale | null {

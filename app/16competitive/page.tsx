@@ -293,13 +293,14 @@ export default async function CompetitivePage({
         .server-regions__header { position:relative; display:flex; align-items:end; justify-content:space-between; gap:48px; margin-bottom:54px; }
         .server-regions__header h2 { margin:0; font-size:clamp(58px,8vw,124px); font-weight:950; line-height:.79; letter-spacing:-.075em; text-transform:uppercase; }
         .server-regions__header>p { max-width:400px; margin:0 0 8px; color:#9299a3; font-size:17px; line-height:1.55; }
-        .server-regions__grid { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+        .server-regions__grid { position:relative; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; }
         .server-region { position:relative; min-height:255px; overflow:hidden; padding:28px; border:1px solid #29313a; background:rgba(12,16,22,.88); transition:transform .25s,border-color .25s,box-shadow .25s; }
         .server-region:after { content:""; position:absolute; right:-45px; bottom:-95px; width:210px; height:210px; border-radius:50%; background:var(--region-color); opacity:.12; filter:blur(3px); }
         .server-region:hover { z-index:1; transform:translateY(-7px); border-color:var(--region-color); box-shadow:0 22px 55px color-mix(in srgb,var(--region-color) 16%,transparent); }
         .server-region--na { --region-color:#ffbf00; }
         .server-region--eue { --region-color:#22b8f4; }
         .server-region--sea { --region-color:#8249ff; }
+        .server-region--in { --region-color:#ff815c; }
         .server-region__status { display:flex; align-items:center; gap:9px; color:#aeb6c0; font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
         .server-region__status i { width:8px; height:8px; border-radius:50%; background:#78ff71; box-shadow:0 0 14px #78ff71; animation:region-pulse 1.8s ease-in-out infinite; }
         .server-region strong { position:relative; z-index:1; display:block; margin-top:52px; color:var(--region-color); font-size:clamp(64px,7vw,108px); line-height:.7; letter-spacing:-.09em; }
@@ -334,7 +335,7 @@ export default async function CompetitivePage({
           .welcome-gift-callout:hover,.welcome-gift-callout:focus-visible { transform:translateY(-3px) scale(1.01); }
           .server-regions { padding:90px 0; }
           .server-regions__header { align-items:start; flex-direction:column; }
-          .server-regions__grid { grid-template-columns:1fr; }
+          .server-regions__grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
           .server-region { min-height:205px; }
           .server-region strong { margin-top:38px; }
           .linux-downloads { grid-column:1; }
@@ -343,6 +344,7 @@ export default async function CompetitivePage({
           .skin-creators__visual { min-height:340px; }
         }
         @media (max-width:560px) {
+          .server-regions__grid { grid-template-columns:1fr; }
           .product-actions__browser { display:none; }
           .product-language { height:28px; padding-inline:7px; }
           .product-language select { max-width:108px; font-size:9px; }
@@ -429,6 +431,7 @@ export default async function CompetitivePage({
             <article className="server-region server-region--na"><span className="server-region__status"><i aria-hidden="true" />{copy.regions.available}</span><strong>NA</strong><h3>{copy.regions.northAmerica}</h3></article>
             <article className="server-region server-region--eue"><span className="server-region__status"><i aria-hidden="true" />{copy.regions.available}</span><strong>EU·E</strong><h3>{copy.regions.europeEast}</h3></article>
             <article className="server-region server-region--sea"><span className="server-region__status"><i aria-hidden="true" />{copy.regions.available}</span><strong>SEA</strong><h3>{copy.regions.southeastAsia}</h3></article>
+            <article className="server-region server-region--in"><span className="server-region__status"><i aria-hidden="true" />{copy.regions.available}</span><strong>IN</strong><h3>{copy.regions.india}</h3></article>
           </div>
         </div>
       </section>
@@ -438,7 +441,7 @@ export default async function CompetitivePage({
         <div><h2>{copy.intro.headlineTop}<br />{copy.intro.headlineBottom}</h2><p>{copy.intro.description}</p></div>
         <div className="product-stats">
           <div><strong>5v5</strong><span>{copy.intro.competitivePlay}</span></div>
-          <div><strong>3</strong><span>{copy.intro.globalRegions}</span></div>
+          <div><strong>4</strong><span>{copy.intro.globalRegions}</span></div>
           <div><strong>1</strong><span>{copy.intro.sharedLadder}</span></div>
         </div>
       </div></section>
