@@ -233,7 +233,7 @@ export default async function CompetitivePage({
         .welcome-gift-callout__icon { flex:none; font-size:22px; line-height:1; filter:drop-shadow(0 0 8px rgba(255,191,0,.42)); animation:welcome-gift-icon 2.6s ease-in-out infinite; }
         .welcome-gift-callout__copy { display:block; min-width:0; }
         .welcome-gift-callout__title { display:block; }
-        .welcome-gift-callout__title small { display:block; margin-top:4px; color:#bda94f; font-size:10px; letter-spacing:.07em; }
+        .welcome-gift-callout__title small { display:block; margin-top:4px; color:#bda94f; font-size:12px; letter-spacing:.07em; }
         .welcome-gift-callout__detail { display:block; max-height:0; margin-top:0; overflow:hidden; color:#fff8dc; font-size:13px; line-height:1.45; letter-spacing:.035em; text-transform:none; opacity:0; transform:translateY(5px); transition:max-height .3s ease,margin-top .3s ease,opacity .22s ease,transform .22s ease; }
         .welcome-gift-callout:hover .welcome-gift-callout__detail,.welcome-gift-callout:focus-visible .welcome-gift-callout__detail { max-height:54px; margin-top:8px; opacity:1; transform:translateY(0); }
         @keyframes welcome-gift-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
@@ -252,7 +252,7 @@ export default async function CompetitivePage({
         .browser-play-modal h2 { max-width:620px; margin:0; font-size:clamp(34px,5vw,58px); font-weight:950; line-height:.9; letter-spacing:-.055em; text-transform:uppercase; }
         .browser-play-modal__lead { max-width:620px; margin:18px 0 0; color:#aeb6c0; font-size:16px; line-height:1.6; }
         .browser-play-modal__limit { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:24px; padding:14px 16px; border:1px solid rgba(255,191,0,.34); background:rgba(255,191,0,.08); font-family:var(--font-mono); }
-        .browser-play-modal__limit span { color:#b7bec7; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+        .browser-play-modal__limit span { color:#b7bec7; font-size:12px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
         .browser-play-modal__limit strong { color:#ffca28; font-size:13px; letter-spacing:.04em; text-transform:uppercase; }
         .browser-play-modal__missing { margin-top:28px; }
         .browser-play-modal__missing h3 { margin:0 0 12px; color:#dce1e7; font-family:var(--font-mono); font-size:13px; letter-spacing:.09em; text-transform:uppercase; }
@@ -267,13 +267,13 @@ export default async function CompetitivePage({
         .browser-play-modal__action:hover { transform:translateY(-2px); border-color:#697583; }
         .browser-play-modal__action--primary { border-color:#ffbf00; background:#ffbf00; color:#090b0e; }
         .browser-play-modal__action--primary:hover { border-color:#ffcf3f; background:#ffcf3f; }
-        .browser-play-modal__action--forget { grid-column:1/-1; min-height:auto; padding:9px; border:0; background:transparent; color:#7f8995; font-size:10px; }
+        .browser-play-modal__action--forget { grid-column:1/-1; min-height:auto; padding:9px; border:0; background:transparent; color:#7f8995; font-size:12px; }
         .browser-play-modal__action--forget:hover { color:#cfd5dc; background:rgba(255,255,255,.03); transform:none; }
 
         .product-language { position:relative; display:inline-flex; height:30px; align-items:center; gap:6px; padding:0 8px; border:1px solid rgba(255,255,255,.28); background:rgba(0,0,0,.24); color:#fff; font-family:var(--font-mono); backdrop-filter:blur(10px); }
         .product-language svg { width:14px; height:14px; flex:none; }
         .product-language__label { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
-        .product-language select { max-width:122px; border:0; outline:0; background:transparent; color:inherit; font:inherit; font-size:10px; font-weight:800; letter-spacing:.03em; cursor:pointer; }
+        .product-language select { max-width:122px; border:0; outline:0; background:transparent; color:inherit; font:inherit; font-size:12px; font-weight:800; letter-spacing:.03em; cursor:pointer; }
         .product-language option { color:#111; background:#fff; }
 
         .leaderboard-data { min-width:0; }
