@@ -124,6 +124,27 @@ const promptCopy: Record<Locale, PromptCopy> = {
     dontAskAgain: "ไม่ต้องถามอีก",
     close: "ปิด",
   },
+
+  tl: {
+    kicker: "Limited browser version",
+    title: "Sure ka?",
+    lead: "Lightweight fallback lang ang browser version. Sa desktop app mo makukuha ang full 1.6 Competitive experience.",
+    availabilityLabel: "Browser matchmaking",
+    availabilityValue: "Unrated lang",
+    missingTitle: "Hindi available sa web version",
+    missing: [
+      "Ranked matchmaking at MMR",
+      "Automatic CS 1.6 launch at one-click server joining",
+      "Custom skin/model downloads at loadout syncing",
+      "Discord Rich Presence at desktop integrations",
+    ],
+    nosteamTitle: "Supported ang No-Steam",
+    nosteamBody: "Hindi mo kailangan ng Steam para gamitin ang desktop launcher. Compatible din ang No-Steam Counter-Strike 1.6 installations sa app version.",
+    download: "Get the full app",
+    continue: "Continue sa browser",
+    dontAskAgain: "Huwag nang itanong ulit",
+    close: "Close",
+  },
   hi: {
     kicker: "सीमित ब्राउज़र संस्करण",
     title: "क्या आप निश्चित हैं?",
