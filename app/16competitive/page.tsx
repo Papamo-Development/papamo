@@ -234,13 +234,13 @@ export default async function CompetitivePage({
         .welcome-gift-callout__copy { display:block; min-width:0; }
         .welcome-gift-callout__title { display:block; }
         .welcome-gift-callout__title small { display:block; margin-top:4px; color:#bda94f; font-size:10px; letter-spacing:.07em; }
-        .welcome-gift-callout__detail { display:block; max-height:0; margin-top:0; overflow:hidden; color:#fff8dc; font-size:11px; line-height:1.45; letter-spacing:.035em; text-transform:none; opacity:0; transform:translateY(5px); transition:max-height .3s ease,margin-top .3s ease,opacity .22s ease,transform .22s ease; }
+        .welcome-gift-callout__detail { display:block; max-height:0; margin-top:0; overflow:hidden; color:#fff8dc; font-size:13px; line-height:1.45; letter-spacing:.035em; text-transform:none; opacity:0; transform:translateY(5px); transition:max-height .3s ease,margin-top .3s ease,opacity .22s ease,transform .22s ease; }
         .welcome-gift-callout:hover .welcome-gift-callout__detail,.welcome-gift-callout:focus-visible .welcome-gift-callout__detail { max-height:54px; margin-top:8px; opacity:1; transform:translateY(0); }
         @keyframes welcome-gift-float { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-7px); } }
         @keyframes welcome-gift-glow { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 22px rgba(255,191,0,.12); } 50% { box-shadow:0 16px 42px rgba(0,0,0,.42),0 0 34px rgba(255,191,0,.26); } }
         @keyframes welcome-gift-icon { 0%,72%,100% { transform:rotate(0deg) scale(1); } 78% { transform:rotate(-8deg) scale(1.08); } 84% { transform:rotate(8deg) scale(1.08); } 90% { transform:rotate(-4deg) scale(1.04); } }
 
-        .product-actions__other-downloads { display:inline-flex; align-items:center; gap:7px; align-self:center; padding:8px 4px; color:rgba(255,255,255,.66); font-family:var(--font-mono); font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; transition:color .2s,transform .2s; }
+        .product-actions__other-downloads { display:inline-flex; align-items:center; gap:7px; align-self:center; padding:8px 4px; color:rgba(255,255,255,.66); font-family:var(--font-mono); font-size:13px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; transition:color .2s,transform .2s; }
         .product-actions__other-downloads:hover { color:#fff; transform:translateY(-2px); }
         .product-actions__other-downloads:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:4px; }
 
@@ -248,22 +248,22 @@ export default async function CompetitivePage({
         .browser-play-modal { position:relative; width:min(720px,100%); max-height:calc(100vh - 48px); overflow:auto; padding:34px; border:1px solid rgba(255,191,0,.5); background:linear-gradient(145deg,#10141a 0%,#090c10 70%); box-shadow:0 28px 90px rgba(0,0,0,.65),0 0 42px rgba(255,191,0,.08); color:#f2f4f7; }
         .browser-play-modal__close { position:absolute; top:16px; right:16px; display:grid; width:38px; height:38px; place-items:center; border:1px solid #303843; background:#10151b; color:#aeb6c0; font-size:22px; cursor:pointer; transition:border-color .2s,color .2s,transform .2s; }
         .browser-play-modal__close:hover { border-color:#6d7885; color:#fff; transform:rotate(4deg); }
-        .browser-play-modal__kicker { margin:0 48px 10px 0; color:#ffca28; font-family:var(--font-mono); font-size:11px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
+        .browser-play-modal__kicker { margin:0 48px 10px 0; color:#ffca28; font-family:var(--font-mono); font-size:13px; font-weight:900; letter-spacing:.12em; text-transform:uppercase; }
         .browser-play-modal h2 { max-width:620px; margin:0; font-size:clamp(34px,5vw,58px); font-weight:950; line-height:.9; letter-spacing:-.055em; text-transform:uppercase; }
         .browser-play-modal__lead { max-width:620px; margin:18px 0 0; color:#aeb6c0; font-size:16px; line-height:1.6; }
         .browser-play-modal__limit { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:24px; padding:14px 16px; border:1px solid rgba(255,191,0,.34); background:rgba(255,191,0,.08); font-family:var(--font-mono); }
         .browser-play-modal__limit span { color:#b7bec7; font-size:10px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
         .browser-play-modal__limit strong { color:#ffca28; font-size:13px; letter-spacing:.04em; text-transform:uppercase; }
         .browser-play-modal__missing { margin-top:28px; }
-        .browser-play-modal__missing h3 { margin:0 0 12px; color:#dce1e7; font-family:var(--font-mono); font-size:11px; letter-spacing:.09em; text-transform:uppercase; }
+        .browser-play-modal__missing h3 { margin:0 0 12px; color:#dce1e7; font-family:var(--font-mono); font-size:13px; letter-spacing:.09em; text-transform:uppercase; }
         .browser-play-modal__missing ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:0; padding:0; list-style:none; }
         .browser-play-modal__missing li { min-height:66px; padding:13px 14px; border:1px solid #28313b; background:#0c1015; color:#d2d7dd; font-size:13px; line-height:1.45; }
         .browser-play-modal__missing li:before { content:"×"; margin-right:9px; color:#ff6b5f; font-family:var(--font-mono); font-weight:950; }
         .browser-play-modal__nosteam { margin-top:18px; padding:16px; border-left:3px solid #22b8f4; background:rgba(34,184,244,.08); }
-        .browser-play-modal__nosteam strong { display:block; color:#8ddcff; font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+        .browser-play-modal__nosteam strong { display:block; color:#8ddcff; font-family:var(--font-mono); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
         .browser-play-modal__nosteam p { margin:6px 0 0; color:#cbd2da; font-size:13px; line-height:1.55; }
         .browser-play-modal__actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:28px; }
-        .browser-play-modal__action { display:flex; min-height:52px; align-items:center; justify-content:center; padding:0 16px; border:1px solid #3c4652; background:#11161c; color:#fff; font-family:var(--font-mono); font-size:11px; font-weight:900; letter-spacing:.06em; text-align:center; text-transform:uppercase; cursor:pointer; text-decoration:none; transition:transform .2s,border-color .2s,background .2s,color .2s; }
+        .browser-play-modal__action { display:flex; min-height:52px; align-items:center; justify-content:center; padding:0 16px; border:1px solid #3c4652; background:#11161c; color:#fff; font-family:var(--font-mono); font-size:13px; font-weight:900; letter-spacing:.06em; text-align:center; text-transform:uppercase; cursor:pointer; text-decoration:none; transition:transform .2s,border-color .2s,background .2s,color .2s; }
         .browser-play-modal__action:hover { transform:translateY(-2px); border-color:#697583; }
         .browser-play-modal__action--primary { border-color:#ffbf00; background:#ffbf00; color:#090b0e; }
         .browser-play-modal__action--primary:hover { border-color:#ffcf3f; background:#ffcf3f; }
@@ -314,7 +314,7 @@ export default async function CompetitivePage({
         .linux-downloads__options a { display:flex; min-height:106px; flex-direction:column; justify-content:space-between; padding:16px; border:1px solid rgba(0,0,0,.6); font-family:var(--font-mono); transition:transform .2s,background .2s; }
         .linux-downloads__options a:hover { transform:translateY(-4px); background:#fff2bd; }
         .linux-downloads__options b { font-size:14px; letter-spacing:.03em; }
-        .linux-downloads__options small { font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
+        .linux-downloads__options small { font-size:13px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
 
         .skin-creators { padding:135px 0; overflow:hidden; background:#11151b; color:#eee; }
         .skin-creators__grid { display:grid; grid-template-columns:.8fr 1.2fr; gap:80px; align-items:center; }
