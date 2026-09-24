@@ -223,7 +223,6 @@ export default async function CompetitivePage({
 
   const isLinux = /linux/i.test(requestHeaders.get("user-agent") ?? "");
   const primaryLabel = isLinux ? copy.hero.downloadLinux : copy.hero.downloadWindows;
-  const secondaryLabel = isLinux ? copy.hero.windowsInstaller : copy.hero.linuxAppImage;
 
   return (
     <main className="product-page" lang={locale}>
@@ -241,9 +240,9 @@ export default async function CompetitivePage({
         @keyframes welcome-gift-glow { 0%,100% { box-shadow:0 12px 36px rgba(0,0,0,.38),0 0 22px rgba(255,191,0,.12); } 50% { box-shadow:0 16px 42px rgba(0,0,0,.42),0 0 34px rgba(255,191,0,.26); } }
         @keyframes welcome-gift-icon { 0%,72%,100% { transform:rotate(0deg) scale(1); } 78% { transform:rotate(-8deg) scale(1.08); } 84% { transform:rotate(8deg) scale(1.08); } 90% { transform:rotate(-4deg) scale(1.04); } }
 
-        .product-actions__browser { display:inline-flex; align-items:center; gap:7px; align-self:center; padding:8px 4px; color:rgba(255,255,255,.66); font-family:var(--font-mono); font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; transition:color .2s,transform .2s; }
-        .product-actions__browser:hover { color:#fff; transform:translateY(-2px); }
-        .product-actions__browser:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:4px; }
+        .product-actions__other-downloads { display:inline-flex; align-items:center; gap:7px; align-self:center; padding:8px 4px; color:rgba(255,255,255,.66); font-family:var(--font-mono); font-size:11px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; transition:color .2s,transform .2s; }
+        .product-actions__other-downloads:hover { color:#fff; transform:translateY(-2px); }
+        .product-actions__other-downloads:focus-visible { outline:1px solid rgba(255,255,255,.65); outline-offset:4px; }
 
         .browser-play-modal__backdrop { position:fixed; inset:0; z-index:100; display:grid; place-items:center; padding:24px; background:rgba(2,3,5,.84); backdrop-filter:blur(12px); }
         .browser-play-modal { position:relative; width:min(720px,100%); max-height:calc(100vh - 48px); overflow:auto; padding:34px; border:1px solid rgba(255,191,0,.5); background:linear-gradient(145deg,#10141a 0%,#090c10 70%); box-shadow:0 28px 90px rgba(0,0,0,.65),0 0 42px rgba(255,191,0,.08); color:#f2f4f7; }
@@ -401,17 +400,17 @@ export default async function CompetitivePage({
             {isLinux
               ? <LinuxDownloadLink className="button button--gold">{primaryLabel} <Arrow /></LinuxDownloadLink>
               : <Link className="button button--gold" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}
-            {isLinux
-              ? <Link className="button button--ghost" href="/16competitive/download/windows">{secondaryLabel} <Arrow /></Link>
-              : <LinuxDownloadLink className="button button--ghost">{secondaryLabel} <Arrow /></LinuxDownloadLink>}
             <BrowserPlayLink
-              className="product-actions__browser"
+              className="button button--ghost product-actions__browser"
               locale={locale}
               downloadHref={isLinux ? "#linux-downloads" : "/16competitive/download/windows"}
               downloadLabel={primaryLabel}
             >
               {copy.hero.playWeb} <Arrow />
             </BrowserPlayLink>
+            <Link className="product-actions__other-downloads" href="#download">
+              {copy.hero.viewOtherDownloads} <Arrow />
+            </Link>
           </div>
           <p className="requirement">{copy.hero.requirement}</p>
         </div>
