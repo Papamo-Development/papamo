@@ -344,6 +344,7 @@ export default async function CompetitivePage({
           .skin-creators__visual { min-height:340px; }
         }
         @media (max-width:560px) {
+          .product-actions__browser { display:none; }
           .product-language { height:28px; padding-inline:7px; }
           .product-language select { max-width:108px; font-size:9px; }
           .linux-downloads__heading { align-items:start; flex-direction:column; }
