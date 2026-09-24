@@ -507,6 +507,13 @@ export default async function CompetitivePage({
         <div className="download-options">
           <Link href="/16competitive/download/windows"><span><b>{copy.download.windows}</b><small>{copy.download.windowsDetail}</small></span><Arrow /></Link>
           <LinuxDownloadLink><span><b>{copy.download.linux}</b><small>{copy.download.linuxDetail}</small></span><Arrow /></LinuxDownloadLink>
+          <BrowserPlayLink
+            locale={locale}
+            downloadHref={isLinux ? "#linux-downloads" : "/16competitive/download/windows"}
+            downloadLabel={primaryLabel}
+          >
+            <span><b>{copy.download.web}</b><small>{copy.download.webDetail}</small></span><Arrow />
+          </BrowserPlayLink>
         </div>
         <div className="linux-downloads" id="linux-downloads">
           <div className="linux-downloads__heading"><strong>{copy.download.appImageHeading}</strong><span>{copy.download.chooseArchitecture}</span></div>
