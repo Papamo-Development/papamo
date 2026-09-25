@@ -1,4 +1,4 @@
-export const supportedLocales = ["en", "id", "ru", "vi", "th", "hi"] as const;
+export const supportedLocales = ["en", "id", "ru", "vi", "th", "tl", "hi"] as const;
 
 export type Locale = (typeof supportedLocales)[number];
 
@@ -8,6 +8,7 @@ export const localeLabels: Record<Locale, string> = {
   ru: "Русский",
   vi: "Tiếng Việt",
   th: "ไทย",
+  tl: "Taglish",
   hi: "हिन्दी",
 };
 
@@ -17,6 +18,7 @@ export const localeTags: Record<Locale, string> = {
   ru: "ru-RU",
   vi: "vi-VN",
   th: "th-TH",
+  tl: "tl-PH",
   hi: "hi-IN",
 };
 
@@ -662,6 +664,133 @@ const th: CompetitiveCopy = {
   },
 };
 
+
+const tl: CompetitiveCopy = {
+  language: { label: "Language" },
+  chrome: {
+    homeAriaLabel: "Papamo Software home",
+    mainNavigationAriaLabel: "Main navigation",
+    releases: "Releases",
+    softwareBy: "Software by Papamo.",
+    privacy: "Privacy Policy",
+    terms: "Terms & Conditions",
+    valveNotice:
+      "Ang Counter-Strike at Steam ay mga trademark at/o registered trademark ng Valve Corporation. Ang 1.6 Competitive ay independent project at hindi affiliated o endorsed ng Valve Corporation.",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive by Papamo",
+    headlineTop: "Classic na aim.",
+    headlineBottom: "Modern na competition.",
+    description:
+      "Modern matchmaking launcher para sa Counter-Strike 1.6. Hanapin ang squad mo, i-customize ang loadout mo, at mag-queue sa North America, Europe East, Southeast Asia, o India.",
+    welcomeGift: "Welcome Gift",
+    afterFirstGame: "Pagkatapos ng first game mo",
+    giftDetail: "Laruin ang first game mo at pumili ng 1 sa 3 random gifts!",
+    playWeb: "Play sa browser",
+    viewOtherDownloads: "Other platforms",
+    downloadWindows: "Download for Windows",
+    downloadLinux: "Download for Linux",
+    windowsInstaller: "Windows installer",
+    linuxAppImage: "Linux AppImage",
+    requirement:
+      "Free download · NA + Europe East + SEA + India · Kailangan ang Counter-Strike 1.6",
+  },
+  regions: {
+    eyebrow: "Global matchmaking",
+    headlineTop: "Apat na regions.",
+    headlineBottom: "Isang ladder.",
+    description:
+      "Mag-queue sa server na mas malapit sa'yo, maglaro with lower latency, at umakyat sa iisang competitive ladder kasama ang players worldwide.",
+    available: "Servers available",
+    northAmerica: "North America",
+    europeEast: "Europe East",
+    southeastAsia: "Southeast Asia",
+    india: "India",
+  },
+  intro: {
+    eyebrow: "Para sa 1.6 players",
+    headlineTop: "Yung classic na feel.",
+    headlineBottom: "Mas magandang way to play.",
+    description:
+      "Keep the movement, recoil, at maps na kabisado mo. Mas madaling humanap ng matches sa North America, Europe East, Southeast Asia, at India, bumuo ng party, i-track ang history mo, at ayusin ang loadout mo.",
+    competitivePlay: "Competitive play",
+    globalRegions: "Global regions",
+    sharedLadder: "Shared ladder",
+  },
+  operation: {
+    eyebrow: "Live operation · Free para sa early alpha players",
+    headlineTop: "Operation",
+    headlineBottom: "First Wave.",
+    description:
+      "Dito nagsisimula ang First Wave. Maglaro ng matches, kumita ng Operation Points, at mag-progress sa free reward track para sa mga unang alpha players natin.",
+    imageAlt: "Operation First Wave screen sa 1.6 Competitive launcher na may reward track at Operation Points",
+    caption: "Naghihintay ang progress at rewards mo sa 1.6 Competitive launcher.",
+    cta: "Play First Wave",
+    jumpToSection: "Explore First Wave",
+  },
+  leaderboard: {
+    eyebrow: "Top players",
+    headlineTop: "Umakyat sa",
+    headlineBottom: "ladder.",
+    description:
+      "Tingnan ang ten highest-rated players sa 1.6 Competitive. Baka ang next match mo na ang maglagay sa'yo sa leaderboard.",
+    ariaLabel: "Top MMR leaderboard",
+    rank: "Rank",
+    player: "Player",
+    mmr: "MMR",
+    viewProfile: "View profile ni {username}",
+    flagAlt: "{country} flag",
+    unavailable:
+      "Temporarily unavailable ang leaderboard. Check ulit mamaya.",
+    loading: "Loading leaderboard…",
+    updated: "Updated",
+    nextRefresh: "Next refresh",
+    unknownTime: "Unknown",
+  },
+  showcase: {
+    eyebrow: "Gawin mong sa'yo",
+    headlineTop: "Ipakita ang",
+    headlineBottom: "style mo.",
+    description:
+      "Browse ang collection mo at mag-equip ng weapon skins para sa Terrorist o Counter-Terrorist loadouts bago ka kumonekta.",
+    loadout: "Loadout",
+    imageAlt: "Weapon loadout at skins interface",
+  },
+  creators: {
+    program: "1.6 Competitive creator program",
+    eyebrow: "Skin creators",
+    headlineTop: "I-release ang",
+    headlineBottom: "skin mo with us.",
+    description:
+      "Kung gumagawa ka ng Counter-Strike 1.6 skins, i-release mo sila sa 1.6 Competitive at kumita kapag binili ng players ang work mo. Message us para pag-usapan ang publishing at revenue sharing.",
+    logoAlt: "1.6 Competitive logo",
+  },
+  download: {
+    eyebrow: "Ready?",
+    headlineTop: "Get in",
+    headlineBottom: "the game.",
+    windows: "Windows",
+    windowsDetail: "64-bit · .exe installer",
+    linux: "Linux",
+    linuxDetail: "Piliin ang architecture · AppImage",
+    web: "Web",
+    webDetail: "Unrated matchmaking · no install",
+    appImageHeading: "Linux AppImage",
+    chooseArchitecture: "Piliin ang device architecture mo",
+    intelAmd: "Intel / AMD 64-bit",
+    armModern: "Asahi · Modern ARM",
+    note:
+      "Laging tumuturo ang platform links sa latest published release kahit magbago ang versioned filenames.",
+  },
+  back: {
+    more: "← More from Papamo Software",
+    softwareBy: "Software by Papamo",
+  },
+  alt: {
+    lobby: "1.6 Competitive lobby na may full party ready to play",
+  },
+};
+
 const hi: CompetitiveCopy = {
   language: { label: "भाषा" },
   chrome: {
@@ -793,11 +922,13 @@ export const translations: Record<Locale, CompetitiveCopy> = {
   ru,
   vi,
   th,
+  tl,
   hi,
 };
 
 export function normalizeLocale(value: string | null | undefined): Locale | null {
   const language = value?.trim().toLowerCase().split("-")[0];
+  if (language === "fil") return "tl";
   return supportedLocales.includes(language as Locale) ? (language as Locale) : null;
 }
 
