@@ -441,8 +441,8 @@ export default async function CompetitivePage({
         <div><h2>{copy.intro.headlineTop}<br />{copy.intro.headlineBottom}</h2><p>{copy.intro.description}</p></div>
         <div className="product-stats">
           <div><strong>5v5</strong><span>{copy.intro.competitivePlay}</span></div>
-          <div><strong>4</strong><span>{copy.intro.globalRegions}</span></div>
-          <div><strong>1</strong><span>{copy.intro.sharedLadder}</span></div>
+          <div><strong>90</strong><span>{copy.intro.globalRegions}</span></div>
+          <div><strong>MMR</strong><span>{copy.intro.sharedLadder}</span></div>
         </div>
       </div></section>
 

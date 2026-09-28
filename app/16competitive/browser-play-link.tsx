@@ -25,11 +25,11 @@ type PromptCopy = {
 
 const promptCopy: Record<Locale, PromptCopy> = {
   en: {
-    kicker: "Limited browser version",
-    title: "Are you sure?",
-    lead: "The browser version is a lightweight fallback. The desktop app gives you the full 1.6 Competitive experience.",
-    availabilityLabel: "Browser matchmaking",
-    availabilityValue: "Unrated only",
+    kicker: "Browser play",
+    title: "Play without installing.",
+    lead: "Web mode now supports Unranked 5v5 and FFA First to 90. The desktop app is still required for Ranked 5v5 with MMR and full client integrations.",
+    availabilityLabel: "Available in browser",
+    availabilityValue: "Unranked 5v5 + FFA First to 90",
     missingTitle: "Unavailable in the web version",
     missing: [
       "Ranked matchmaking and MMR",
@@ -45,11 +45,11 @@ const promptCopy: Record<Locale, PromptCopy> = {
     close: "Close",
   },
   id: {
-    kicker: "Versi browser terbatas",
-    title: "Yakin?",
-    lead: "Versi browser adalah pilihan ringan dengan fitur terbatas. Aplikasi desktop memberi pengalaman 1.6 Competitive yang lengkap.",
-    availabilityLabel: "Matchmaking browser",
-    availabilityValue: "Hanya unrated",
+    kicker: "Main di browser",
+    title: "Main tanpa instalasi.",
+    lead: "Web mode sekarang mendukung Unranked 5v5 dan FFA First to 90. Aplikasi desktop tetap diperlukan untuk Ranked 5v5 dengan MMR dan integrasi klien lengkap.",
+    availabilityLabel: "Tersedia di browser",
+    availabilityValue: "Unranked 5v5 + FFA First to 90",
     missingTitle: "Tidak tersedia di versi web",
     missing: [
       "Matchmaking ranked dan MMR",
@@ -65,11 +65,11 @@ const promptCopy: Record<Locale, PromptCopy> = {
     close: "Tutup",
   },
   ru: {
-    kicker: "Ограниченная веб-версия",
-    title: "Вы уверены?",
-    lead: "Версия в браузере предназначена как облегчённый вариант. Полный набор возможностей 1.6 Competitive доступен в настольном приложении.",
-    availabilityLabel: "Матчмейкинг в браузере",
-    availabilityValue: "Только без рейтинга",
+    kicker: "Игра в браузере",
+    title: "Играйте без установки.",
+    lead: "Веб-режим теперь поддерживает Unranked 5v5 и FFA до 90 убийств. Для Ranked 5v5 с MMR и полных интеграций клиента по-прежнему нужно настольное приложение.",
+    availabilityLabel: "Доступно в браузере",
+    availabilityValue: "Unranked 5v5 + FFA до 90",
     missingTitle: "Недоступно в веб-версии",
     missing: [
       "Рейтинговый матчмейкинг и MMR",
@@ -85,11 +85,11 @@ const promptCopy: Record<Locale, PromptCopy> = {
     close: "Закрыть",
   },
   vi: {
-    kicker: "Bản trình duyệt giới hạn",
-    title: "Bạn chắc chứ?",
-    lead: "Bản trình duyệt là lựa chọn gọn nhẹ với ít tính năng hơn. Ứng dụng desktop mang lại trải nghiệm 1.6 Competitive đầy đủ.",
-    availabilityLabel: "Ghép trận trên web",
-    availabilityValue: "Chỉ unrated",
+    kicker: "Chơi trên trình duyệt",
+    title: "Chơi không cần cài đặt.",
+    lead: "Web mode hiện hỗ trợ Unranked 5v5 và FFA First to 90. App desktop vẫn cần thiết cho Ranked 5v5 có MMR và đầy đủ tích hợp client.",
+    availabilityLabel: "Có trên trình duyệt",
+    availabilityValue: "Unranked 5v5 + FFA First to 90",
     missingTitle: "Không có trên bản web",
     missing: [
       "Ghép trận ranked và MMR",
@@ -105,11 +105,11 @@ const promptCopy: Record<Locale, PromptCopy> = {
     close: "Đóng",
   },
   th: {
-    kicker: "เวอร์ชันเบราว์เซอร์แบบจำกัด",
-    title: "แน่ใจหรือไม่?",
-    lead: "เวอร์ชันเบราว์เซอร์เป็นทางเลือกแบบเบาที่มีฟีเจอร์จำกัด แอปเดสก์ท็อปให้ประสบการณ์ 1.6 Competitive แบบเต็มรูปแบบ",
-    availabilityLabel: "จับคู่บนเบราว์เซอร์",
-    availabilityValue: "Unrated เท่านั้น",
+    kicker: "เล่นบนเบราว์เซอร์",
+    title: "เล่นได้โดยไม่ต้องติดตั้ง",
+    lead: "ตอนนี้ web mode รองรับ Unranked 5v5 และ FFA First to 90 แล้ว ส่วน Ranked 5v5 พร้อม MMR และ client integrations แบบเต็มยังต้องใช้แอปเดสก์ท็อป",
+    availabilityLabel: "เล่นได้บนเบราว์เซอร์",
+    availabilityValue: "Unranked 5v5 + FFA First to 90",
     missingTitle: "ไม่มีในเวอร์ชันเว็บ",
     missing: [
       "Ranked matchmaking และ MMR",
@@ -126,11 +126,11 @@ const promptCopy: Record<Locale, PromptCopy> = {
   },
 
   tl: {
-    kicker: "Limited browser version",
-    title: "Sure ka?",
-    lead: "Lightweight fallback lang ang browser version. Sa desktop app mo makukuha ang full 1.6 Competitive experience.",
-    availabilityLabel: "Browser matchmaking",
-    availabilityValue: "Unrated lang",
+    kicker: "Play sa browser",
+    title: "Play without installing.",
+    lead: "Supported na ng web mode ang Unranked 5v5 at FFA First to 90. Desktop app pa rin ang kailangan para sa Ranked 5v5 with MMR at full client integrations.",
+    availabilityLabel: "Available sa browser",
+    availabilityValue: "Unranked 5v5 + FFA First to 90",
     missingTitle: "Hindi available sa web version",
     missing: [
       "Ranked matchmaking at MMR",
@@ -146,11 +146,11 @@ const promptCopy: Record<Locale, PromptCopy> = {
     close: "Close",
   },
   hi: {
-    kicker: "सीमित ब्राउज़र संस्करण",
-    title: "क्या आप निश्चित हैं?",
-    lead: "ब्राउज़र संस्करण सीमित सुविधाओं वाला हल्का विकल्प है। डेस्कटॉप ऐप में आपको 1.6 Competitive का पूरा अनुभव मिलता है।",
-    availabilityLabel: "ब्राउज़र मैचमेकिंग",
-    availabilityValue: "केवल अनरेटेड",
+    kicker: "ब्राउज़र में खेलें",
+    title: "बिना इंस्टॉल किए खेलें।",
+    lead: "Web mode अब Unranked 5v5 और FFA First to 90 दोनों को support करता है। Ranked 5v5, MMR और full client integrations के लिए desktop app अभी भी ज़रूरी है।",
+    availabilityLabel: "ब्राउज़र में उपलब्ध",
+    availabilityValue: "Unranked 5v5 + FFA First to 90",
     missingTitle: "वेब संस्करण में उपलब्ध नहीं",
     missing: [
       "रैंक्ड मैचमेकिंग और MMR",
