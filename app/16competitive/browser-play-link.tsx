@@ -165,6 +165,26 @@ const promptCopy: Record<Locale, PromptCopy> = {
     dontAskAgain: "फिर न पूछें",
     close: "बंद करें",
   },
+  ja: {
+    kicker: "ブラウザプレイ",
+    title: "インストールせずにプレイ。",
+    lead: "WebモードではUnranked 5v5とFFA First to 90をプレイできます。Ranked 5v5、MMR、すべてのクライアント連携機能を利用するにはデスクトップアプリが必要です。",
+    availabilityLabel: "ブラウザで利用可能",
+    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    missingTitle: "Web版では利用できません",
+    missing: [
+      "RankedマッチメイキングとMMR",
+      "CS 1.6の自動起動とワンクリックでのサーバー参加",
+      "カスタムスキン/モデルのダウンロードとロードアウト同期",
+      "Discord Rich Presenceとデスクトップ連携",
+    ],
+    nosteamTitle: "No-Steamにも対応",
+    nosteamBody: "デスクトップランチャーの利用にSteamは必須ではありません。No-Steam版Counter-Strike 1.6もアプリ版と互換性があります。",
+    download: "フルアプリを入手",
+    continue: "ブラウザで続ける",
+    dontAskAgain: "今後表示しない",
+    close: "閉じる",
+  },
 };
 
 export function BrowserPlayLink({
