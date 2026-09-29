@@ -110,6 +110,31 @@ type Leaderboard = {
   entries: LeaderboardEntry[];
 };
 
+type FeaturedLadderEntry = LeaderboardEntry & {
+  gamesPlayed: number;
+  lastPlayedAt: string | null;
+};
+
+type PublicRankedLadder = {
+  id: string;
+  slug: string;
+  title: string;
+  description: string | null;
+  rewardText: string | null;
+  startsAt: string;
+  endsAt: string;
+  minimumGames: number;
+  publicFrom: string;
+  publicUntil: string;
+};
+
+type FeaturedRankedLadder = {
+  generatedAt: string;
+  refreshAt: string;
+  ladder: PublicRankedLadder | null;
+  entries: FeaturedLadderEntry[];
+};
+
 async function getLeaderboard(): Promise<Leaderboard | null> {
   try {
     const response = await fetch("https://16competitive.papamo.dev/leaderboard/top-mmr", {
@@ -122,6 +147,30 @@ async function getLeaderboard(): Promise<Leaderboard | null> {
     if (!Array.isArray(leaderboard.entries)) throw new Error("Invalid leaderboard response");
 
     return leaderboard;
+  } catch {
+    return null;
+  }
+}
+
+async function getFeaturedLadder(): Promise<FeaturedRankedLadder | null> {
+  try {
+    const response = await fetch("https://16competitive.papamo.dev/leaderboard/featured-ladder", {
+      next: { revalidate: 60 },
+    });
+
+    if (!response.ok) throw new Error(`Featured ladder request failed: ${response.status}`);
+
+    const ladder: FeaturedRankedLadder = await response.json();
+    if (!Array.isArray(ladder.entries)) throw new Error("Invalid featured ladder response");
+    if (!ladder.ladder) return ladder;
+
+    const now = Date.now();
+    const publicFrom = new Date(ladder.ladder.publicFrom).getTime();
+    const publicUntil = new Date(ladder.ladder.publicUntil).getTime();
+    if (!Number.isFinite(publicFrom) || !Number.isFinite(publicUntil)) return null;
+    if (now < publicFrom || now >= publicUntil) return null;
+
+    return ladder;
   } catch {
     return null;
   }
@@ -207,6 +256,83 @@ async function LeaderboardTable({
   );
 }
 
+function FeaturedLadderSection({
+  featured,
+  copy,
+  locale,
+}: {
+  featured: FeaturedRankedLadder;
+  copy: CompetitiveCopy;
+  locale: Locale;
+}) {
+  if (!featured.ladder) return null;
+  const entries = featured.entries.slice(0, 10);
+
+  return (
+    <section className="ranked-challenge" aria-labelledby="ranked-challenge-title">
+      <div className="shell ranked-challenge__grid">
+        <div className="ranked-challenge__copy">
+          <p className="eyebrow">{copy.leaderboard.eyebrow}</p>
+          <h2 id="ranked-challenge-title">{featured.ladder.title}</h2>
+          {featured.ladder.rewardText ? <strong>{featured.ladder.rewardText}</strong> : null}
+          <p>{featured.ladder.description ?? copy.leaderboard.description}</p>
+          <div className="ranked-challenge__meta">
+            <span>Minimum {featured.ladder.minimumGames} ranked games</span>
+            <span>
+              Ends{" "}
+              <time dateTime={featured.ladder.endsAt}>
+                {formatLeaderboardTimestamp(featured.ladder.endsAt, locale, copy)}
+              </time>
+            </span>
+          </div>
+        </div>
+        <div className="ranked-challenge__table">
+          <div className="ranked-challenge__head">
+            <span>{copy.leaderboard.rank}</span>
+            <span>{copy.leaderboard.player}</span>
+            <span>Games</span>
+            <span>{copy.leaderboard.mmr}</span>
+          </div>
+          {entries.length ? entries.map((entry) => (
+            <div className={`ranked-challenge__row${podiumClass(entry.rank)}`} key={entry.playerId}>
+              <strong>#{entry.rank}</strong>
+              <Link
+                href={`/16competitive/player/${entry.playerId}`}
+                className="leaderboard-player"
+                aria-label={interpolate(copy.leaderboard.viewProfile, { username: entry.username })}
+              >
+                {entry.flagCountryCode ? (
+                  <Flag
+                    code={entry.flagCountryCode}
+                    className="leaderboard-player__flag"
+                    alt={interpolate(copy.leaderboard.flagAlt, { country: entry.flagCountryCode })}
+                  />
+                ) : null}
+                <span>{entry.username}</span>
+              </Link>
+              <span>{entry.gamesPlayed.toLocaleString(localeTags[locale])}</span>
+              <b>{entry.mmr.toLocaleString(localeTags[locale])}</b>
+            </div>
+          )) : (
+            <p className="ranked-challenge__empty">No players have met the eligibility requirement yet.</p>
+          )}
+          <p className="leaderboard-refresh">
+            {copy.leaderboard.updated}{" "}
+            <time dateTime={featured.generatedAt}>
+              {formatLeaderboardTimestamp(featured.generatedAt, locale, copy)}
+            </time>
+            <span aria-hidden="true"> · </span>
+            Visible until{" "}
+            <time dateTime={featured.ladder.publicUntil}>
+              {formatLeaderboardTimestamp(featured.ladder.publicUntil, locale, copy)}
+            </time>
+          </p>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function LeaderboardFallback({ copy }: { copy: CompetitiveCopy }) {
   return <p className="leaderboard-loading">{copy.leaderboard.loading}</p>;
 }
@@ -223,6 +349,7 @@ export default async function CompetitivePage({
 
   const isLinux = /linux/i.test(requestHeaders.get("user-agent") ?? "");
   const primaryLabel = isLinux ? copy.hero.downloadLinux : copy.hero.downloadWindows;
+  const featuredLadder = await getFeaturedLadder();
 
   return (
     <main className="product-page" lang={locale}>
@@ -276,7 +403,27 @@ export default async function CompetitivePage({
         .product-language select { max-width:122px; border:0; outline:0; background:transparent; color:inherit; font:inherit; font-size:12px; font-weight:800; letter-spacing:.03em; cursor:pointer; }
         .product-language option { color:#111; background:#fff; }
 
-        .leaderboard-data { min-width:0; }
+        .ranked-challenge { position:relative; overflow:hidden; padding:96px 0; background:linear-gradient(135deg,#161103 0%,#090b0f 54%,#071018 100%); color:#f5f7fa; border-top:1px solid rgba(255,191,0,.28); border-bottom:1px solid rgba(255,191,0,.18); }
+        .ranked-challenge:before { content:""; position:absolute; inset:-30% -10%; pointer-events:none; background:radial-gradient(circle at 18% 45%,rgba(255,191,0,.17),transparent 30%),radial-gradient(circle at 82% 30%,rgba(34,184,244,.1),transparent 26%); }
+        .ranked-challenge__grid { position:relative; display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:64px; align-items:start; }
+        .ranked-challenge__copy h2 { margin:10px 0 14px; font-size:clamp(46px,6vw,86px); font-weight:950; line-height:.9; letter-spacing:-.06em; text-transform:uppercase; }
+        .ranked-challenge__copy>strong { display:inline-block; margin:0 0 18px; padding:8px 11px; border:1px solid rgba(255,191,0,.55); background:rgba(255,191,0,.1); color:#ffca28; font-family:var(--font-mono); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
+        .ranked-challenge__copy>p { max-width:560px; color:#aeb6c0; font-size:17px; line-height:1.6; }
+        .ranked-challenge__meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
+        .ranked-challenge__meta span { padding:8px 10px; border:1px solid #303843; background:rgba(10,14,18,.8); color:#c8d0d9; font-family:var(--font-mono); font-size:11px; letter-spacing:.05em; text-transform:uppercase; }
+        .ranked-challenge__table { overflow:hidden; border:1px solid rgba(255,255,255,.12); background:rgba(8,11,15,.88); box-shadow:0 24px 70px rgba(0,0,0,.36); }
+        .ranked-challenge__head,.ranked-challenge__row { display:grid; grid-template-columns:64px minmax(0,1fr) 78px 90px; gap:14px; align-items:center; padding:13px 16px; }
+        .ranked-challenge__head { border-bottom:1px solid rgba(255,255,255,.1); color:#747f8b; font-family:var(--font-mono); font-size:10px; font-weight:900; letter-spacing:.1em; text-transform:uppercase; }
+        .ranked-challenge__row { min-height:56px; border-bottom:1px solid rgba(255,255,255,.06); color:#e8edf2; font-size:14px; }
+        .ranked-challenge__row:last-of-type { border-bottom:0; }
+        .ranked-challenge__row>strong { color:#ffca28; font-family:var(--font-mono); }
+        .ranked-challenge__row>span,.ranked-challenge__row>b { text-align:right; font-family:var(--font-mono); }
+        .ranked-challenge__empty { margin:0; padding:34px 18px; color:#89939f; text-align:center; }
+        .ranked-challenge .leaderboard-refresh { padding:0 16px 14px; }
+        @media(max-width:900px) { .ranked-challenge { padding:68px 0; } .ranked-challenge__grid { grid-template-columns:1fr; gap:30px; } }
+        @media(max-width:560px) { .ranked-challenge__head,.ranked-challenge__row { grid-template-columns:42px minmax(0,1fr) 58px 68px; gap:8px; padding-inline:10px; font-size:12px; } .ranked-challenge__head { font-size:9px; } .ranked-challenge__copy h2 { font-size:clamp(42px,14vw,62px); } }
+
+                .leaderboard-data { min-width:0; }
         .leaderboard-player { display:flex; min-width:0; align-items:center; gap:9px; color:inherit; text-decoration:none; }
         .leaderboard-player:hover span:last-child { text-decoration:underline; text-underline-offset:3px; }
         .leaderboard-player__flag { width:20px; height:15px; flex:none; border-radius:2px; object-fit:cover; }
@@ -471,6 +618,8 @@ export default async function CompetitivePage({
           </div>
         </div>
       </section>
+
+      {featuredLadder?.ladder ? <FeaturedLadderSection featured={featuredLadder} copy={copy} locale={locale} /> : null}
 
       <section className="leaderboard"><div className="shell leaderboard__grid">
         <div><p className="eyebrow eyebrow--blue">{copy.leaderboard.eyebrow}</p><h2>{copy.leaderboard.headlineTop}<br />{copy.leaderboard.headlineBottom}</h2></div>
