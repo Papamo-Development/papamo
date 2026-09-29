@@ -1,4 +1,4 @@
-export const supportedLocales = ["en", "id", "ru", "vi", "th", "tl", "hi"] as const;
+export const supportedLocales = ["en", "id", "ru", "vi", "th", "tl", "hi", "ja"] as const;
 
 export type Locale = (typeof supportedLocales)[number];
 
@@ -10,6 +10,7 @@ export const localeLabels: Record<Locale, string> = {
   th: "ไทย",
   tl: "Taglish",
   hi: "हिन्दी",
+  ja: "日本語",
 };
 
 export const localeTags: Record<Locale, string> = {
@@ -20,6 +21,7 @@ export const localeTags: Record<Locale, string> = {
   th: "th-TH",
   tl: "tl-PH",
   hi: "hi-IN",
+  ja: "ja-JP",
 };
 
 const en = {
@@ -916,6 +918,132 @@ const hi: CompetitiveCopy = {
   },
 };
 
+const ja: CompetitiveCopy = {
+  language: { label: "言語" },
+  chrome: {
+    homeAriaLabel: "Papamo Software ホーム",
+    mainNavigationAriaLabel: "メインナビゲーション",
+    releases: "リリース",
+    softwareBy: "Papamoによるソフトウェア。",
+    privacy: "プライバシーポリシー",
+    terms: "利用規約",
+    valveNotice:
+      "Counter-StrikeおよびSteamはValve Corporationの商標または登録商標です。1.6 Competitiveは独立したプロジェクトであり、Valve Corporationとは提携しておらず、同社の承認も受けていません。",
+  },
+  hero: {
+    eyebrow: "Papamoの1.6 Competitive",
+    headlineTop: "クラシックなエイム。",
+    headlineBottom: "モダンな競技体験。",
+    description:
+      "Counter-Strike 1.6向けのモダンなマッチメイキングプラットフォーム。インストール版またはブラウザから、Unranked 5v5やFFA First to 90をプレイできます。北米、東ヨーロッパ、東南アジア、インドにサーバーを展開しています。",
+    welcomeGift: "ウェルカムギフト",
+    afterFirstGame: "最初のゲーム終了後",
+    giftDetail: "最初のゲームをプレイして、3つのランダム報酬から1つを選ぼう！",
+    playWeb: "ブラウザでプレイ",
+    viewOtherDownloads: "その他のプラットフォーム",
+    downloadWindows: "Windows版をダウンロード",
+    downloadLinux: "Linux版をダウンロード",
+    windowsInstaller: "Windowsインストーラー",
+    linuxAppImage: "Linux AppImage",
+    requirement:
+      "無料ダウンロード · NA + 東ヨーロッパ + SEA + インド · Counter-Strike 1.6が必要",
+  },
+  regions: {
+    eyebrow: "グローバルマッチメイキング",
+    headlineTop: "4つの地域。",
+    headlineBottom: "1つのラダー。",
+    description:
+      "近いサーバーで低遅延の試合を楽しみながら、世界共通の競技ラダーを駆け上がろう。",
+    available: "サーバー稼働中",
+    northAmerica: "北米",
+    europeEast: "東ヨーロッパ",
+    southeastAsia: "東南アジア",
+    india: "インド",
+  },
+  intro: {
+    eyebrow: "1.6プレイヤーのために",
+    headlineTop: "あの頃の感触。",
+    headlineBottom: "もっと遊びやすく。",
+    description:
+      "慣れ親しんだ移動、リコイル、マップはそのまま。インストール版でもWeb版でもUnranked 5v5やFFA First to 90をプレイでき、Ranked 5v5、MMR、すべてのクライアント機能はデスクトップアプリで利用できます。",
+    competitivePlay: "Unranked · アプリ + Web",
+    globalRegions: "FFA · First to 90 · アプリ + Web",
+    sharedLadder: "Ranked 5v5 + MMR · アプリ",
+  },
+  operation: {
+    eyebrow: "開催中のOperation · 初期アルファプレイヤーは無料",
+    headlineTop: "Operation",
+    headlineBottom: "First Wave.",
+    description:
+      "最初の波はここから始まります。試合をプレイしてOperation Pointsを獲得し、初期アルファプレイヤー向けの無料リワードトラックを進めよう。",
+    imageAlt: "1.6 CompetitiveランチャーのOperation First Wave画面。リワードトラックとOperation Pointsを表示",
+    caption: "進行状況と報酬は1.6 Competitiveランチャーで確認できます。",
+    cta: "First Waveをプレイ",
+    jumpToSection: "First Waveを見る",
+  },
+  leaderboard: {
+    eyebrow: "トッププレイヤー",
+    headlineTop: "ラダーを",
+    headlineBottom: "駆け上がれ。",
+    description:
+      "1.6 Competitiveで最もレーティングの高い10人をチェック。次の試合であなたもランキング入りできるかもしれません。",
+    ariaLabel: "トップMMRランキング",
+    rank: "順位",
+    player: "プレイヤー",
+    mmr: "MMR",
+    viewProfile: "{username}のプロフィールを見る",
+    flagAlt: "{country}の国旗",
+    unavailable:
+      "現在ランキングを表示できません。しばらくしてからもう一度お試しください。",
+    loading: "ランキングを読み込み中…",
+    updated: "更新",
+    nextRefresh: "次回更新",
+    unknownTime: "不明",
+  },
+  showcase: {
+    eyebrow: "自分らしく",
+    headlineTop: "自分だけの",
+    headlineBottom: "スタイルで。",
+    description:
+      "コレクションから武器スキンを選び、TerroristまたはCounter-Terroristのロードアウトに装備してからサーバーへ接続できます。",
+    loadout: "ロードアウト",
+    imageAlt: "武器ロードアウトとスキンの画面",
+  },
+  creators: {
+    program: "1.6 Competitive クリエイタープログラム",
+    eyebrow: "スキンクリエイター",
+    headlineTop: "あなたのスキンを",
+    headlineBottom: "一緒にリリース。",
+    description:
+      "Counter-Strike 1.6用スキンを制作しているなら、1.6 Competitiveで作品をリリースし、プレイヤーの購入に応じて収益を得られます。公開や収益分配について相談したい方はご連絡ください。",
+    logoAlt: "1.6 Competitiveロゴ",
+  },
+  download: {
+    eyebrow: "準備はいい？",
+    headlineTop: "ゲームへ",
+    headlineBottom: "飛び込もう。",
+    windows: "Windows",
+    windowsDetail: "64-bit · .exeインストーラー",
+    linux: "Linux",
+    linuxDetail: "アーキテクチャを選択 · AppImage",
+    web: "Web",
+    webDetail: "Unranked 5v5 + FFA First to 90 · インストール不要",
+    appImageHeading: "Linux AppImage",
+    chooseArchitecture: "デバイスのアーキテクチャを選択",
+    intelAmd: "Intel / AMD 64-bit",
+    armModern: "Asahi · 最新ARM",
+    note:
+      "各プラットフォームのリンクは、バージョン付きファイル名が変わっても常に最新の公開版を参照します。",
+  },
+  back: {
+    more: "← Papamo Softwareの他の作品を見る",
+    softwareBy: "Papamoによるソフトウェア",
+  },
+  alt: {
+    lobby: "フルパーティーでプレイ準備が整った1.6 Competitiveのロビー",
+  },
+};
+
 export const translations: Record<Locale, CompetitiveCopy> = {
   en,
   id,
@@ -924,6 +1052,7 @@ export const translations: Record<Locale, CompetitiveCopy> = {
   th,
   tl,
   hi,
+  ja,
 };
 
 export function normalizeLocale(value: string | null | undefined): Locale | null {
