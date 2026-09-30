@@ -192,9 +192,11 @@ export async function GET(request: Request) {
           >
             <span>5V5 MATCHMAKING</span>
             <span style={{ color: "#ffbf00" }}>•</span>
-            <span>NA · EU EAST · SEA</span>
+            <span>FFA</span>
             <span style={{ color: "#ffbf00" }}>•</span>
-            <span>WINDOWS · LINUX</span>
+            <span>WEAPON SKINS</span>
+            <span style={{ color: "#ffbf00" }}>•</span>
+            <span>RANKED MMR</span>
           </div>
         </div>
       </div>
