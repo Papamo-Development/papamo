@@ -16,7 +16,8 @@
 
 .papamo-intro__brand {
   display: flex;
-  align-items: baseline;
+  flex-direction: column;
+  align-items: center;
   font-size: clamp(72px, 13vw, 220px);
   font-weight: 950;
   line-height: .8;
@@ -26,63 +27,23 @@
   animation: papamo-brand-in .45s cubic-bezier(.2,.8,.2,1) both;
 }
 
-.papamo-intro__brand span {
+.papamo-intro__brand > div > span {
   color: var(--orange);
 }
 
-.papamo-intro__brand small {
-  margin-left: .5em;
+.papamo-intro__games {
+  margin-top: .2em;
   font-family: var(--font-mono), monospace;
-  font-size: clamp(18px, 2.1vw, 30px);
-  font-weight: 900;
-  letter-spacing: .32em;
+  font-size: clamp(18px, 2vw, 30px);
+  font-weight: 950;
+  letter-spacing: .3em;
   line-height: 1;
   transform: skew(-5deg);
 }
 
-.papamo-intro__roller {
-  position: relative;
-  width: min(100% - 48px, 760px);
-  height: 42px;
-  overflow: hidden;
-  font-family: var(--font-mono), monospace;
-  font-size: 14px;
-  font-weight: 900;
-  letter-spacing: .28em;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.papamo-intro__roller span {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transform: translateY(18px);
-}
-
-.papamo-intro__roller span:nth-child(1) { animation: papamo-roll .5s ease both 0s; }
-.papamo-intro__roller span:nth-child(2) { animation: papamo-roll .5s ease both .5s; }
-.papamo-intro__roller span:nth-child(3) { animation: papamo-roll .5s ease both 1s; }
-.papamo-intro__roller span:nth-child(4) { animation: papamo-roll-final 3.5s ease both 1.5s; }
-
 @keyframes papamo-brand-in {
   from { opacity: 0; transform: skew(-5deg) scale(.94); filter: blur(10px); }
   to { opacity: 1; transform: skew(-5deg) scale(1); filter: blur(0); }
-}
-
-@keyframes papamo-roll {
-  0% { opacity: 0; transform: translateY(18px); }
-  18%, 72% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-18px); }
-}
-
-@keyframes papamo-roll-final {
-  0% { opacity: 0; transform: translateY(18px); }
-  7%, 86% { opacity: 1; transform: translateY(0); }
-  100% { opacity: 0; transform: translateY(-8px); }
 }
 
 @keyframes papamo-intro-exit {
@@ -93,5 +54,4 @@
 @media (prefers-reduced-motion: reduce) {
   .papamo-intro { animation-duration: .2s; }
   .papamo-intro__brand { animation: none; }
-  .papamo-intro__roller { display: none; }
 }

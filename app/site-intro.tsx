@@ -20,13 +20,7 @@ export function SiteIntro() {
     <div className="papamo-intro" aria-hidden="true">
       <div className="papamo-intro__brand">
         <div>PAPA<span>MO</span></div>
-        <small>GAMES</small>
-      </div>
-      <div className="papamo-intro__roller">
-        <span>BUILT TO PLAY</span>
-        <span>INDEPENDENT</span>
-        <span>FROM THE PHILIPPINES</span>
-        <span>GAMES</span>
+        <span className="papamo-intro__games">GAMES</span>
       </div>
     </div>
   );
