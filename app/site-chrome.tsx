@@ -39,7 +39,7 @@ export function Wordmark({
       href="/"
       aria-label={homeAriaLabel}
     >
-      <span>PAPA</span><span>MO</span><small>Games</small>
+      <span>PAPA</span><span>MO</span><small>GAMES</small>
     </Link>
   );
 }
