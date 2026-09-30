@@ -147,7 +147,7 @@ const en = {
       "The platform links always resolve to the newest published release, even when versioned filenames change.",
   },
   back: {
-    more: "← More from Papamo Software",
+    more: "More from Papamo Software",
     softwareBy: "Software by Papamo",
   },
   alt: {
@@ -286,7 +286,7 @@ const id: CompetitiveCopy = {
       "Tautan platform selalu mengarah ke rilis terbaru yang telah dipublikasikan, meskipun nama file berversi berubah.",
   },
   back: {
-    more: "← Lihat lainnya dari Papamo Software",
+    more: "Lihat lainnya dari Papamo Software",
     softwareBy: "Software oleh Papamo",
   },
   alt: {
@@ -415,7 +415,7 @@ const ru: CompetitiveCopy = {
       "Ссылки для платформ всегда ведут на последний опубликованный релиз, даже если имена версионных файлов меняются.",
   },
   back: {
-    more: "← Другие проекты Papamo Software",
+    more: "Другие проекты Papamo Software",
     softwareBy: "Софт от Papamo",
   },
   alt: {
@@ -544,7 +544,7 @@ const vi: CompetitiveCopy = {
       "Các liên kết nền tảng luôn trỏ đến bản phát hành mới nhất đã được xuất bản, ngay cả khi tên tệp theo phiên bản thay đổi.",
   },
   back: {
-    more: "← Xem thêm từ Papamo Software",
+    more: "Xem thêm từ Papamo Software",
     softwareBy: "Phần mềm bởi Papamo",
   },
   alt: {
@@ -673,7 +673,7 @@ const th: CompetitiveCopy = {
       "ลิงก์ดาวน์โหลดของแต่ละแพลตฟอร์มจะชี้ไปยังเวอร์ชันล่าสุดที่เผยแพร่เสมอ แม้ว่าชื่อไฟล์ตามเวอร์ชันจะเปลี่ยนไป",
   },
   back: {
-    more: "← ดูผลงานอื่นจาก Papamo Software",
+    more: "ดูผลงานอื่นจาก Papamo Software",
     softwareBy: "ซอฟต์แวร์โดย Papamo",
   },
   alt: {
@@ -803,7 +803,7 @@ const tl: CompetitiveCopy = {
       "Laging tumuturo ang platform links sa latest published release kahit magbago ang versioned filenames.",
   },
   back: {
-    more: "← More from Papamo Software",
+    more: "More from Papamo Software",
     softwareBy: "Software by Papamo",
   },
   alt: {
@@ -931,7 +931,7 @@ const hi: CompetitiveCopy = {
       "प्लेटफ़ॉर्म लिंक हमेशा सबसे नई प्रकाशित रिलीज़ पर ले जाते हैं, भले ही संस्करण वाले फ़ाइल नाम बदल जाएँ।",
   },
   back: {
-    more: "← Papamo Software के और प्रोजेक्ट",
+    more: "Papamo Software के और प्रोजेक्ट",
     softwareBy: "Papamo का सॉफ़्टवेयर",
   },
   alt: {
@@ -1060,7 +1060,7 @@ const ja: CompetitiveCopy = {
       "各プラットフォームのリンクは、バージョン付きファイル名が変わっても常に最新の公開版を参照します。",
   },
   back: {
-    more: "← Papamo Softwareの他の作品を見る",
+    more: "Papamo Softwareの他の作品を見る",
     softwareBy: "Papamoによるソフトウェア",
   },
   alt: {
