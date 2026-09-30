@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { ArrowUpRight } from "lucide-react";
 
 export type SiteChromeCopy = {
   homeAriaLabel?: string;
@@ -88,20 +89,20 @@ export function SiteFooter({
               target="_blank"
               rel="noreferrer"
             >
-              Facebook ↗
+              Facebook <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.2} />
             </a>
             <a
               href="https://www.instagram.com/1.6competitive?stkn=MWwyMTVjZDNrbWQzdw=="
               target="_blank"
               rel="noreferrer"
             >
-              Instagram ↗
+              Instagram <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.2} />
             </a>
           </>
         ) : null}
         <Link href="/privacy">{text.privacy}</Link>
         <Link href="/terms">{text.terms}</Link>
-        <a href="https://papamo.dev">papamo.dev ↗</a>
+        <a href="https://papamo.dev">papamo.dev <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.2} /></a>
       </div>
       {showValveNotice && <p className="copyright">{text.valveNotice}</p>}
       <p className="copyright">© {new Date().getFullYear()} Papamo Software</p>
