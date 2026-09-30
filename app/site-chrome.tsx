@@ -12,10 +12,10 @@ export type SiteChromeCopy = {
 };
 
 const defaultCopy: Required<SiteChromeCopy> = {
-  homeAriaLabel: "Papamo Software home",
+  homeAriaLabel: "Papamo Games home",
   mainNavigationAriaLabel: "Main navigation",
   releases: "Releases",
-  softwareBy: "Software by Papamo.",
+  softwareBy: "Games by Papamo.",
   privacy: "Privacy Policy",
   terms: "Terms & Conditions",
   valveNotice:
@@ -39,7 +39,7 @@ export function Wordmark({
       href="/"
       aria-label={homeAriaLabel}
     >
-      <span>PAPA</span><span>MO</span><small>SOFTWARE</small>
+      <span>PAPA</span><span>MO</span><small>Games</small>
     </Link>
   );
 }

@@ -6,12 +6,12 @@ import { Analytics } from "@vercel/analytics/next";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://papamo.dev"),
-  title: { default: "Papamo Software", template: "%s — Papamo Software" },
+  title: { default: "Papamo Games", template: "%s — Papamo Games" },
   description:
     "Software, games, and random shit people might like. Made in the Philippines.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Papamo Software",
+    title: "Papamo Games",
     description: "We make things we want to exist. Maybe you’ll want them too.",
     url: "https://papamo.dev",
     images: ["/images/papamo-hero.png"],

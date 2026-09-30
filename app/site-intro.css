@@ -30,6 +30,16 @@
   color: var(--orange);
 }
 
+.papamo-intro__brand small {
+  margin-left: .5em;
+  font-family: var(--font-mono), monospace;
+  font-size: clamp(18px, 2.1vw, 30px);
+  font-weight: 900;
+  letter-spacing: .32em;
+  line-height: 1;
+  transform: skew(-5deg);
+}
+
 .papamo-intro__roller {
   position: relative;
   width: min(100% - 48px, 760px);

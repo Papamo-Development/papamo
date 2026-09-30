@@ -18,12 +18,15 @@ export function SiteIntro() {
 
   return (
     <div className="papamo-intro" aria-hidden="true">
-      <div className="papamo-intro__brand">PAPA<span>MO</span></div>
+      <div className="papamo-intro__brand">
+        <div>PAPA<span>MO</span></div>
+        <small>GAMES</small>
+      </div>
       <div className="papamo-intro__roller">
-        <span>THEBEST</span>
+        <span>BUILT TO PLAY</span>
+        <span>INDEPENDENT</span>
+        <span>FROM THE PHILIPPINES</span>
         <span>GAMES</span>
-        <span>TRENDING</span>
-        <span>SOFTWARE</span>
       </div>
     </div>
   );

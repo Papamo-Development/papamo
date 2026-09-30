@@ -12,8 +12,8 @@ export default function Home() {
         <div className="home-hero__shade" />
         <SiteHeader />
         <div className="home-hero__content shell">
-          <p className="eyebrow eyebrow--light">Papamo Software · Est. 2026</p>
-          <h1><em>Papamo</em><br />software.</h1>
+          <p className="eyebrow eyebrow--light">Papamo Games · Est. 2026</p>
+          <h1><em>Papamo</em><br />games.</h1>
           <p className="hero-deck">We make things we want to exist.<br />Maybe you’ll want them too.</p>
           <Link className="button button--light" href="#releases">See what we made <Arrow /></Link>
         </div>
