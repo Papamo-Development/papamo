@@ -1,8 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./site-chrome";
+import { ArrowUpRight } from "lucide-react";
 
-const Arrow = () => <span aria-hidden="true">↗</span>;
+const Arrow = () => <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2.4} />;
 
 export default function Home() {
   return (
