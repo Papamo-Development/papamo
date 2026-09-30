@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import Flag from "react-world-flags";
+import { ArrowUpRight, Gift } from "lucide-react";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { cookies, headers } from "next/headers";
 import { LinuxDownloadLink } from "./download-button";
@@ -96,7 +97,7 @@ export async function generateMetadata({
   };
 }
 
-const Arrow = () => <span aria-hidden="true">↗</span>;
+const Arrow = () => <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2.4} />;
 
 type LeaderboardEntry = {
   rank: number;
@@ -553,7 +554,7 @@ export default async function CompetitivePage({
             </Link>
           </div>
           <div className="product-hero__gift" role="note">
-            <span className="product-hero__gift-icon" aria-hidden="true">🎁</span>
+            <Gift className="product-hero__gift-icon" aria-hidden="true" size={20} strokeWidth={2.2} />
             <span>
               <strong>{copy.hero.welcomeGift}</strong>
               <small>{copy.hero.afterFirstGame} · {copy.hero.giftDetail}</small>
