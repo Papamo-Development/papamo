@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Flag from "react-world-flags";
 import { notFound } from "next/navigation";
+import { ArrowLeft } from "lucide-react";
 import { SiteFooter, SiteHeader } from "../../../site-chrome";
 
 type PlayerProfile = {
@@ -65,7 +66,7 @@ export default async function CompetitivePlayerPage({
       <style>{`
         .player-profile-page { min-height:100vh; background:#090c10; color:#f4f6f8; }
         .player-profile-shell { width:min(1120px,calc(100% - 40px)); margin:0 auto; padding:150px 0 110px; }
-        .player-profile-back { color:#8f99a5; font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:.08em; text-decoration:none; text-transform:uppercase; }
+        .player-profile-back { display:inline-flex; align-items:center; gap:7px; color:#8f99a5; font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:.08em; text-decoration:none; text-transform:uppercase; }
         .player-profile-back:hover { color:#fff; }
         .player-profile-card { margin-top:28px; overflow:hidden; border:1px solid #29313a; background:#11161d; }
         .player-profile-header { display:flex; align-items:center; gap:18px; padding:34px; border-bottom:1px solid #29313a; background:linear-gradient(110deg,rgba(34,184,244,.11),transparent 55%); }
@@ -82,7 +83,7 @@ export default async function CompetitivePlayerPage({
       `}</style>
       <SiteHeader />
       <div className="player-profile-shell">
-        <Link className="player-profile-back" href="/16competitive">← Back to leaderboard</Link>
+        <Link className="player-profile-back" href="/16competitive"><ArrowLeft aria-hidden="true" size={15} strokeWidth={2.2} />Back to leaderboard</Link>
         <section className="player-profile-card">
           <header className="player-profile-header">
             {player.flagCountryCode ? (
