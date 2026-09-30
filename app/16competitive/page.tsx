@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 import Flag from "react-world-flags";
-import { ArrowUpRight, Gift } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Gift } from "lucide-react";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { cookies, headers } from "next/headers";
 import { LinuxDownloadLink } from "./download-button";
@@ -666,7 +666,7 @@ export default async function CompetitivePage({
         <p className="download-note">{copy.download.note}</p>
       </div></section>
 
-      <div className="back-strip"><div className="shell"><Link href="/">{copy.back.more}</Link><span>{copy.back.softwareBy}</span></div></div>
+      <div className="back-strip"><div className="shell"><Link href="/"><ArrowLeft aria-hidden="true" size={16} strokeWidth={2.2} />{copy.back.more}</Link><span>{copy.back.softwareBy}</span></div></div>
       <SiteFooter showValveNotice copy={copy.chrome} />
     </main>
   );
