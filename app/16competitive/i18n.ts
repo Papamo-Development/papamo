@@ -107,6 +107,9 @@ const en = {
     updated: "Updated",
     nextRefresh: "Next refresh",
     unknownTime: "Unknown",
+    discordServer: "Discord server",
+    prizeRequirements:
+      "Prize requirements: join our {discord} and have a PayPal account for payout. Filipino players may receive their payout through GCash.",
   },
   showcase: {
     eyebrow: "Make it yours",
@@ -243,6 +246,9 @@ const id: CompetitiveCopy = {
     updated: "Diperbarui",
     nextRefresh: "Pembaruan berikutnya",
     unknownTime: "Tidak diketahui",
+    discordServer: "server Discord",
+    prizeRequirements:
+      "Persyaratan hadiah: bergabunglah dengan {discord} dan miliki akun PayPal untuk menerima hadiah. Pemain dari Filipina dapat menerima hadiah melalui GCash.",
   },
   showcase: {
     eyebrow: "Bikin jadi milikmu",
@@ -369,6 +375,9 @@ const ru: CompetitiveCopy = {
     updated: "Обновлено",
     nextRefresh: "Следующее обновление",
     unknownTime: "Неизвестно",
+    discordServer: "сервер Discord",
+    prizeRequirements:
+      "Условия получения приза: вступите в {discord} и имейте аккаунт PayPal для выплаты. Игроки с Филиппин могут получить выплату через GCash.",
   },
   showcase: {
     eyebrow: "Сделайте по-своему",
@@ -495,6 +504,9 @@ const vi: CompetitiveCopy = {
     updated: "Đã cập nhật",
     nextRefresh: "Lần làm mới tiếp theo",
     unknownTime: "Không xác định",
+    discordServer: "máy chủ Discord",
+    prizeRequirements:
+      "Điều kiện nhận thưởng: tham gia {discord} và có tài khoản PayPal để nhận thưởng. Người chơi ở Philippines có thể nhận tiền thưởng qua GCash.",
   },
   showcase: {
     eyebrow: "Theo phong cách của bạn",
@@ -621,6 +633,9 @@ const th: CompetitiveCopy = {
     updated: "อัปเดตเมื่อ",
     nextRefresh: "อัปเดตครั้งถัดไป",
     unknownTime: "ไม่ทราบ",
+    discordServer: "เซิร์ฟเวอร์ Discord",
+    prizeRequirements:
+      "เงื่อนไขการรับรางวัล: เข้าร่วม {discord} และมีบัญชี PayPal เพื่อรับเงินรางวัล ผู้เล่นชาวฟิลิปปินส์สามารถรับเงินผ่าน GCash ได้",
   },
   showcase: {
     eyebrow: "ปรับให้เป็นสไตล์ของคุณ",
@@ -748,6 +763,9 @@ const tl: CompetitiveCopy = {
     updated: "Updated",
     nextRefresh: "Next refresh",
     unknownTime: "Unknown",
+    discordServer: "Discord server",
+    prizeRequirements:
+      "Requirements para sa prize: sumali sa {discord} at kailangan ng PayPal account para sa payout. Puwedeng GCash ang payout para sa mga player na Pilipino.",
   },
   showcase: {
     eyebrow: "Gawin mong sa'yo",
@@ -873,6 +891,9 @@ const hi: CompetitiveCopy = {
     updated: "अपडेट किया गया",
     nextRefresh: "अगला अपडेट",
     unknownTime: "अज्ञात",
+    discordServer: "Discord सर्वर",
+    prizeRequirements:
+      "पुरस्कार पाने की शर्तें: हमारे {discord} से जुड़ें और भुगतान के लिए PayPal खाता रखें। फ़िलिपीनी खिलाड़ी GCash के ज़रिए भुगतान पा सकते हैं।",
   },
   showcase: {
     eyebrow: "अपना अंदाज़ दिखाएँ",
@@ -999,6 +1020,9 @@ const ja: CompetitiveCopy = {
     updated: "更新",
     nextRefresh: "次回更新",
     unknownTime: "不明",
+    discordServer: "Discordサーバー",
+    prizeRequirements:
+      "賞金の受け取り条件：{discord}に参加し、PayPalアカウントをご用意ください。フィリピン在住のプレイヤーはGCashで受け取ることもできます。",
   },
   showcase: {
     eyebrow: "自分らしく",

@@ -267,6 +267,8 @@ function FeaturedLadderSection({
 }) {
   if (!featured.ladder) return null;
   const entries = featured.entries.slice(0, 10);
+  const [requirementsBeforeDiscord, requirementsAfterDiscord] =
+    copy.leaderboard.prizeRequirements.split("{discord}");
 
   return (
     <section className="ranked-challenge" aria-labelledby="ranked-challenge-title">
@@ -276,6 +278,13 @@ function FeaturedLadderSection({
           <h2 id="ranked-challenge-title">{featured.ladder.title}</h2>
           {featured.ladder.rewardText ? <strong>{featured.ladder.rewardText}</strong> : null}
           <p>{featured.ladder.description ?? copy.leaderboard.description}</p>
+          <p className="ranked-challenge__requirements">
+            {requirementsBeforeDiscord}
+            <a href="https://discord.gg/7wshVSAXh" target="_blank" rel="noreferrer">
+              {copy.leaderboard.discordServer}
+            </a>
+            {requirementsAfterDiscord}
+          </p>
           <div className="ranked-challenge__meta">
             <span>Minimum {featured.ladder.minimumGames} ranked games</span>
             <span>
@@ -409,6 +418,8 @@ export default async function CompetitivePage({
         .ranked-challenge__copy h2 { margin:10px 0 14px; font-size:clamp(46px,6vw,86px); font-weight:950; line-height:.9; letter-spacing:-.06em; text-transform:uppercase; }
         .ranked-challenge__copy>strong { display:inline-block; margin:0 0 18px; padding:8px 11px; border:1px solid rgba(255,191,0,.55); background:rgba(255,191,0,.1); color:#ffca28; font-family:var(--font-mono); font-size:13px; letter-spacing:.08em; text-transform:uppercase; }
         .ranked-challenge__copy>p { max-width:560px; color:#aeb6c0; font-size:17px; line-height:1.6; }
+        .ranked-challenge__copy>.ranked-challenge__requirements { margin-top:16px; font-size:14px; }
+        .ranked-challenge__requirements a { color:#ffca28; text-decoration:underline; text-underline-offset:3px; }
         .ranked-challenge__meta { display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; }
         .ranked-challenge__meta span { padding:8px 10px; border:1px solid #303843; background:rgba(10,14,18,.8); color:#c8d0d9; font-family:var(--font-mono); font-size:11px; letter-spacing:.05em; text-transform:uppercase; }
         .ranked-challenge__table { overflow:hidden; border:1px solid rgba(255,255,255,.12); background:rgba(8,11,15,.88); box-shadow:0 24px 70px rgba(0,0,0,.36); }
