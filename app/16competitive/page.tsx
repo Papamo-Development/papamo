@@ -57,31 +57,33 @@ export async function generateMetadata({
   const params = await searchParams;
   const locale = await resolvePageLocale(params);
   const copy = translations[locale];
-  const title =
-    cleanOgOverride(params.title, 110) ??
-    `${copy.operation.headlineTop} ${copy.operation.headlineBottom}`;
+  const seoTitle = "Counter-Strike 1.6 Competitive | 5v5, FFA & Skins";
+  const seoDescription =
+    "Play Counter-Strike 1.6 with modern 5v5 matchmaking, FFA First to 90, weapon skins, ranked MMR, browser play, and global servers.";
+  const title = cleanOgOverride(params.title, 110) ?? seoTitle;
   const description =
-    cleanOgOverride(params.subtitle, 260) ?? copy.hero.description;
+    cleanOgOverride(params.subtitle, 260) ??
+    (locale === "en" ? seoDescription : copy.hero.description);
 
   const ogParams = new URLSearchParams({ lang: locale });
-  const eyebrow = cleanOgOverride(params.eyebrow, 80);
-  const customTitle = cleanOgOverride(params.title, 110);
-  const customSubtitle = cleanOgOverride(params.subtitle, 260);
-  if (eyebrow) ogParams.set("eyebrow", eyebrow);
-  if (customTitle) ogParams.set("title", customTitle);
-  if (customSubtitle) ogParams.set("subtitle", customSubtitle);
+  const eyebrow =
+    cleanOgOverride(params.eyebrow, 80) ?? "Counter-Strike 1.6 by Papamo";
+  ogParams.set("eyebrow", eyebrow);
+  ogParams.set("title", title);
+  ogParams.set("subtitle", description);
 
   const imageUrl = `/16competitive/og?${ogParams.toString()}`;
-  const pageUrl = `https://papamo.dev/16competitive?lang=${locale}`;
+  const pageUrl = "https://papamo.dev/16competitive";
 
   return {
-    title: "1.6 Competitive",
+    title: { absolute: title },
     description,
     alternates: { canonical: "/16competitive" },
     openGraph: {
       title,
       description,
       url: pageUrl,
+      siteName: "1.6 Competitive by Papamo",
       type: "website",
       images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
     },
