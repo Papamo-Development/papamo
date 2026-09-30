@@ -81,6 +81,24 @@ export function SiteFooter({
       <p>{text.softwareBy}<br /><a href="https://papamo.dev">papamo.dev</a></p>
       <div className="site-footer__links">
         <Link href="/16competitive">1.6 Competitive</Link>
+        {showValveNotice ? (
+          <>
+            <a
+              href="https://www.facebook.com/share/19Lr7DaTcD/?mibextid=wwXIfr"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Facebook ↗
+            </a>
+            <a
+              href="https://www.instagram.com/1.6competitive?stkn=MWwyMTVjZDNrbWQzdw=="
+              target="_blank"
+              rel="noreferrer"
+            >
+              Instagram ↗
+            </a>
+          </>
+        ) : null}
         <Link href="/privacy">{text.privacy}</Link>
         <Link href="/terms">{text.terms}</Link>
         <a href="https://papamo.dev">papamo.dev ↗</a>
