@@ -43,7 +43,7 @@ const en = {
     headlineTop: "Classic aim.",
     headlineBottom: "Modern competition.",
     description:
-      "A modern Counter-Strike 1.6 matchmaking platform. Play Unranked 5v5 or FFA First to 90 in the installed app or right in your browser, across North America, Europe East, Southeast Asia, and India.",
+      "A modern Counter-Strike 1.6 matchmaking platform. Play Unranked 5v5 or FFA First to 90 in the installed app or right in your browser, across North America, Europe East, Southeast Asia, India, and South America.",
     welcomeGift: "Welcome Gift",
     afterFirstGame: "After your first game",
     giftDetail: "Play your first game and select 1 from 3 random gifts!",
@@ -54,11 +54,11 @@ const en = {
     windowsInstaller: "Windows installer",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Free download · NA + Europe East + SEA + India · Counter-Strike 1.6 required",
+      "Free download · NA + Europe East + SEA + India + SA · Counter-Strike 1.6 required",
   },
   regions: {
     eyebrow: "Global matchmaking",
-    headlineTop: "Four regions.",
+    headlineTop: "Five regions.",
     headlineBottom: "One ladder.",
     description:
       "Queue closer to home, play with lower latency, and climb the same competitive ladder worldwide.",
@@ -67,6 +67,7 @@ const en = {
     europeEast: "Europe East",
     southeastAsia: "Southeast Asia",
     india: "India",
+    southAmerica: "South America",
   },
   intro: {
     eyebrow: "Built for the 1.6 player",
@@ -182,7 +183,7 @@ const id: CompetitiveCopy = {
     headlineTop: "Aim klasik.",
     headlineBottom: "Kompetisi modern.",
     description:
-      "Platform matchmaking modern untuk Counter-Strike 1.6. Main Unranked 5v5 atau FFA First to 90 lewat aplikasi yang terpasang atau langsung di browser, dengan server di Amerika Utara, Eropa Timur, Asia Tenggara, dan India.",
+      "Platform matchmaking modern untuk Counter-Strike 1.6. Main Unranked 5v5 atau FFA First to 90 lewat aplikasi yang terpasang atau langsung di browser, dengan server di Amerika Utara, Eropa Timur, Asia Tenggara, India, dan Amerika Selatan.",
     welcomeGift: "Hadiah Selamat Datang",
     afterFirstGame: "Setelah game pertamamu",
     giftDetail: "Mainkan game pertamamu dan pilih 1 dari 3 hadiah acak!",
@@ -193,11 +194,11 @@ const id: CompetitiveCopy = {
     windowsInstaller: "Installer Windows",
     linuxAppImage: "AppImage Linux",
     requirement:
-      "Unduhan gratis · NA + Eropa Timur + SEA + India · Memerlukan Counter-Strike 1.6",
+      "Unduhan gratis · NA + Eropa Timur + SEA + India + SA · Memerlukan Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking global",
-    headlineTop: "Empat wilayah.",
+    headlineTop: "Lima wilayah.",
     headlineBottom: "Satu ladder.",
     description:
       "Antre di server yang lebih dekat, main dengan latensi lebih rendah, dan naik di ladder kompetitif yang sama di seluruh dunia.",
@@ -206,6 +207,7 @@ const id: CompetitiveCopy = {
     europeEast: "Eropa Timur",
     southeastAsia: "Asia Tenggara",
     india: "India",
+    southAmerica: "Amerika Selatan",
   },
   intro: {
     eyebrow: "Dibuat untuk pemain 1.6",
@@ -311,7 +313,7 @@ const ru: CompetitiveCopy = {
     headlineTop: "Классический аим.",
     headlineBottom: "Современные матчи.",
     description:
-      "Современная платформа матчмейкинга для Counter-Strike 1.6. Играйте в Unranked 5v5 или FFA до 90 убийств через установленное приложение или прямо в браузере на серверах Северной Америки, Восточной Европы, Юго-Восточной Азии и Индии.",
+      "Современная платформа матчмейкинга для Counter-Strike 1.6. Играйте в Unranked 5v5 или FFA до 90 убийств через установленное приложение или прямо в браузере на серверах Северной Америки, Восточной Европы, Юго-Восточной Азии, Индии и Южной Америки.",
     welcomeGift: "Приветственный подарок",
     afterFirstGame: "После первой игры",
     giftDetail: "Сыграйте первый матч и выберите 1 из 3 случайных подарков!",
@@ -322,11 +324,11 @@ const ru: CompetitiveCopy = {
     windowsInstaller: "Установщик Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Бесплатно · NA + Восточная Европа + SEA + Индия · Требуется Counter-Strike 1.6",
+      "Бесплатно · NA + Восточная Европа + SEA + Индия + SA · Требуется Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Глобальный матчмейкинг",
-    headlineTop: "Четыре региона.",
+    headlineTop: "Пять регионов.",
     headlineBottom: "Один рейтинг.",
     description:
       "Ищите сервер ближе к себе, играйте с меньшей задержкой и поднимайтесь в общей соревновательной таблице.",
@@ -335,6 +337,7 @@ const ru: CompetitiveCopy = {
     europeEast: "Восточная Европа",
     southeastAsia: "Юго-Восточная Азия",
     india: "Индия",
+    southAmerica: "Южная Америка",
   },
   intro: {
     eyebrow: "Для игроков 1.6",
@@ -440,7 +443,7 @@ const vi: CompetitiveCopy = {
     headlineTop: "Aim cổ điển.",
     headlineBottom: "Thi đấu hiện đại.",
     description:
-      "Nền tảng matchmaking hiện đại cho Counter-Strike 1.6. Chơi Unranked 5v5 hoặc FFA First to 90 bằng ứng dụng đã cài hoặc ngay trên trình duyệt, với máy chủ tại Bắc Mỹ, Đông Âu, Đông Nam Á và Ấn Độ.",
+      "Nền tảng matchmaking hiện đại cho Counter-Strike 1.6. Chơi Unranked 5v5 hoặc FFA First to 90 bằng ứng dụng đã cài hoặc ngay trên trình duyệt, với máy chủ tại Bắc Mỹ, Đông Âu, Đông Nam Á, Ấn Độ và Nam Mỹ.",
     welcomeGift: "Quà chào mừng",
     afterFirstGame: "Sau trận đầu tiên",
     giftDetail: "Chơi trận đầu tiên và chọn 1 trong 3 phần quà ngẫu nhiên!",
@@ -451,11 +454,11 @@ const vi: CompetitiveCopy = {
     windowsInstaller: "Bộ cài Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Tải miễn phí · NA + Đông Âu + SEA + Ấn Độ · Yêu cầu Counter-Strike 1.6",
+      "Tải miễn phí · NA + Đông Âu + SEA + Ấn Độ + SA · Yêu cầu Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking toàn cầu",
-    headlineTop: "Bốn khu vực.",
+    headlineTop: "Năm khu vực.",
     headlineBottom: "Một bảng xếp hạng.",
     description:
       "Xếp hàng ở máy chủ gần hơn, chơi với độ trễ thấp hơn và cùng leo một bảng xếp hạng thi đấu trên toàn cầu.",
@@ -464,6 +467,7 @@ const vi: CompetitiveCopy = {
     europeEast: "Đông Âu",
     southeastAsia: "Đông Nam Á",
     india: "Ấn Độ",
+    southAmerica: "Nam Mỹ",
   },
   intro: {
     eyebrow: "Dành cho người chơi 1.6",
@@ -569,7 +573,7 @@ const th: CompetitiveCopy = {
     headlineTop: "ความแม่นแบบคลาสสิก.",
     headlineBottom: "การแข่งขันสมัยใหม่.",
     description:
-      "แพลตฟอร์ม matchmaking สมัยใหม่สำหรับ Counter-Strike 1.6 เล่น Unranked 5v5 หรือ FFA First to 90 ได้ทั้งผ่านแอปที่ติดตั้งและบนเบราว์เซอร์ พร้อมเซิร์ฟเวอร์ในอเมริกาเหนือ ยุโรปตะวันออก เอเชียตะวันออกเฉียงใต้ และอินเดีย",
+      "แพลตฟอร์ม matchmaking สมัยใหม่สำหรับ Counter-Strike 1.6 เล่น Unranked 5v5 หรือ FFA First to 90 ได้ทั้งผ่านแอปที่ติดตั้งและบนเบราว์เซอร์ พร้อมเซิร์ฟเวอร์ในอเมริกาเหนือ ยุโรปตะวันออก เอเชียตะวันออกเฉียงใต้ อินเดีย และอเมริกาใต้",
     welcomeGift: "ของขวัญต้อนรับ",
     afterFirstGame: "หลังจบเกมแรกของคุณ",
     giftDetail: "เล่นเกมแรกให้จบ แล้วเลือก 1 จาก 3 ของขวัญแบบสุ่ม!",
@@ -580,11 +584,11 @@ const th: CompetitiveCopy = {
     windowsInstaller: "ตัวติดตั้ง Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "ดาวน์โหลดฟรี · NA + ยุโรปตะวันออก + SEA + อินเดีย · ต้องมี Counter-Strike 1.6",
+      "ดาวน์โหลดฟรี · NA + ยุโรปตะวันออก + SEA + อินเดีย + SA · ต้องมี Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking ทั่วโลก",
-    headlineTop: "สี่ภูมิภาค.",
+    headlineTop: "ห้าภูมิภาค.",
     headlineBottom: "อันดับเดียว.",
     description:
       "เข้าคิวบนเซิร์ฟเวอร์ที่ใกล้กว่า เล่นด้วย latency ที่ต่ำลง และไต่อันดับการแข่งขันเดียวกันกับผู้เล่นทั่วโลก",
@@ -593,6 +597,7 @@ const th: CompetitiveCopy = {
     europeEast: "ยุโรปตะวันออก",
     southeastAsia: "เอเชียตะวันออกเฉียงใต้",
     india: "อินเดีย",
+    southAmerica: "อเมริกาใต้",
   },
   intro: {
     eyebrow: "สร้างมาสำหรับผู้เล่น 1.6",
@@ -699,7 +704,7 @@ const tl: CompetitiveCopy = {
     headlineTop: "Classic na aim.",
     headlineBottom: "Modern na competition.",
     description:
-      "Modern Counter-Strike 1.6 matchmaking platform. Mag-Unranked 5v5 o FFA First to 90 sa installed app o diretso sa browser, with servers across North America, Europe East, Southeast Asia, at India.",
+      "Modern Counter-Strike 1.6 matchmaking platform. Mag-Unranked 5v5 o FFA First to 90 sa installed app o diretso sa browser, with servers across North America, Europe East, Southeast Asia, India, at South America.",
     welcomeGift: "Welcome Gift",
     afterFirstGame: "Pagkatapos ng first game mo",
     giftDetail: "Laruin ang first game mo at pumili ng 1 sa 3 random gifts!",
@@ -710,11 +715,11 @@ const tl: CompetitiveCopy = {
     windowsInstaller: "Windows installer",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Free download · NA + Europe East + SEA + India · Kailangan ang Counter-Strike 1.6",
+      "Free download · NA + Europe East + SEA + India + SA · Kailangan ang Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Global matchmaking",
-    headlineTop: "Apat na regions.",
+    headlineTop: "Limang regions.",
     headlineBottom: "Isang ladder.",
     description:
       "Mag-queue sa server na mas malapit sa'yo, maglaro with lower latency, at umakyat sa iisang competitive ladder kasama ang players worldwide.",
@@ -723,6 +728,7 @@ const tl: CompetitiveCopy = {
     europeEast: "Europe East",
     southeastAsia: "Southeast Asia",
     india: "India",
+    southAmerica: "South America",
   },
   intro: {
     eyebrow: "Para sa 1.6 players",
@@ -828,7 +834,7 @@ const hi: CompetitiveCopy = {
     headlineTop: "क्लासिक निशाना।",
     headlineBottom: "आधुनिक मुकाबला।",
     description:
-      "Counter-Strike 1.6 के लिए आधुनिक matchmaking platform. Unranked 5v5 या FFA First to 90 को installed app या सीधे browser में खेलें, North America, Europe East, Southeast Asia और India के servers के साथ।",
+      "Counter-Strike 1.6 के लिए आधुनिक matchmaking platform. Unranked 5v5 या FFA First to 90 को installed app या सीधे browser में खेलें, North America, Europe East, Southeast Asia, India और South America के servers के साथ।",
     welcomeGift: "स्वागत उपहार",
     afterFirstGame: "अपने पहले गेम के बाद",
     giftDetail: "अपना पहला गेम खेलें और 3 यादृच्छिक उपहारों में से 1 चुनें!",
@@ -839,11 +845,11 @@ const hi: CompetitiveCopy = {
     windowsInstaller: "Windows इंस्टॉलर",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "मुफ़्त डाउनलोड · NA + पूर्वी यूरोप + SEA + भारत · Counter-Strike 1.6 आवश्यक",
+      "मुफ़्त डाउनलोड · NA + पूर्वी यूरोप + SEA + भारत + SA · Counter-Strike 1.6 आवश्यक",
   },
   regions: {
     eyebrow: "वैश्विक मैचमेकिंग",
-    headlineTop: "चार क्षेत्र।",
+    headlineTop: "पाँच क्षेत्र।",
     headlineBottom: "एक रैंकिंग।",
     description:
       "अपने नज़दीकी सर्वर पर मैच खोजें, कम विलंबता के साथ खेलें और दुनिया भर के खिलाड़ियों के साथ एक ही प्रतिस्पर्धी रैंकिंग में आगे बढ़ें।",
@@ -852,6 +858,7 @@ const hi: CompetitiveCopy = {
     europeEast: "पूर्वी यूरोप",
     southeastAsia: "दक्षिण-पूर्व एशिया",
     india: "भारत",
+    southAmerica: "दक्षिण अमेरिका",
   },
   intro: {
     eyebrow: "1.6 खिलाड़ियों के लिए बनाया गया",
@@ -956,7 +963,7 @@ const ja: CompetitiveCopy = {
     headlineTop: "クラシックなエイム。",
     headlineBottom: "モダンな競技体験。",
     description:
-      "Counter-Strike 1.6向けのモダンなマッチメイキングプラットフォーム。インストール版またはブラウザから、Unranked 5v5やFFA First to 90をプレイできます。北米、東ヨーロッパ、東南アジア、インドにサーバーを展開しています。",
+      "Counter-Strike 1.6向けの新しいマッチメイキングプラットフォーム。インストール版でもブラウザでもUnranked 5v5やFFA First to 90を、北米、東ヨーロッパ、東南アジア、インド、南米のサーバーで楽しめます。",
     welcomeGift: "ウェルカムギフト",
     afterFirstGame: "最初のゲーム終了後",
     giftDetail: "最初のゲームをプレイして、3つのランダム報酬から1つを選ぼう！",
@@ -967,11 +974,11 @@ const ja: CompetitiveCopy = {
     windowsInstaller: "Windowsインストーラー",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "無料ダウンロード · NA + 東ヨーロッパ + SEA + インド · Counter-Strike 1.6が必要",
+      "無料ダウンロード · NA + 東ヨーロッパ + SEA + インド + SA · Counter-Strike 1.6が必要",
   },
   regions: {
     eyebrow: "グローバルマッチメイキング",
-    headlineTop: "4つの地域。",
+    headlineTop: "5つの地域。",
     headlineBottom: "1つのラダー。",
     description:
       "近いサーバーで低遅延の試合を楽しみながら、世界共通の競技ラダーを駆け上がろう。",
@@ -980,6 +987,7 @@ const ja: CompetitiveCopy = {
     europeEast: "東ヨーロッパ",
     southeastAsia: "東南アジア",
     india: "インド",
+    southAmerica: "南米",
   },
   intro: {
     eyebrow: "1.6プレイヤーのために",
