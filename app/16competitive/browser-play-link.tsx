@@ -27,9 +27,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   en: {
     kicker: "Browser play",
     title: "Play without installing.",
-    lead: "Web mode now supports Unranked 5v5 and FFA First to 90. The desktop app is still required for Ranked 5v5 with MMR and full client integrations.",
+    lead: "Available Web Play modes are controlled by 1.6 Competitive administrators and shown in the Play screen. Ranked 5v5 with MMR and full client integrations require the desktop app.",
     availabilityLabel: "Available in browser",
-    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    availabilityValue: "Current modes shown in Web Play",
     missingTitle: "Unavailable in the web version",
     missing: [
       "Ranked matchmaking and MMR",
@@ -47,9 +47,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   id: {
     kicker: "Main di browser",
     title: "Main tanpa instalasi.",
-    lead: "Web mode sekarang mendukung Unranked 5v5 dan FFA First to 90. Aplikasi desktop tetap diperlukan untuk Ranked 5v5 dengan MMR dan integrasi klien lengkap.",
+    lead: "Mode Web Play yang tersedia dikontrol oleh administrator 1.6 Competitive dan ditampilkan di layar Putar. Peringkat 5v5 dengan MMR dan integrasi klien penuh memerlukan aplikasi desktop.",
     availabilityLabel: "Tersedia di browser",
-    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    availabilityValue: "Mode saat ini ditampilkan di Web Play",
     missingTitle: "Tidak tersedia di versi web",
     missing: [
       "Matchmaking ranked dan MMR",
@@ -67,9 +67,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   ru: {
     kicker: "Игра в браузере",
     title: "Играйте без установки.",
-    lead: "Веб-режим теперь поддерживает Unranked 5v5 и FFA до 90 убийств. Для Ranked 5v5 с MMR и полных интеграций клиента по-прежнему нужно настольное приложение.",
+    lead: "Доступные режимы Web Play контролируются администраторами 1.6 Competitive и отображаются на экране воспроизведения. Для рейтинга 5 на 5 с MMR и полной интеграцией с клиентом требуется настольное приложение.",
     availabilityLabel: "Доступно в браузере",
-    availabilityValue: "Unranked 5v5 + FFA до 90",
+    availabilityValue: "Текущие режимы показаны в Web Play",
     missingTitle: "Недоступно в веб-версии",
     missing: [
       "Рейтинговый матчмейкинг и MMR",
@@ -87,9 +87,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   vi: {
     kicker: "Chơi trên trình duyệt",
     title: "Chơi không cần cài đặt.",
-    lead: "Web mode hiện hỗ trợ Unranked 5v5 và FFA First to 90. App desktop vẫn cần thiết cho Ranked 5v5 có MMR và đầy đủ tích hợp client.",
+    lead: "Các chế độ Web Play có sẵn được quản trị viên 1.6 Competitive kiểm soát và hiển thị trên màn hình Play. Xếp hạng 5v5 với MMR và tích hợp ứng dụng khách đầy đủ yêu cầu ứng dụng dành cho máy tính để bàn.",
     availabilityLabel: "Có trên trình duyệt",
-    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    availabilityValue: "Các chế độ hiện tại được hiển thị trong Web Play",
     missingTitle: "Không có trên bản web",
     missing: [
       "Ghép trận ranked và MMR",
@@ -107,9 +107,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   th: {
     kicker: "เล่นบนเบราว์เซอร์",
     title: "เล่นได้โดยไม่ต้องติดตั้ง",
-    lead: "ตอนนี้ web mode รองรับ Unranked 5v5 และ FFA First to 90 แล้ว ส่วน Ranked 5v5 พร้อม MMR และ client integrations แบบเต็มยังต้องใช้แอปเดสก์ท็อป",
+    lead: "โหมด Web Play ที่ใช้งานได้นั้นควบคุมโดยผู้ดูแลระบบ 1.6 Competitive และแสดงในหน้าจอเล่น อันดับ 5v5 ด้วย MMR และการผสานรวมไคลเอนต์เต็มรูปแบบต้องใช้แอปเดสก์ท็อป",
     availabilityLabel: "เล่นได้บนเบราว์เซอร์",
-    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    availabilityValue: "โหมดปัจจุบันที่แสดงใน Web Play",
     missingTitle: "ไม่มีในเวอร์ชันเว็บ",
     missing: [
       "Ranked matchmaking และ MMR",
@@ -128,9 +128,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   tl: {
     kicker: "Play sa browser",
     title: "Play without installing.",
-    lead: "Supported na ng web mode ang Unranked 5v5 at FFA First to 90. Desktop app pa rin ang kailangan para sa Ranked 5v5 with MMR at full client integrations.",
+    lead: "Ang mga available na Web Play mode ay kinokontrol ng mga administrator ng 1.6 Competitive at ipinapakita sa screen ng Play. Ang ranggo na 5v5 na may MMR at ganap na pagsasama ng kliyente ay nangangailangan ng desktop app.",
     availabilityLabel: "Available sa browser",
-    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    availabilityValue: "Mga kasalukuyang mode na ipinapakita sa Web Play",
     missingTitle: "Hindi available sa web version",
     missing: [
       "Ranked matchmaking at MMR",
@@ -148,9 +148,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   hi: {
     kicker: "ब्राउज़र में खेलें",
     title: "बिना इंस्टॉल किए खेलें।",
-    lead: "Web mode अब Unranked 5v5 और FFA First to 90 दोनों को support करता है। Ranked 5v5, MMR और full client integrations के लिए desktop app अभी भी ज़रूरी है।",
+    lead: "उपलब्ध Web Play मोड 1.6 Competitive प्रशासकों द्वारा नियंत्रित होते हैं और प्ले स्क्रीन में दिखाए जाते हैं। एमएमआर और पूर्ण क्लाइंट एकीकरण के साथ 5v5 रैंक के लिए डेस्कटॉप ऐप की आवश्यकता होती है।",
     availabilityLabel: "ब्राउज़र में उपलब्ध",
-    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    availabilityValue: "वर्तमान मोड Web Play में दिखाए गए हैं",
     missingTitle: "वेब संस्करण में उपलब्ध नहीं",
     missing: [
       "रैंक्ड मैचमेकिंग और MMR",
@@ -168,9 +168,9 @@ const promptCopy: Record<Locale, PromptCopy> = {
   ja: {
     kicker: "ブラウザプレイ",
     title: "インストールせずにプレイ。",
-    lead: "WebモードではUnranked 5v5とFFA First to 90をプレイできます。Ranked 5v5、MMR、すべてのクライアント連携機能を利用するにはデスクトップアプリが必要です。",
+    lead: "利用可能な Web Play モードは、1.6 Competitive 管理者によって制御され、プレイ画面に表示されます。 MMR を使用したランク 5v5 と完全なクライアント統合にはデスクトップ アプリが必要です。",
     availabilityLabel: "ブラウザで利用可能",
-    availabilityValue: "Unranked 5v5 + FFA First to 90",
+    availabilityValue: "Web Play に表示される現在のモード",
     missingTitle: "Web版では利用できません",
     missing: [
       "RankedマッチメイキングとMMR",

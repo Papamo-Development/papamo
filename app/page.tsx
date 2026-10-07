@@ -45,7 +45,7 @@ export default function Home() {
           <div className="release-card__copy">
             <div><span className="status-dot" /> Available now</div>
             <h3>Classic aim.<br />Modern competition.</h3>
-            <p>A focused matchmaking launcher for Counter-Strike 1.6. Party up, personalize your loadout, and get back in the server.</p>
+            <p>Play shared Web Play modes in your browser. Get the 1.6 Competitive desktop client for Ranked 5v5 and exclusive launcher features.</p>
             <div className="release-meta"><span>Tactical FPS</span><span>Windows / Linux</span></div>
             <span className="text-link">View 1.6 Competitive <Arrow /></span>
           </div>
