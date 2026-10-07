@@ -74,10 +74,10 @@ const en = {
     headlineTop: "The old feeling.",
     headlineBottom: "A better front door.",
     description:
-      "Keep the movement, recoil, and maps you know. Join shared matches in modes currently enabled for Web Play. Ranked 5v5 with MMR and the full client experience require the 1.6 Competitive desktop app.",
+      "Keep the movement, recoil, and maps you know. Join shared matches in modes currently enabled for Web Play. Ranked 5v5 awards MMR on desktop and, when administrators enable it, in Web Play. Full launcher features require the desktop app.",
     competitivePlay: "Shared matches · Desktop + Web Play",
     globalRegions: "Web Play modes · Set by admins",
-    sharedLadder: "Ranked 5v5 + MMR · Desktop only",
+    sharedLadder: "Ranked 5v5 + MMR · Web Play when enabled",
   },
   operation: {
     eyebrow: "Live operation · Free for early alpha players",
@@ -214,10 +214,10 @@ const id: CompetitiveCopy = {
     headlineTop: "Rasa yang lama.",
     headlineBottom: "Cara masuk yang lebih baik.",
     description:
-      "Jaga pergerakan, recoil, dan mapnya lho. Bergabunglah dengan pertandingan bersama dalam mode yang saat ini diaktifkan untuk Web Play. Peringkat 5v5 dengan MMR dan pengalaman klien penuh memerlukan aplikasi desktop 1.6 Competitive.",
+      "Jaga pergerakan, recoil, dan mapnya lho. Bergabunglah dengan pertandingan bersama dalam mode yang saat ini diaktifkan untuk Web Play. Peringkat 5v5 memberikan MMR di desktop dan, ketika administrator mengaktifkannya, di Web Play. Fitur peluncur lengkap memerlukan aplikasi desktop.",
     competitivePlay: "Pertandingan bersama · Desktop + Web Play",
     globalRegions: "Mode Web Play · Ditetapkan oleh admin",
-    sharedLadder: "Peringkat 5v5 + MMR · Khusus desktop",
+    sharedLadder: "Peringkat 5v5 + MMR · Web Play saat diaktifkan",
   },
   operation: {
     eyebrow: "Operasi aktif · Gratis untuk pemain alfa awal",
@@ -344,10 +344,10 @@ const ru: CompetitiveCopy = {
     headlineTop: "То самое ощущение.",
     headlineBottom: "Удобный вход в игру.",
     description:
-      "Сохраняйте движение, отдачу и карты, которые вы знаете. Присоединяйтесь к общим матчам в режимах, включенных в настоящее время для Web Play. Для ранга 5 на 5 с MMR и полноценного клиентского опыта требуется настольное приложение 1.6 Competitive.",
+      "Сохраняйте движение, отдачу и карты, которые вы знаете. Присоединяйтесь к общим матчам в режимах, включенных в настоящее время для Web Play. Рейтинг 5 на 5 дает MMR на настольном компьютере и, если администраторы включили эту функцию, в Web Play. Для всех функций запуска требуется настольное приложение.",
     competitivePlay: "Общие совпадения · Рабочий стол + Web Play",
     globalRegions: "Режимы Web Play · Устанавливается администратором",
-    sharedLadder: "Ранговый бой 5 на 5 + MMR · Только для настольных компьютеров",
+    sharedLadder: "Ранговый бой 5 на 5 + MMR · Web Play при включении",
   },
   operation: {
     eyebrow: "Текущая операция · Бесплатно для первых альфа-игроков",
@@ -474,10 +474,10 @@ const vi: CompetitiveCopy = {
     headlineTop: "Cảm giác quen thuộc.",
     headlineBottom: "Cách vào trận tốt hơn.",
     description:
-      "Giữ chuyển động, độ giật và bản đồ mà bạn biết. Tham gia các trận đấu được chia sẻ ở các chế độ hiện được bật cho Web Play. Xếp hạng 5v5 với MMR và trải nghiệm khách hàng đầy đủ yêu cầu ứng dụng máy tính để bàn 1.6 Competitive.",
+      "Giữ chuyển động, độ giật và bản đồ mà bạn biết. Tham gia các trận đấu được chia sẻ ở các chế độ hiện được bật cho Web Play. Xếp hạng 5v5 trao thưởng MMR trên máy tính để bàn và khi quản trị viên kích hoạt nó, trong Web Play. Các tính năng của trình khởi chạy đầy đủ yêu cầu ứng dụng dành cho máy tính để bàn.",
     competitivePlay: "Trận đấu được chia sẻ · Máy tính để bàn + Web Play",
     globalRegions: "Chế độ Web Play · Do quản trị viên đặt",
-    sharedLadder: "Xếp hạng 5v5 + MMR · Chỉ dành cho máy tính để bàn",
+    sharedLadder: "Xếp hạng 5v5 + MMR · Web Play khi được bật",
   },
   operation: {
     eyebrow: "Chiến dịch đang diễn ra · Miễn phí cho người chơi alpha đầu tiên",
@@ -604,10 +604,10 @@ const th: CompetitiveCopy = {
     headlineTop: "ความรู้สึกแบบเดิม.",
     headlineBottom: "ทางเข้าเกมที่ดีกว่า.",
     description:
-      "รักษาการเคลื่อนไหว การหดตัว และแผนที่ที่คุณรู้จัก เข้าร่วมการแข่งขันที่แชร์ในโหมดที่เปิดใช้งานสำหรับ Web Play ในปัจจุบัน จัดอันดับ 5v5 ด้วย MMR และประสบการณ์ไคลเอนต์เต็มรูปแบบจำเป็นต้องมีแอปเดสก์ท็อป 1.6 Competitive",
+      "รักษาการเคลื่อนไหว การหดตัว และแผนที่ที่คุณรู้จัก เข้าร่วมการแข่งขันที่แชร์ในโหมดที่เปิดใช้งานสำหรับ Web Play ในปัจจุบัน จัดอันดับ 5v5 มอบรางวัล MMR บนเดสก์ท็อป และเมื่อผู้ดูแลระบบเปิดใช้งาน จะได้รับรางวัลใน Web Play คุณสมบัติตัวเรียกใช้งานแบบเต็มต้องใช้แอปเดสก์ท็อป",
     competitivePlay: "การแข่งขันที่แชร์ · เดสก์ท็อป + Web Play",
     globalRegions: "โหมด Web Play · กำหนดโดยผู้ดูแลระบบ",
-    sharedLadder: "อันดับ 5v5 + MMR · เดสก์ท็อปเท่านั้น",
+    sharedLadder: "อันดับ 5v5 + MMR · Web Play เมื่อเปิดใช้งาน",
   },
   operation: {
     eyebrow: "ปฏิบัติการที่กำลังดำเนินอยู่ · ฟรีสำหรับผู้เล่นอัลฟารุ่นแรก",
@@ -735,10 +735,10 @@ const tl: CompetitiveCopy = {
     headlineTop: "Yung classic na feel.",
     headlineBottom: "Mas magandang way to play.",
     description:
-      "Panatilihin ang paggalaw, pag-urong, at mga mapa na alam mo. Sumali sa mga nakabahaging laban sa mga mode na kasalukuyang pinagana para sa Web Play. Ang ranggo na 5v5 sa MMR at ang buong karanasan ng kliyente ay nangangailangan ng 1.6 Competitive desktop app.",
+      "Panatilihin ang paggalaw, pag-urong, at mga mapa na alam mo. Sumali sa mga nakabahaging laban sa mga mode na kasalukuyang pinagana para sa Web Play. Ang ranggo na 5v5 ay nagbibigay ng MMR sa desktop at, kapag pinagana ito ng mga administrator, sa Web Play. Ang mga kumpletong feature ng launcher ay nangangailangan ng desktop app.",
     competitivePlay: "Mga nakabahaging tugma · Desktop + Web Play",
     globalRegions: "Web Play mode · Itinakda ng mga admin",
-    sharedLadder: "Niranggo sa 5v5 + MMR · Desktop lang",
+    sharedLadder: "Niranggo ang 5v5 + MMR · Web Play kapag pinagana",
   },
   operation: {
     eyebrow: "Live operation · Free para sa early alpha players",
@@ -865,10 +865,10 @@ const hi: CompetitiveCopy = {
     headlineTop: "वही पुराना अनुभव।",
     headlineBottom: "खेलने का बेहतर तरीका।",
     description:
-      "मूवमेंट, रिकॉइल और मानचित्रों को आप जानते रहें। Web Play के लिए वर्तमान में सक्षम मोड में साझा मैचों में शामिल हों। MMR के साथ 5v5 रैंक और पूर्ण क्लाइंट अनुभव के लिए 1.6 Competitive डेस्कटॉप ऐप की आवश्यकता होती है।",
+      "मूवमेंट, रिकॉइल और मानचित्रों को आप जानते रहें। Web Play के लिए वर्तमान में सक्षम मोड में साझा मैचों में शामिल हों। 5v5 रैंक डेस्कटॉप पर MMR प्रदान करती है और, जब प्रशासक इसे सक्षम करते हैं, तो Web Play में। पूर्ण लॉन्चर सुविधाओं के लिए डेस्कटॉप ऐप की आवश्यकता होती है।",
     competitivePlay: "साझा मिलान · डेस्कटॉप + Web Play",
     globalRegions: "Web Play मोड · व्यवस्थापकों द्वारा निर्धारित",
-    sharedLadder: "रैंक 5v5 + एमएमआर · केवल डेस्कटॉप",
+    sharedLadder: "सक्षम होने पर रैंक 5v5 + MMR · Web Play",
   },
   operation: {
     eyebrow: "जारी ऑपरेशन · शुरुआती अल्फ़ा खिलाड़ियों के लिए मुफ़्त",
@@ -994,10 +994,10 @@ const ja: CompetitiveCopy = {
     headlineTop: "あの頃の感触。",
     headlineBottom: "もっと遊びやすく。",
     description:
-      "知っている動き、反動、マップを維持します。 Web Play で現在有効になっているモードで共有マッチに参加します。 MMR によるランク 5v5 と完全なクライアント エクスペリエンスには、1.6 Competitive デスクトップ アプリが必要です。",
+      "知っている動き、反動、マップを維持します。 Web Play で現在有効になっているモードで共有マッチに参加します。ランク 5v5 では、デスクトップおよび管理者が有効にしている場合は Web Play で MMR を獲得できます。完全なランチャー機能にはデスクトップ アプリが必要です。",
     competitivePlay: "共有マッチ · デスクトップ + Web Play",
     globalRegions: "Web Play モード · 管理者によって設定",
-    sharedLadder: "ランク付け 5v5 + MMR · デスクトップのみ",
+    sharedLadder: "ランク 5v5 + MMR · Web Play 有効時",
   },
   operation: {
     eyebrow: "開催中のOperation · 初期アルファプレイヤーは無料",

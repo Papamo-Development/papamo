@@ -27,7 +27,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   en: {
     kicker: "Browser play",
     title: "Play without installing.",
-    lead: "Available Web Play modes are controlled by 1.6 Competitive administrators and shown in the Play screen. Ranked 5v5 with MMR and full client integrations require the desktop app.",
+    lead: "Available Web Play modes are controlled by 1.6 Competitive administrators and shown in the Play screen. Ranked 5v5 awards MMR in Web Play when enabled. Full client integrations require the desktop app.",
     availabilityLabel: "Available in browser",
     availabilityValue: "Current modes shown in Web Play",
     missingTitle: "Unavailable in the web version",
@@ -47,7 +47,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   id: {
     kicker: "Main di browser",
     title: "Main tanpa instalasi.",
-    lead: "Mode Web Play yang tersedia dikontrol oleh administrator 1.6 Competitive dan ditampilkan di layar Putar. Peringkat 5v5 dengan MMR dan integrasi klien penuh memerlukan aplikasi desktop.",
+    lead: "Mode Web Play yang tersedia dikontrol oleh administrator 1.6 Competitive dan ditampilkan di layar Putar. Peringkat 5v5 memberikan MMR di Web Play saat diaktifkan. Integrasi klien penuh memerlukan aplikasi desktop.",
     availabilityLabel: "Tersedia di browser",
     availabilityValue: "Mode saat ini ditampilkan di Web Play",
     missingTitle: "Tidak tersedia di versi web",
@@ -67,7 +67,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   ru: {
     kicker: "Игра в браузере",
     title: "Играйте без установки.",
-    lead: "Доступные режимы Web Play контролируются администраторами 1.6 Competitive и отображаются на экране воспроизведения. Для рейтинга 5 на 5 с MMR и полной интеграцией с клиентом требуется настольное приложение.",
+    lead: "Доступные режимы Web Play контролируются администраторами 1.6 Competitive и отображаются на экране воспроизведения. Рейтинг 5 на 5 дает MMR в Web Play, если он включен. Для полной интеграции клиента требуется настольное приложение.",
     availabilityLabel: "Доступно в браузере",
     availabilityValue: "Текущие режимы показаны в Web Play",
     missingTitle: "Недоступно в веб-версии",
@@ -87,7 +87,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   vi: {
     kicker: "Chơi trên trình duyệt",
     title: "Chơi không cần cài đặt.",
-    lead: "Các chế độ Web Play có sẵn được quản trị viên 1.6 Competitive kiểm soát và hiển thị trên màn hình Play. Xếp hạng 5v5 với MMR và tích hợp ứng dụng khách đầy đủ yêu cầu ứng dụng dành cho máy tính để bàn.",
+    lead: "Các chế độ Web Play có sẵn được quản trị viên 1.6 Competitive kiểm soát và hiển thị trên màn hình Play. Xếp hạng 5v5 thưởng MMR trong Web Play khi được kích hoạt. Tích hợp máy khách đầy đủ yêu cầu ứng dụng dành cho máy tính để bàn.",
     availabilityLabel: "Có trên trình duyệt",
     availabilityValue: "Các chế độ hiện tại được hiển thị trong Web Play",
     missingTitle: "Không có trên bản web",
@@ -107,7 +107,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   th: {
     kicker: "เล่นบนเบราว์เซอร์",
     title: "เล่นได้โดยไม่ต้องติดตั้ง",
-    lead: "โหมด Web Play ที่ใช้งานได้นั้นควบคุมโดยผู้ดูแลระบบ 1.6 Competitive และแสดงในหน้าจอเล่น อันดับ 5v5 ด้วย MMR และการผสานรวมไคลเอนต์เต็มรูปแบบต้องใช้แอปเดสก์ท็อป",
+    lead: "โหมด Web Play ที่ใช้งานได้นั้นควบคุมโดยผู้ดูแลระบบ 1.6 Competitive และแสดงในหน้าจอเล่น จัดอันดับ 5v5 มอบรางวัล MMR ใน Web Play เมื่อเปิดใช้งาน การผสานรวมไคลเอนต์แบบเต็มต้องใช้แอปเดสก์ท็อป",
     availabilityLabel: "เล่นได้บนเบราว์เซอร์",
     availabilityValue: "โหมดปัจจุบันที่แสดงใน Web Play",
     missingTitle: "ไม่มีในเวอร์ชันเว็บ",
@@ -128,7 +128,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   tl: {
     kicker: "Play sa browser",
     title: "Play without installing.",
-    lead: "Ang mga available na Web Play mode ay kinokontrol ng mga administrator ng 1.6 Competitive at ipinapakita sa screen ng Play. Ang ranggo na 5v5 na may MMR at ganap na pagsasama ng kliyente ay nangangailangan ng desktop app.",
+    lead: "Ang mga available na Web Play mode ay kinokontrol ng mga administrator ng 1.6 Competitive at ipinapakita sa screen ng Play. Ang ranggo na 5v5 ay nagbibigay ng MMR sa Web Play kapag pinagana. Ang buong pagsasama ng kliyente ay nangangailangan ng desktop app.",
     availabilityLabel: "Available sa browser",
     availabilityValue: "Mga kasalukuyang mode na ipinapakita sa Web Play",
     missingTitle: "Hindi available sa web version",
@@ -148,7 +148,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   hi: {
     kicker: "ब्राउज़र में खेलें",
     title: "बिना इंस्टॉल किए खेलें।",
-    lead: "उपलब्ध Web Play मोड 1.6 Competitive प्रशासकों द्वारा नियंत्रित होते हैं और प्ले स्क्रीन में दिखाए जाते हैं। एमएमआर और पूर्ण क्लाइंट एकीकरण के साथ 5v5 रैंक के लिए डेस्कटॉप ऐप की आवश्यकता होती है।",
+    lead: "उपलब्ध Web Play मोड 1.6 Competitive प्रशासकों द्वारा नियंत्रित होते हैं और प्ले स्क्रीन में दिखाए जाते हैं। सक्षम होने पर Web Play में 5v5 पुरस्कार MMR रैंक किया गया। पूर्ण क्लाइंट एकीकरण के लिए डेस्कटॉप ऐप की आवश्यकता होती है।",
     availabilityLabel: "ब्राउज़र में उपलब्ध",
     availabilityValue: "वर्तमान मोड Web Play में दिखाए गए हैं",
     missingTitle: "वेब संस्करण में उपलब्ध नहीं",
@@ -168,7 +168,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
   ja: {
     kicker: "ブラウザプレイ",
     title: "インストールせずにプレイ。",
-    lead: "利用可能な Web Play モードは、1.6 Competitive 管理者によって制御され、プレイ画面に表示されます。 MMR を使用したランク 5v5 と完全なクライアント統合にはデスクトップ アプリが必要です。",
+    lead: "利用可能な Web Play モードは、1.6 Competitive 管理者によって制御され、プレイ画面に表示されます。有効にすると、Web Play でランク 5v5 が MMR を獲得します。完全なクライアント統合にはデスクトップ アプリが必要です。",
     availabilityLabel: "ブラウザで利用可能",
     availabilityValue: "Web Play に表示される現在のモード",
     missingTitle: "Web版では利用できません",
