@@ -43,7 +43,7 @@ const en = {
     headlineTop: "Classic aim.",
     headlineBottom: "Modern competition.",
     description:
-      "A Counter-Strike 1.6 matchmaking platform for desktop and browser players across five regions. Web Play modes are set by 1.6 Competitive administrators, while the desktop client provides exclusive match and launcher features.",
+      "A Counter-Strike 1.6 matchmaking platform for desktop and browser players across four regions. Web Play modes are set by 1.6 Competitive administrators, while the desktop client provides exclusive match and launcher features.",
     welcomeGift: "Welcome Gift",
     afterFirstGame: "After your first game",
     giftDetail: "Play your first game and select 1 from 3 random gifts!",
@@ -54,11 +54,11 @@ const en = {
     windowsInstaller: "Windows installer",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Free download · NA + Europe East + SEA + India + SA · Counter-Strike 1.6 required",
+      "Free download · NA + Europe East + SEA + SA · Counter-Strike 1.6 required",
   },
   regions: {
     eyebrow: "Global matchmaking",
-    headlineTop: "Five regions.",
+    headlineTop: "Four regions.",
     headlineBottom: "One ladder.",
     description:
       "Queue closer to home, play with lower latency, and climb the same competitive ladder worldwide.",
@@ -66,7 +66,6 @@ const en = {
     northAmerica: "North America",
     europeEast: "Europe East",
     southeastAsia: "Southeast Asia",
-    india: "India",
     southAmerica: "South America",
   },
   intro: {
@@ -183,7 +182,7 @@ const id: CompetitiveCopy = {
     headlineTop: "Aim klasik.",
     headlineBottom: "Kompetisi modern.",
     description:
-      "Platform perjodohan Counter-Strike 1.6 untuk pemain desktop dan browser di lima wilayah. Mode Web Play diatur oleh administrator 1.6 Competitive, sedangkan klien desktop menyediakan fitur pencocokan dan peluncur eksklusif.",
+      "Platform perjodohan Counter-Strike 1.6 untuk pemain desktop dan browser di empat wilayah. Mode Web Play diatur oleh administrator 1.6 Competitive, sedangkan klien desktop menyediakan fitur pencocokan dan peluncur eksklusif.",
     welcomeGift: "Hadiah Selamat Datang",
     afterFirstGame: "Setelah game pertamamu",
     giftDetail: "Mainkan game pertamamu dan pilih 1 dari 3 hadiah acak!",
@@ -194,11 +193,11 @@ const id: CompetitiveCopy = {
     windowsInstaller: "Installer Windows",
     linuxAppImage: "AppImage Linux",
     requirement:
-      "Unduhan gratis · NA + Eropa Timur + SEA + India + SA · Memerlukan Counter-Strike 1.6",
+      "Unduhan gratis · NA + Eropa Timur + SEA + SA · Memerlukan Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking global",
-    headlineTop: "Lima wilayah.",
+    headlineTop: "Empat wilayah.",
     headlineBottom: "Satu ladder.",
     description:
       "Antre di server yang lebih dekat, main dengan latensi lebih rendah, dan naik di ladder kompetitif yang sama di seluruh dunia.",
@@ -206,7 +205,6 @@ const id: CompetitiveCopy = {
     northAmerica: "Amerika Utara",
     europeEast: "Eropa Timur",
     southeastAsia: "Asia Tenggara",
-    india: "India",
     southAmerica: "Amerika Selatan",
   },
   intro: {
@@ -313,7 +311,7 @@ const ru: CompetitiveCopy = {
     headlineTop: "Классический аим.",
     headlineBottom: "Современные матчи.",
     description:
-      "Платформа для подбора игроков Counter-Strike 1.6 для настольных и браузерных игроков в пяти регионах. Режимы Web Play устанавливаются администраторами 1.6 Competitive, а настольный клиент предоставляет эксклюзивные функции сопоставления и запуска.",
+      "Платформа для подбора игроков Counter-Strike 1.6 для настольных и браузерных игроков в четырёх регионах. Режимы Web Play устанавливаются администраторами 1.6 Competitive, а настольный клиент предоставляет эксклюзивные функции сопоставления и запуска.",
     welcomeGift: "Приветственный подарок",
     afterFirstGame: "После первой игры",
     giftDetail: "Сыграйте первый матч и выберите 1 из 3 случайных подарков!",
@@ -324,11 +322,11 @@ const ru: CompetitiveCopy = {
     windowsInstaller: "Установщик Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Бесплатно · NA + Восточная Европа + SEA + Индия + SA · Требуется Counter-Strike 1.6",
+      "Бесплатно · NA + Восточная Европа + SEA + SA · Требуется Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Глобальный матчмейкинг",
-    headlineTop: "Пять регионов.",
+    headlineTop: "Четыре региона.",
     headlineBottom: "Один рейтинг.",
     description:
       "Ищите сервер ближе к себе, играйте с меньшей задержкой и поднимайтесь в общей соревновательной таблице.",
@@ -336,7 +334,6 @@ const ru: CompetitiveCopy = {
     northAmerica: "Северная Америка",
     europeEast: "Восточная Европа",
     southeastAsia: "Юго-Восточная Азия",
-    india: "Индия",
     southAmerica: "Южная Америка",
   },
   intro: {
@@ -443,7 +440,7 @@ const vi: CompetitiveCopy = {
     headlineTop: "Aim cổ điển.",
     headlineBottom: "Thi đấu hiện đại.",
     description:
-      "Nền tảng mai mối Counter-Strike 1.6 dành cho người chơi trên máy tính để bàn và trình duyệt trên khắp năm khu vực. Các chế độ Web Play được quản trị viên 1.6 Competitive thiết lập, trong khi ứng dụng khách trên máy tính để bàn cung cấp các tính năng khởi chạy và kết hợp độc quyền.",
+      "Nền tảng mai mối Counter-Strike 1.6 dành cho người chơi trên máy tính để bàn và trình duyệt trên khắp bốn khu vực. Các chế độ Web Play được quản trị viên 1.6 Competitive thiết lập, trong khi ứng dụng khách trên máy tính để bàn cung cấp các tính năng khởi chạy và kết hợp độc quyền.",
     welcomeGift: "Quà chào mừng",
     afterFirstGame: "Sau trận đầu tiên",
     giftDetail: "Chơi trận đầu tiên và chọn 1 trong 3 phần quà ngẫu nhiên!",
@@ -454,11 +451,11 @@ const vi: CompetitiveCopy = {
     windowsInstaller: "Bộ cài Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Tải miễn phí · NA + Đông Âu + SEA + Ấn Độ + SA · Yêu cầu Counter-Strike 1.6",
+      "Tải miễn phí · NA + Đông Âu + SEA + SA · Yêu cầu Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking toàn cầu",
-    headlineTop: "Năm khu vực.",
+    headlineTop: "Bốn khu vực.",
     headlineBottom: "Một bảng xếp hạng.",
     description:
       "Xếp hàng ở máy chủ gần hơn, chơi với độ trễ thấp hơn và cùng leo một bảng xếp hạng thi đấu trên toàn cầu.",
@@ -466,7 +463,6 @@ const vi: CompetitiveCopy = {
     northAmerica: "Bắc Mỹ",
     europeEast: "Đông Âu",
     southeastAsia: "Đông Nam Á",
-    india: "Ấn Độ",
     southAmerica: "Nam Mỹ",
   },
   intro: {
@@ -573,7 +569,7 @@ const th: CompetitiveCopy = {
     headlineTop: "ความแม่นแบบคลาสสิก.",
     headlineBottom: "การแข่งขันสมัยใหม่.",
     description:
-      "แพลตฟอร์มการจับคู่ Counter-Strike 1.6 สำหรับผู้เล่นบนเดสก์ท็อปและเบราว์เซอร์ในห้าภูมิภาค โหมด Web Play ถูกกำหนดโดยผู้ดูแลระบบ 1.6 Competitive ในขณะที่ไคลเอนต์เดสก์ท็อปมีคุณสมบัติการจับคู่และตัวเรียกใช้งานพิเศษ",
+      "แพลตฟอร์มการจับคู่ Counter-Strike 1.6 สำหรับผู้เล่นบนเดสก์ท็อปและเบราว์เซอร์ในสี่ภูมิภาค โหมด Web Play ถูกกำหนดโดยผู้ดูแลระบบ 1.6 Competitive ในขณะที่ไคลเอนต์เดสก์ท็อปมีคุณสมบัติการจับคู่และตัวเรียกใช้งานพิเศษ",
     welcomeGift: "ของขวัญต้อนรับ",
     afterFirstGame: "หลังจบเกมแรกของคุณ",
     giftDetail: "เล่นเกมแรกให้จบ แล้วเลือก 1 จาก 3 ของขวัญแบบสุ่ม!",
@@ -584,11 +580,11 @@ const th: CompetitiveCopy = {
     windowsInstaller: "ตัวติดตั้ง Windows",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "ดาวน์โหลดฟรี · NA + ยุโรปตะวันออก + SEA + อินเดีย + SA · ต้องมี Counter-Strike 1.6",
+      "ดาวน์โหลดฟรี · NA + ยุโรปตะวันออก + SEA + SA · ต้องมี Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Matchmaking ทั่วโลก",
-    headlineTop: "ห้าภูมิภาค.",
+    headlineTop: "สี่ภูมิภาค.",
     headlineBottom: "อันดับเดียว.",
     description:
       "เข้าคิวบนเซิร์ฟเวอร์ที่ใกล้กว่า เล่นด้วย latency ที่ต่ำลง และไต่อันดับการแข่งขันเดียวกันกับผู้เล่นทั่วโลก",
@@ -596,7 +592,6 @@ const th: CompetitiveCopy = {
     northAmerica: "อเมริกาเหนือ",
     europeEast: "ยุโรปตะวันออก",
     southeastAsia: "เอเชียตะวันออกเฉียงใต้",
-    india: "อินเดีย",
     southAmerica: "อเมริกาใต้",
   },
   intro: {
@@ -704,7 +699,7 @@ const tl: CompetitiveCopy = {
     headlineTop: "Classic na aim.",
     headlineBottom: "Modern na competition.",
     description:
-      "Isang Counter-Strike 1.6 matchmaking platform para sa mga manlalaro ng desktop at browser sa limang rehiyon. Ang mga Web Play mode ay itinakda ng mga administrator ng 1.6 Competitive, habang ang desktop client ay nagbibigay ng eksklusibong tugma at mga feature ng launcher.",
+      "Isang Counter-Strike 1.6 matchmaking platform para sa mga manlalaro ng desktop at browser sa apat na rehiyon. Ang mga Web Play mode ay itinakda ng mga administrator ng 1.6 Competitive, habang ang desktop client ay nagbibigay ng eksklusibong tugma at mga feature ng launcher.",
     welcomeGift: "Welcome Gift",
     afterFirstGame: "Pagkatapos ng first game mo",
     giftDetail: "Laruin ang first game mo at pumili ng 1 sa 3 random gifts!",
@@ -715,11 +710,11 @@ const tl: CompetitiveCopy = {
     windowsInstaller: "Windows installer",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "Free download · NA + Europe East + SEA + India + SA · Kailangan ang Counter-Strike 1.6",
+      "Free download · NA + Europe East + SEA + SA · Kailangan ang Counter-Strike 1.6",
   },
   regions: {
     eyebrow: "Global matchmaking",
-    headlineTop: "Limang regions.",
+    headlineTop: "Apat na regions.",
     headlineBottom: "Isang ladder.",
     description:
       "Mag-queue sa server na mas malapit sa'yo, maglaro with lower latency, at umakyat sa iisang competitive ladder kasama ang players worldwide.",
@@ -727,7 +722,6 @@ const tl: CompetitiveCopy = {
     northAmerica: "North America",
     europeEast: "Europe East",
     southeastAsia: "Southeast Asia",
-    india: "India",
     southAmerica: "South America",
   },
   intro: {
@@ -834,7 +828,7 @@ const hi: CompetitiveCopy = {
     headlineTop: "क्लासिक निशाना।",
     headlineBottom: "आधुनिक मुकाबला।",
     description:
-      "पाँच क्षेत्रों में डेस्कटॉप और ब्राउज़र प्लेयर्स के लिए एक काउंटर-स्ट्राइक 1.6 मैचमेकिंग प्लेटफ़ॉर्म। Web Play मोड 1.6 Competitive प्रशासकों द्वारा निर्धारित किए जाते हैं, जबकि डेस्कटॉप क्लाइंट विशेष मिलान और लॉन्चर सुविधाएँ प्रदान करता है।",
+      "चार क्षेत्रों में डेस्कटॉप और ब्राउज़र प्लेयर्स के लिए एक काउंटर-स्ट्राइक 1.6 मैचमेकिंग प्लेटफ़ॉर्म। Web Play मोड 1.6 Competitive प्रशासकों द्वारा निर्धारित किए जाते हैं, जबकि डेस्कटॉप क्लाइंट विशेष मिलान और लॉन्चर सुविधाएँ प्रदान करता है।",
     welcomeGift: "स्वागत उपहार",
     afterFirstGame: "अपने पहले गेम के बाद",
     giftDetail: "अपना पहला गेम खेलें और 3 यादृच्छिक उपहारों में से 1 चुनें!",
@@ -845,11 +839,11 @@ const hi: CompetitiveCopy = {
     windowsInstaller: "Windows इंस्टॉलर",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "मुफ़्त डाउनलोड · NA + पूर्वी यूरोप + SEA + भारत + SA · Counter-Strike 1.6 आवश्यक",
+      "मुफ़्त डाउनलोड · NA + पूर्वी यूरोप + SEA + SA · Counter-Strike 1.6 आवश्यक",
   },
   regions: {
     eyebrow: "वैश्विक मैचमेकिंग",
-    headlineTop: "पाँच क्षेत्र।",
+    headlineTop: "चार क्षेत्र।",
     headlineBottom: "एक रैंकिंग।",
     description:
       "अपने नज़दीकी सर्वर पर मैच खोजें, कम विलंबता के साथ खेलें और दुनिया भर के खिलाड़ियों के साथ एक ही प्रतिस्पर्धी रैंकिंग में आगे बढ़ें।",
@@ -857,7 +851,6 @@ const hi: CompetitiveCopy = {
     northAmerica: "उत्तरी अमेरिका",
     europeEast: "पूर्वी यूरोप",
     southeastAsia: "दक्षिण-पूर्व एशिया",
-    india: "भारत",
     southAmerica: "दक्षिण अमेरिका",
   },
   intro: {
@@ -963,7 +956,7 @@ const ja: CompetitiveCopy = {
     headlineTop: "クラシックなエイム。",
     headlineBottom: "モダンな競技体験。",
     description:
-      "5 つの地域にわたるデスクトップおよびブラウザ プレーヤー向けの Counter-Strike 1.6 マッチメイキング プラットフォーム。 Web Play モードは 1.6 Competitive 管理者によって設定されますが、デスクトップ クライアントは独自のマッチ機能とランチャー機能を提供します。",
+      "4 つの地域にわたるデスクトップおよびブラウザ プレーヤー向けの Counter-Strike 1.6 マッチメイキング プラットフォーム。 Web Play モードは 1.6 Competitive 管理者によって設定されますが、デスクトップ クライアントは独自のマッチ機能とランチャー機能を提供します。",
     welcomeGift: "ウェルカムギフト",
     afterFirstGame: "最初のゲーム終了後",
     giftDetail: "最初のゲームをプレイして、3つのランダム報酬から1つを選ぼう！",
@@ -974,11 +967,11 @@ const ja: CompetitiveCopy = {
     windowsInstaller: "Windowsインストーラー",
     linuxAppImage: "Linux AppImage",
     requirement:
-      "無料ダウンロード · NA + 東ヨーロッパ + SEA + インド + SA · Counter-Strike 1.6が必要",
+      "無料ダウンロード · NA + 東ヨーロッパ + SEA + SA · Counter-Strike 1.6が必要",
   },
   regions: {
     eyebrow: "グローバルマッチメイキング",
-    headlineTop: "5つの地域。",
+    headlineTop: "4つの地域。",
     headlineBottom: "1つのラダー。",
     description:
       "近いサーバーで低遅延の試合を楽しみながら、世界共通の競技ラダーを駆け上がろう。",
@@ -986,7 +979,6 @@ const ja: CompetitiveCopy = {
     northAmerica: "北米",
     europeEast: "東ヨーロッパ",
     southeastAsia: "東南アジア",
-    india: "インド",
     southAmerica: "南米",
   },
   intro: {
