@@ -58,7 +58,9 @@ export async function generateMetadata({
   const params = await searchParams;
   const locale = await resolvePageLocale(params);
   const copy = translations[locale];
-  const seoTitle = "Counter-Strike 1.6 Competitive | 5v5, FFA & Skins";
+  const seoTitle = locale === "pt"
+    ? "Counter-Strike 1.6 Competitive | Partidas 5v5, FFA e skins"
+    : "Counter-Strike 1.6 Competitive | 5v5, FFA & Skins";
   const seoDescription =
     "Play Counter-Strike 1.6 with modern 5v5 matchmaking, FFA First to 90, weapon skins, ranked MMR, browser play, and global servers.";
   const title = cleanOgOverride(params.title, 110) ?? seoTitle;
@@ -68,7 +70,8 @@ export async function generateMetadata({
 
   const ogParams = new URLSearchParams({ lang: locale });
   const eyebrow =
-    cleanOgOverride(params.eyebrow, 80) ?? "Counter-Strike 1.6 by Papamo";
+    cleanOgOverride(params.eyebrow, 80) ??
+    (locale === "pt" ? copy.hero.eyebrow : "Counter-Strike 1.6 by Papamo");
   ogParams.set("eyebrow", eyebrow);
   ogParams.set("title", title);
   ogParams.set("subtitle", description);
@@ -289,9 +292,11 @@ function FeaturedLadderSection({
             {requirementsAfterDiscord}
           </p>
           <div className="ranked-challenge__meta">
-            <span>Minimum {featured.ladder.minimumGames} ranked games</span>
+            <span>{interpolate(copy.leaderboard.minimumGames, {
+              count: featured.ladder.minimumGames.toLocaleString(localeTags[locale]),
+            })}</span>
             <span>
-              Ends{" "}
+              {copy.leaderboard.ends}{" "}
               <time dateTime={featured.ladder.endsAt}>
                 {formatLeaderboardTimestamp(featured.ladder.endsAt, locale, copy)}
               </time>
@@ -302,7 +307,7 @@ function FeaturedLadderSection({
           <div className="ranked-challenge__head">
             <span>{copy.leaderboard.rank}</span>
             <span>{copy.leaderboard.player}</span>
-            <span>Games</span>
+            <span>{copy.leaderboard.games}</span>
             <span>{copy.leaderboard.mmr}</span>
           </div>
           {entries.length ? entries.map((entry) => (
@@ -326,7 +331,7 @@ function FeaturedLadderSection({
               <b>{entry.mmr.toLocaleString(localeTags[locale])}</b>
             </div>
           )) : (
-            <p className="ranked-challenge__empty">No players have met the eligibility requirement yet.</p>
+            <p className="ranked-challenge__empty">{copy.leaderboard.noEligiblePlayers}</p>
           )}
           <p className="leaderboard-refresh">
             {copy.leaderboard.updated}{" "}
@@ -334,7 +339,7 @@ function FeaturedLadderSection({
               {formatLeaderboardTimestamp(featured.generatedAt, locale, copy)}
             </time>
             <span aria-hidden="true"> · </span>
-            Visible until{" "}
+            {copy.leaderboard.visibleUntil}{" "}
             <time dateTime={featured.ladder.publicUntil}>
               {formatLeaderboardTimestamp(featured.ladder.publicUntil, locale, copy)}
             </time>

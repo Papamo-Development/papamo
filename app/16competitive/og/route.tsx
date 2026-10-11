@@ -190,13 +190,13 @@ export async function GET(request: Request) {
               textTransform: "uppercase",
             }}
           >
-            <span>5V5 MATCHMAKING</span>
+            <span>{locale === "pt" ? "MATCHMAKING 5V5" : "5V5 MATCHMAKING"}</span>
             <span style={{ color: "#ffbf00" }}>•</span>
             <span>FFA</span>
             <span style={{ color: "#ffbf00" }}>•</span>
-            <span>WEAPON SKINS</span>
+            <span>{locale === "pt" ? "SKINS DE ARMAS" : "WEAPON SKINS"}</span>
             <span style={{ color: "#ffbf00" }}>•</span>
-            <span>RANKED MMR</span>
+            <span>{locale === "pt" ? "MMR RANQUEADO" : "RANKED MMR"}</span>
           </div>
         </div>
       </div>

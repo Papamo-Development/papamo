@@ -1,4 +1,4 @@
-export const supportedLocales = ["en", "id", "ru", "vi", "th", "tl", "hi", "ja"] as const;
+export const supportedLocales = ["en", "id", "ru", "vi", "th", "tl", "hi", "ja", "pt"] as const;
 
 export type Locale = (typeof supportedLocales)[number];
 
@@ -11,6 +11,7 @@ export const localeLabels: Record<Locale, string> = {
   tl: "Taglish",
   hi: "हिन्दी",
   ja: "日本語",
+  pt: "Português (Brasil)",
 };
 
 export const localeTags: Record<Locale, string> = {
@@ -22,6 +23,7 @@ export const localeTags: Record<Locale, string> = {
   tl: "tl-PH",
   hi: "hi-IN",
   ja: "ja-JP",
+  pt: "pt-BR",
 };
 
 const en = {
@@ -107,6 +109,11 @@ const en = {
     updated: "Updated",
     nextRefresh: "Next refresh",
     unknownTime: "Unknown",
+    minimumGames: "Minimum {count} ranked games",
+    ends: "Ends",
+    games: "Games",
+    noEligiblePlayers: "No players have met the eligibility requirement yet.",
+    visibleUntil: "Visible until",
     discordServer: "Discord server",
     prizeRequirements:
       "Prize requirements: join our {discord} and have a PayPal account for payout. Filipino players may receive their payout through GCash.",
@@ -246,6 +253,11 @@ const id: CompetitiveCopy = {
     updated: "Diperbarui",
     nextRefresh: "Pembaruan berikutnya",
     unknownTime: "Tidak diketahui",
+    minimumGames: "Minimal {count} pertandingan ranked",
+    ends: "Berakhir",
+    games: "Pertandingan",
+    noEligiblePlayers: "Belum ada pemain yang memenuhi syarat.",
+    visibleUntil: "Ditampilkan hingga",
     discordServer: "server Discord",
     prizeRequirements:
       "Persyaratan hadiah: bergabunglah dengan {discord} dan miliki akun PayPal untuk menerima hadiah. Pemain dari Filipina dapat menerima hadiah melalui GCash.",
@@ -375,6 +387,11 @@ const ru: CompetitiveCopy = {
     updated: "Обновлено",
     nextRefresh: "Следующее обновление",
     unknownTime: "Неизвестно",
+    minimumGames: "Минимум {count} рейтинговых матчей",
+    ends: "Завершение",
+    games: "Матчи",
+    noEligiblePlayers: "Пока ни один игрок не выполнил условия участия.",
+    visibleUntil: "Доступно до",
     discordServer: "сервер Discord",
     prizeRequirements:
       "Условия получения приза: вступите в {discord} и имейте аккаунт PayPal для выплаты. Игроки с Филиппин могут получить выплату через GCash.",
@@ -504,6 +521,11 @@ const vi: CompetitiveCopy = {
     updated: "Đã cập nhật",
     nextRefresh: "Lần làm mới tiếp theo",
     unknownTime: "Không xác định",
+    minimumGames: "Tối thiểu {count} trận xếp hạng",
+    ends: "Kết thúc",
+    games: "Trận",
+    noEligiblePlayers: "Chưa có người chơi nào đáp ứng điều kiện tham gia.",
+    visibleUntil: "Hiển thị đến",
     discordServer: "máy chủ Discord",
     prizeRequirements:
       "Điều kiện nhận thưởng: tham gia {discord} và có tài khoản PayPal để nhận thưởng. Người chơi ở Philippines có thể nhận tiền thưởng qua GCash.",
@@ -633,6 +655,11 @@ const th: CompetitiveCopy = {
     updated: "อัปเดตเมื่อ",
     nextRefresh: "อัปเดตครั้งถัดไป",
     unknownTime: "ไม่ทราบ",
+    minimumGames: "ขั้นต่ำ {count} แมตช์จัดอันดับ",
+    ends: "สิ้นสุด",
+    games: "แมตช์",
+    noEligiblePlayers: "ยังไม่มีผู้เล่นที่ผ่านเกณฑ์เข้าร่วม",
+    visibleUntil: "แสดงจนถึง",
     discordServer: "เซิร์ฟเวอร์ Discord",
     prizeRequirements:
       "เงื่อนไขการรับรางวัล: เข้าร่วม {discord} และมีบัญชี PayPal เพื่อรับเงินรางวัล ผู้เล่นชาวฟิลิปปินส์สามารถรับเงินผ่าน GCash ได้",
@@ -763,6 +790,11 @@ const tl: CompetitiveCopy = {
     updated: "Updated",
     nextRefresh: "Next refresh",
     unknownTime: "Unknown",
+    minimumGames: "Minimum na {count} ranked games",
+    ends: "Matatapos",
+    games: "Laro",
+    noEligiblePlayers: "Wala pang player na nakamit ang eligibility requirement.",
+    visibleUntil: "Makikita hanggang",
     discordServer: "Discord server",
     prizeRequirements:
       "Requirements para sa prize: sumali sa {discord} at kailangan ng PayPal account para sa payout. Puwedeng GCash ang payout para sa mga player na Pilipino.",
@@ -891,6 +923,11 @@ const hi: CompetitiveCopy = {
     updated: "अपडेट किया गया",
     nextRefresh: "अगला अपडेट",
     unknownTime: "अज्ञात",
+    minimumGames: "कम से कम {count} रैंक्ड मैच",
+    ends: "समाप्ति",
+    games: "मैच",
+    noEligiblePlayers: "अभी तक किसी खिलाड़ी ने पात्रता की शर्त पूरी नहीं की है।",
+    visibleUntil: "इस समय तक दिखाई देगा",
     discordServer: "Discord सर्वर",
     prizeRequirements:
       "पुरस्कार पाने की शर्तें: हमारे {discord} से जुड़ें और भुगतान के लिए PayPal खाता रखें। फ़िलिपीनी खिलाड़ी GCash के ज़रिए भुगतान पा सकते हैं।",
@@ -1020,6 +1057,11 @@ const ja: CompetitiveCopy = {
     updated: "更新",
     nextRefresh: "次回更新",
     unknownTime: "不明",
+    minimumGames: "最低{count}回のランクマッチ",
+    ends: "終了",
+    games: "試合",
+    noEligiblePlayers: "参加条件を満たしたプレイヤーはまだいません。",
+    visibleUntil: "公開期限",
     discordServer: "Discordサーバー",
     prizeRequirements:
       "賞金の受け取り条件：{discord}に参加し、PayPalアカウントをご用意ください。フィリピン在住のプレイヤーはGCashで受け取ることもできます。",
@@ -1068,6 +1110,140 @@ const ja: CompetitiveCopy = {
   },
 };
 
+const pt: CompetitiveCopy = {
+  language: { label: "Idioma" },
+  chrome: {
+    homeAriaLabel: "Página inicial da Papamo Software",
+    mainNavigationAriaLabel: "Navegação principal",
+    releases: "Versões",
+    softwareBy: "Software da Papamo.",
+    privacy: "Política de Privacidade",
+    terms: "Termos e Condições",
+    valveNotice:
+      "Counter-Strike e Steam são marcas comerciais e/ou marcas registradas da Valve Corporation. 1.6 Competitive é um projeto independente e não tem vínculo com a Valve Corporation nem é endossado por ela.",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive da Papamo",
+    headlineTop: "Mira clássica.",
+    headlineBottom: "Competição moderna.",
+    description:
+      "Uma plataforma de matchmaking de Counter-Strike 1.6 para jogar pelo aplicativo ou navegador em quatro regiões. Os administradores do 1.6 Competitive definem os modos do Web Play, enquanto o aplicativo oferece recursos exclusivos para partidas e para iniciar o jogo.",
+    welcomeGift: "Presente de boas-vindas",
+    afterFirstGame: "Após sua primeira partida",
+    giftDetail: "Jogue sua primeira partida e escolha 1 entre 3 presentes aleatórios!",
+    playWeb: "Jogar no navegador",
+    viewOtherDownloads: "Outras plataformas",
+    downloadWindows: "Baixar para Windows",
+    downloadLinux: "Baixar para Linux",
+    windowsInstaller: "Instalador para Windows",
+    linuxAppImage: "AppImage para Linux",
+    requirement:
+      "Download gratuito · América do Norte + Europa Oriental + Sudeste Asiático + América do Sul · Requer Counter-Strike 1.6",
+  },
+  regions: {
+    eyebrow: "Matchmaking global",
+    headlineTop: "Quatro regiões.",
+    headlineBottom: "Um só ranking.",
+    description:
+      "Entre na fila em servidores mais próximos, jogue com menor latência e suba no mesmo ranking competitivo mundial.",
+    available: "Servidores disponíveis",
+    northAmerica: "América do Norte",
+    europeEast: "Europa Oriental",
+    southeastAsia: "Sudeste Asiático",
+    southAmerica: "América do Sul",
+  },
+  intro: {
+    eyebrow: "Feito para quem joga 1.6",
+    headlineTop: "A mesma sensação.",
+    headlineBottom: "Um jeito melhor de jogar.",
+    description:
+      "Mantenha a movimentação, o recuo e os mapas que você conhece. Jogue nas mesmas partidas pelo aplicativo ou pelos modos disponíveis no Web Play. O modo ranqueado 5v5 concede MMR no aplicativo e, quando habilitado pelos administradores, também no Web Play. Todos os recursos do launcher exigem o aplicativo.",
+    competitivePlay: "Partidas compartilhadas · Aplicativo + Web Play",
+    globalRegions: "Modos do Web Play · Definidos pelos administradores",
+    sharedLadder: "Ranqueado 5v5 + MMR · Web Play quando habilitado",
+  },
+  operation: {
+    eyebrow: "Operação ativa · Grátis para os primeiros jogadores do alfa",
+    headlineTop: "Operação",
+    headlineBottom: "First Wave.",
+    description:
+      "A primeira onda começa aqui. Jogue partidas, ganhe Pontos de Operação e avance em uma trilha de recompensas gratuita feita para nossos primeiros jogadores do alfa.",
+    imageAlt: "Tela da Operação First Wave no launcher do 1.6 Competitive, mostrando a trilha de recompensas e os Pontos de Operação",
+    caption: "Seu progresso e suas recompensas esperam por você no launcher do 1.6 Competitive.",
+    cta: "Jogar First Wave",
+    jumpToSection: "Conhecer First Wave",
+  },
+  leaderboard: {
+    eyebrow: "Melhores jogadores",
+    headlineTop: "Suba no",
+    headlineBottom: "ranking.",
+    description:
+      "Confira os dez jogadores com maior pontuação no 1.6 Competitive. Sua próxima partida pode colocar você no ranking.",
+    ariaLabel: "Ranking dos melhores jogadores por MMR",
+    rank: "Posição",
+    player: "Jogador",
+    mmr: "MMR",
+    viewProfile: "Ver o perfil de {username}",
+    flagAlt: "Bandeira de {country}",
+    unavailable:
+      "O ranking está temporariamente indisponível. Tente novamente em breve.",
+    loading: "Carregando o ranking…",
+    updated: "Atualizado",
+    nextRefresh: "Próxima atualização",
+    unknownTime: "Desconhecido",
+    minimumGames: "Mínimo de {count} partidas ranqueadas",
+    ends: "Termina em",
+    games: "Partidas",
+    noEligiblePlayers: "Nenhum jogador atingiu os requisitos de participação ainda.",
+    visibleUntil: "Visível até",
+    discordServer: "servidor do Discord",
+    prizeRequirements:
+      "Requisitos para receber o prêmio: entre no nosso {discord} e tenha uma conta PayPal para o pagamento. Jogadores das Filipinas podem receber pelo GCash.",
+  },
+  showcase: {
+    eyebrow: "Do seu jeito",
+    headlineTop: "Mostre o",
+    headlineBottom: "seu estilo.",
+    description:
+      "Explore sua coleção e equipe skins de armas para os conjuntos de Terroristas ou Contra-Terroristas antes de entrar no servidor.",
+    loadout: "Equipamento",
+    imageAlt: "Interface de equipamentos e skins de armas",
+  },
+  creators: {
+    program: "Programa de criadores do 1.6 Competitive",
+    eyebrow: "Criadores de skins",
+    headlineTop: "Publique sua",
+    headlineBottom: "skin com a gente.",
+    description:
+      "Se você cria skins para Counter-Strike 1.6, publique no 1.6 Competitive e ganhe quando os jogadores comprarem seu trabalho. Fale com a gente para saber mais sobre publicação e divisão de receita.",
+    logoAlt: "Logo do 1.6 Competitive",
+  },
+  download: {
+    eyebrow: "Pronto?",
+    headlineTop: "Entre no",
+    headlineBottom: "jogo.",
+    windows: "Windows",
+    windowsDetail: "64 bits · instalador .exe",
+    linux: "Linux",
+    linuxDetail: "Escolha a arquitetura · AppImage",
+    web: "Web",
+    webDetail: "Modos disponíveis no Web Play · sem instalar o launcher",
+    appImageHeading: "AppImage para Linux",
+    chooseArchitecture: "Escolha a arquitetura do seu dispositivo",
+    intelAmd: "Intel / AMD de 64 bits",
+    armModern: "Asahi · ARM moderno",
+    note:
+      "Os links de cada plataforma sempre levam à versão publicada mais recente, mesmo quando os nomes dos arquivos mudam com a versão.",
+  },
+  back: {
+    more: "Mais projetos da Papamo Software",
+    softwareBy: "Software da Papamo",
+  },
+  alt: {
+    lobby: "Lobby do 1.6 Competitive com um grupo completo pronto para jogar",
+  },
+};
+
 export const translations: Record<Locale, CompetitiveCopy> = {
   en,
   id,
@@ -1077,6 +1253,7 @@ export const translations: Record<Locale, CompetitiveCopy> = {
   tl,
   hi,
   ja,
+  pt,
 };
 
 export function normalizeLocale(value: string | null | undefined): Locale | null {

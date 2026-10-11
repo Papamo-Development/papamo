@@ -24,6 +24,26 @@ type PromptCopy = {
 };
 
 const promptCopy: Record<Locale, PromptCopy> = {
+  pt: {
+    kicker: "Jogar no navegador",
+    title: "Jogue sem instalar.",
+    lead: "Os administradores do 1.6 Competitive controlam os modos disponíveis no Web Play, exibidos na tela de jogo. O modo ranqueado 5v5 concede MMR no Web Play quando habilitado. As integrações completas do launcher exigem o aplicativo.",
+    availabilityLabel: "Disponível no navegador",
+    availabilityValue: "Modos disponíveis no Web Play",
+    missingTitle: "Recursos que exigem o aplicativo",
+    missing: [
+      "Recursos completos de matchmaking ranqueado e MMR",
+      "Inicialização automática do CS 1.6 e entrada no servidor com um clique",
+      "Download de skins e modelos personalizados e sincronização de equipamentos",
+      "Discord Rich Presence e integrações com o computador",
+    ],
+    nosteamTitle: "Compatível com No-Steam",
+    nosteamBody: "Você não precisa do Steam para usar o launcher. Instalações No-Steam do Counter-Strike 1.6 também são compatíveis com o aplicativo.",
+    download: "Baixar o aplicativo completo",
+    continue: "Continuar no navegador",
+    dontAskAgain: "Não perguntar novamente",
+    close: "Fechar",
+  },
   en: {
     kicker: "Browser play",
     title: "Play without installing.",
