@@ -48,7 +48,7 @@ const en = {
       "A Counter-Strike 1.6 matchmaking platform for desktop and browser players across four regions. Web Play modes are set by 1.6 Competitive administrators, while the desktop client provides exclusive match and launcher features.",
     welcomeGift: "Welcome Gift",
     afterFirstGame: "After your first game",
-    giftDetail: "Play your first game and select 1 from 3 random gifts!",
+    giftDetail: "Choose 1 of 3 random gifts!",
     playWeb: "Play in browser",
     viewSource: "View source on GitHub",
     viewOtherDownloads: "Other platforms",
@@ -117,7 +117,7 @@ const en = {
     visibleUntil: "Visible until",
     discordServer: "Discord server",
     prizeRequirements:
-      "Prize requirements: join our {discord} and have a PayPal account for payout. Filipino players may receive their payout through GCash.",
+      "Prize requirements: join our {discord} and have a PayPal account for payout.",
   },
   showcase: {
     eyebrow: "Make it yours",
@@ -201,7 +201,7 @@ const id: CompetitiveCopy = {
       "Platform perjodohan Counter-Strike 1.6 untuk pemain desktop dan browser di empat wilayah. Mode Web Play diatur oleh administrator 1.6 Competitive, sedangkan klien desktop menyediakan fitur pencocokan dan peluncur eksklusif.",
     welcomeGift: "Hadiah Selamat Datang",
     afterFirstGame: "Setelah game pertamamu",
-    giftDetail: "Mainkan game pertamamu dan pilih 1 dari 3 hadiah acak!",
+    giftDetail: "Pilih 1 dari 3 hadiah acak!",
     playWeb: "Main di browser",
     viewSource: "Lihat kode sumber di GitHub",
     viewOtherDownloads: "Platform lainnya",
@@ -270,7 +270,7 @@ const id: CompetitiveCopy = {
     visibleUntil: "Ditampilkan hingga",
     discordServer: "server Discord",
     prizeRequirements:
-      "Persyaratan hadiah: bergabunglah dengan {discord} dan miliki akun PayPal untuk menerima hadiah. Pemain dari Filipina dapat menerima hadiah melalui GCash.",
+      "Persyaratan hadiah: bergabunglah dengan {discord} dan miliki akun PayPal untuk menerima hadiah.",
   },
   showcase: {
     eyebrow: "Bikin jadi milikmu",
@@ -344,7 +344,7 @@ const ru: CompetitiveCopy = {
       "Платформа для подбора игроков Counter-Strike 1.6 для настольных и браузерных игроков в четырёх регионах. Режимы Web Play устанавливаются администраторами 1.6 Competitive, а настольный клиент предоставляет эксклюзивные функции сопоставления и запуска.",
     welcomeGift: "Приветственный подарок",
     afterFirstGame: "После первой игры",
-    giftDetail: "Сыграйте первый матч и выберите 1 из 3 случайных подарков!",
+    giftDetail: "Выберите 1 из 3 случайных подарков!",
     playWeb: "Играть в браузере",
     viewSource: "Посмотреть исходный код на GitHub",
     viewOtherDownloads: "Другие платформы",
@@ -413,7 +413,7 @@ const ru: CompetitiveCopy = {
     visibleUntil: "Доступно до",
     discordServer: "сервер Discord",
     prizeRequirements:
-      "Условия получения приза: вступите в {discord} и имейте аккаунт PayPal для выплаты. Игроки с Филиппин могут получить выплату через GCash.",
+      "Условия получения приза: вступите в {discord} и имейте аккаунт PayPal для выплаты.",
   },
   showcase: {
     eyebrow: "Сделайте по-своему",
@@ -487,7 +487,7 @@ const vi: CompetitiveCopy = {
       "Nền tảng mai mối Counter-Strike 1.6 dành cho người chơi trên máy tính để bàn và trình duyệt trên khắp bốn khu vực. Các chế độ Web Play được quản trị viên 1.6 Competitive thiết lập, trong khi ứng dụng khách trên máy tính để bàn cung cấp các tính năng khởi chạy và kết hợp độc quyền.",
     welcomeGift: "Quà chào mừng",
     afterFirstGame: "Sau trận đầu tiên",
-    giftDetail: "Chơi trận đầu tiên và chọn 1 trong 3 phần quà ngẫu nhiên!",
+    giftDetail: "Chọn 1 trong 3 phần quà ngẫu nhiên!",
     playWeb: "Chơi trên trình duyệt",
     viewSource: "Xem mã nguồn trên GitHub",
     viewOtherDownloads: "Nền tảng khác",
@@ -556,7 +556,7 @@ const vi: CompetitiveCopy = {
     visibleUntil: "Hiển thị đến",
     discordServer: "máy chủ Discord",
     prizeRequirements:
-      "Điều kiện nhận thưởng: tham gia {discord} và có tài khoản PayPal để nhận thưởng. Người chơi ở Philippines có thể nhận tiền thưởng qua GCash.",
+      "Điều kiện nhận thưởng: tham gia {discord} và có tài khoản PayPal để nhận thưởng.",
   },
   showcase: {
     eyebrow: "Theo phong cách của bạn",
@@ -630,7 +630,7 @@ const th: CompetitiveCopy = {
       "แพลตฟอร์มการจับคู่ Counter-Strike 1.6 สำหรับผู้เล่นบนเดสก์ท็อปและเบราว์เซอร์ในสี่ภูมิภาค โหมด Web Play ถูกกำหนดโดยผู้ดูแลระบบ 1.6 Competitive ในขณะที่ไคลเอนต์เดสก์ท็อปมีคุณสมบัติการจับคู่และตัวเรียกใช้งานพิเศษ",
     welcomeGift: "ของขวัญต้อนรับ",
     afterFirstGame: "หลังจบเกมแรกของคุณ",
-    giftDetail: "เล่นเกมแรกให้จบ แล้วเลือก 1 จาก 3 ของขวัญแบบสุ่ม!",
+    giftDetail: "เลือก 1 จาก 3 ของขวัญแบบสุ่ม!",
     playWeb: "เล่นบนเบราว์เซอร์",
     viewSource: "ดูซอร์สโค้ดบน GitHub",
     viewOtherDownloads: "แพลตฟอร์มอื่น",
@@ -699,7 +699,7 @@ const th: CompetitiveCopy = {
     visibleUntil: "แสดงจนถึง",
     discordServer: "เซิร์ฟเวอร์ Discord",
     prizeRequirements:
-      "เงื่อนไขการรับรางวัล: เข้าร่วม {discord} และมีบัญชี PayPal เพื่อรับเงินรางวัล ผู้เล่นชาวฟิลิปปินส์สามารถรับเงินผ่าน GCash ได้",
+      "เงื่อนไขการรับรางวัล: เข้าร่วม {discord} และมีบัญชี PayPal เพื่อรับเงินรางวัล",
   },
   showcase: {
     eyebrow: "ปรับให้เป็นสไตล์ของคุณ",
@@ -774,7 +774,7 @@ const tl: CompetitiveCopy = {
       "Isang Counter-Strike 1.6 matchmaking platform para sa mga manlalaro ng desktop at browser sa apat na rehiyon. Ang mga Web Play mode ay itinakda ng mga administrator ng 1.6 Competitive, habang ang desktop client ay nagbibigay ng eksklusibong tugma at mga feature ng launcher.",
     welcomeGift: "Welcome Gift",
     afterFirstGame: "Pagkatapos ng first game mo",
-    giftDetail: "Laruin ang first game mo at pumili ng 1 sa 3 random gifts!",
+    giftDetail: "Pumili ng 1 sa 3 random gifts!",
     playWeb: "Play sa browser",
     viewSource: "Tingnan ang source sa GitHub",
     viewOtherDownloads: "Other platforms",
@@ -843,7 +843,7 @@ const tl: CompetitiveCopy = {
     visibleUntil: "Makikita hanggang",
     discordServer: "Discord server",
     prizeRequirements:
-      "Requirements para sa prize: sumali sa {discord} at kailangan ng PayPal account para sa payout. Puwedeng GCash ang payout para sa mga player na Pilipino.",
+      "Requirements para sa prize: sumali sa {discord} at kailangan ng PayPal account para sa payout.",
   },
   showcase: {
     eyebrow: "Gawin mong sa'yo",
@@ -917,7 +917,7 @@ const hi: CompetitiveCopy = {
       "चार क्षेत्रों में डेस्कटॉप और ब्राउज़र प्लेयर्स के लिए एक काउंटर-स्ट्राइक 1.6 मैचमेकिंग प्लेटफ़ॉर्म। Web Play मोड 1.6 Competitive प्रशासकों द्वारा निर्धारित किए जाते हैं, जबकि डेस्कटॉप क्लाइंट विशेष मिलान और लॉन्चर सुविधाएँ प्रदान करता है।",
     welcomeGift: "स्वागत उपहार",
     afterFirstGame: "अपने पहले गेम के बाद",
-    giftDetail: "अपना पहला गेम खेलें और 3 यादृच्छिक उपहारों में से 1 चुनें!",
+    giftDetail: "3 यादृच्छिक उपहारों में से 1 चुनें!",
     playWeb: "ब्राउज़र में खेलें",
     viewSource: "GitHub पर सोर्स कोड देखें",
     viewOtherDownloads: "अन्य प्लेटफ़ॉर्म",
@@ -985,7 +985,7 @@ const hi: CompetitiveCopy = {
     visibleUntil: "इस समय तक दिखाई देगा",
     discordServer: "Discord सर्वर",
     prizeRequirements:
-      "पुरस्कार पाने की शर्तें: हमारे {discord} से जुड़ें और भुगतान के लिए PayPal खाता रखें। फ़िलिपीनी खिलाड़ी GCash के ज़रिए भुगतान पा सकते हैं।",
+      "पुरस्कार पाने की शर्तें: हमारे {discord} से जुड़ें और भुगतान के लिए PayPal खाता रखें।",
   },
   showcase: {
     eyebrow: "अपना अंदाज़ दिखाएँ",
@@ -1059,7 +1059,7 @@ const ja: CompetitiveCopy = {
       "4 つの地域にわたるデスクトップおよびブラウザ プレーヤー向けの Counter-Strike 1.6 マッチメイキング プラットフォーム。 Web Play モードは 1.6 Competitive 管理者によって設定されますが、デスクトップ クライアントは独自のマッチ機能とランチャー機能を提供します。",
     welcomeGift: "ウェルカムギフト",
     afterFirstGame: "最初のゲーム終了後",
-    giftDetail: "最初のゲームをプレイして、3つのランダム報酬から1つを選ぼう！",
+    giftDetail: "3つのランダム報酬から1つを選ぼう！",
     playWeb: "ブラウザでプレイ",
     viewSource: "GitHubでソースを見る",
     viewOtherDownloads: "その他のプラットフォーム",
@@ -1128,7 +1128,7 @@ const ja: CompetitiveCopy = {
     visibleUntil: "公開期限",
     discordServer: "Discordサーバー",
     prizeRequirements:
-      "賞金の受け取り条件：{discord}に参加し、PayPalアカウントをご用意ください。フィリピン在住のプレイヤーはGCashで受け取ることもできます。",
+      "賞金の受け取り条件：{discord}に参加し、PayPalアカウントをご用意ください。",
   },
   showcase: {
     eyebrow: "自分らしく",
@@ -1202,7 +1202,7 @@ const pt: CompetitiveCopy = {
       "Uma plataforma de matchmaking de Counter-Strike 1.6 para jogar pelo aplicativo ou navegador em quatro regiões. Os administradores do 1.6 Competitive definem os modos do Web Play, enquanto o aplicativo oferece recursos exclusivos para partidas e para iniciar o jogo.",
     welcomeGift: "Presente de boas-vindas",
     afterFirstGame: "Após sua primeira partida",
-    giftDetail: "Jogue sua primeira partida e escolha 1 entre 3 presentes aleatórios!",
+    giftDetail: "Escolha 1 entre 3 presentes aleatórios!",
     playWeb: "Jogar no navegador",
     viewSource: "Ver código-fonte no GitHub",
     viewOtherDownloads: "Outras plataformas",
@@ -1271,7 +1271,7 @@ const pt: CompetitiveCopy = {
     visibleUntil: "Visível até",
     discordServer: "servidor do Discord",
     prizeRequirements:
-      "Requisitos para receber o prêmio: entre no nosso {discord} e tenha uma conta PayPal para o pagamento. Jogadores das Filipinas podem receber pelo GCash.",
+      "Requisitos para receber o prêmio: entre no nosso {discord} e tenha uma conta PayPal para o pagamento.",
   },
   showcase: {
     eyebrow: "Do seu jeito",
