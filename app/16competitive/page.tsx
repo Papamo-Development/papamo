@@ -9,6 +9,7 @@ import { cookies, headers } from "next/headers";
 import { LinuxDownloadLink } from "./download-button";
 import { BrowserPlayLink } from "./browser-play-link";
 import { LanguageSwitcher } from "./language-switcher";
+import { CommunitySection } from "./community-section";
 import {
   interpolate,
   localeTags,
@@ -624,6 +625,8 @@ export default async function CompetitivePage({
         <div className="showcase-copy"><span className="feature-number">02</span><p className="eyebrow eyebrow--blue">{copy.showcase.eyebrow}</p><h2>{copy.showcase.headlineTop}<br />{copy.showcase.headlineBottom}</h2><p>{copy.showcase.description}</p></div>
         <div className="app-frame app-frame--dark"><div className="app-frame__bar"><i /><i /><i /><span>{copy.showcase.loadout}</span></div><Image src="/images/16competitive/skins.png" alt={copy.showcase.imageAlt} width={1920} height={935} sizes="(max-width: 900px) 94vw, 64vw" /></div>
       </div></section>
+
+      <CommunitySection copy={copy.community} />
 
       <section className="skin-creators">
         <div className="shell skin-creators__grid">

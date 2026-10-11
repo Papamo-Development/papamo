@@ -127,6 +127,14 @@ const en = {
     loadout: "Loadout",
     imageAlt: "Weapon loadout and skins interface",
   },
+  community: {
+    eyebrow: "Our community",
+    headlineTop: "Find your",
+    headlineBottom: "squad.",
+    description: "Meet other CS 1.6 players, organize matches, and follow 1.6 Competitive news on our Discord server.",
+    join: "Join our Discord",
+    widgetTitle: "1.6 Competitive Discord server widget",
+  },
   creators: {
     program: "1.6 Competitive creator program",
     eyebrow: "Skin creators",
@@ -271,6 +279,14 @@ const id: CompetitiveCopy = {
     loadout: "Loadout",
     imageAlt: "Tampilan loadout senjata dan skin",
   },
+  community: {
+    eyebrow: "Komunitas kami",
+    headlineTop: "Temukan",
+    headlineBottom: "tim kamu.",
+    description: "Bertemu pemain CS 1.6 lainnya, atur pertandingan, dan ikuti berita 1.6 Competitive di server Discord kami.",
+    join: "Gabung Discord kami",
+    widgetTitle: "Widget server Discord 1.6 Competitive",
+  },
   creators: {
     program: "Program kreator 1.6 Competitive",
     eyebrow: "Kreator skin",
@@ -404,6 +420,14 @@ const ru: CompetitiveCopy = {
       "Просматривайте коллекцию и выбирайте скины оружия для наборов Terrorist и Counter-Terrorist до подключения к серверу.",
     loadout: "Снаряжение",
     imageAlt: "Интерфейс снаряжения и скинов оружия",
+  },
+  community: {
+    eyebrow: "Наше сообщество",
+    headlineTop: "Найдите свою",
+    headlineBottom: "команду.",
+    description: "Знакомьтесь с другими игроками CS 1.6, организуйте матчи и следите за новостями 1.6 Competitive на нашем сервере Discord.",
+    join: "Вступить в Discord",
+    widgetTitle: "Виджет сервера Discord 1.6 Competitive",
   },
   creators: {
     program: "Программа авторов 1.6 Competitive",
@@ -539,6 +563,14 @@ const vi: CompetitiveCopy = {
     loadout: "Loadout",
     imageAlt: "Giao diện loadout và skin vũ khí",
   },
+  community: {
+    eyebrow: "Cộng đồng của chúng tôi",
+    headlineTop: "Tìm",
+    headlineBottom: "đồng đội.",
+    description: "Gặp gỡ người chơi CS 1.6 khác, tổ chức trận đấu và theo dõi tin tức 1.6 Competitive trên máy chủ Discord của chúng tôi.",
+    join: "Tham gia Discord",
+    widgetTitle: "Tiện ích máy chủ Discord 1.6 Competitive",
+  },
   creators: {
     program: "Chương trình nhà sáng tạo 1.6 Competitive",
     eyebrow: "Nhà sáng tạo skin",
@@ -672,6 +704,14 @@ const th: CompetitiveCopy = {
       "เลือกดูคอลเลกชันและติดตั้งสกินอาวุธสำหรับ loadout ฝั่ง Terrorist หรือ Counter-Terrorist ก่อนเชื่อมต่อเข้าเซิร์ฟเวอร์",
     loadout: "Loadout",
     imageAlt: "หน้าจอ loadout และสกินอาวุธ",
+  },
+  community: {
+    eyebrow: "ชุมชนของเรา",
+    headlineTop: "พบกับ",
+    headlineBottom: "ทีมของคุณ",
+    description: "พบผู้เล่น CS 1.6 คนอื่น ๆ นัดหมายการแข่งขัน และติดตามข่าวสาร 1.6 Competitive บนเซิร์ฟเวอร์ Discord ของเรา",
+    join: "เข้าร่วม Discord ของเรา",
+    widgetTitle: "วิดเจ็ตเซิร์ฟเวอร์ Discord ของ 1.6 Competitive",
   },
   creators: {
     program: "โปรแกรมครีเอเตอร์ 1.6 Competitive",
@@ -808,6 +848,14 @@ const tl: CompetitiveCopy = {
     loadout: "Loadout",
     imageAlt: "Weapon loadout at skins interface",
   },
+  community: {
+    eyebrow: "Community natin",
+    headlineTop: "Hanapin ang",
+    headlineBottom: "squad mo.",
+    description: "Kilalanin ang ibang CS 1.6 players, mag-organize ng matches, at sundan ang balita ng 1.6 Competitive sa Discord server natin.",
+    join: "Join sa Discord natin",
+    widgetTitle: "Discord server widget ng 1.6 Competitive",
+  },
   creators: {
     program: "1.6 Competitive creator program",
     eyebrow: "Skin creators",
@@ -940,6 +988,14 @@ const hi: CompetitiveCopy = {
       "कनेक्ट होने से पहले अपना संग्रह देखें और Terrorist या Counter-Terrorist लोडआउट के लिए हथियार स्किन चुनें।",
     loadout: "लोडआउट",
     imageAlt: "हथियार लोडआउट और स्किन इंटरफ़ेस",
+  },
+  community: {
+    eyebrow: "हमारा समुदाय",
+    headlineTop: "अपनी टीम",
+    headlineBottom: "खोजें।",
+    description: "दूसरे CS 1.6 खिलाड़ियों से मिलें, मैच आयोजित करें और हमारे Discord सर्वर पर 1.6 Competitive की खबरें देखें।",
+    join: "हमारे Discord से जुड़ें",
+    widgetTitle: "1.6 Competitive Discord सर्वर विजेट",
   },
   creators: {
     program: "1.6 Competitive क्रिएटर प्रोग्राम",
@@ -1075,6 +1131,14 @@ const ja: CompetitiveCopy = {
     loadout: "ロードアウト",
     imageAlt: "武器ロードアウトとスキンの画面",
   },
+  community: {
+    eyebrow: "コミュニティ",
+    headlineTop: "一緒に戦う",
+    headlineBottom: "仲間を探そう。",
+    description: "DiscordサーバーでほかのCS 1.6プレイヤーと交流し、試合を企画したり、1.6 Competitiveの最新情報をチェックしたりしよう。",
+    join: "Discordに参加",
+    widgetTitle: "1.6 Competitive Discordサーバーウィジェット",
+  },
   creators: {
     program: "1.6 Competitive クリエイタープログラム",
     eyebrow: "スキンクリエイター",
@@ -1208,6 +1272,14 @@ const pt: CompetitiveCopy = {
       "Explore sua coleção e equipe skins de armas para os conjuntos de Terroristas ou Contra-Terroristas antes de entrar no servidor.",
     loadout: "Equipamento",
     imageAlt: "Interface de equipamentos e skins de armas",
+  },
+  community: {
+    eyebrow: "Nossa comunidade",
+    headlineTop: "Encontre sua",
+    headlineBottom: "equipe.",
+    description: "Conheça outros jogadores de CS 1.6, organize partidas e acompanhe as novidades do 1.6 Competitive no nosso servidor do Discord.",
+    join: "Entre no nosso Discord",
+    widgetTitle: "Widget do servidor do Discord do 1.6 Competitive",
   },
   creators: {
     program: "Programa de criadores do 1.6 Competitive",
