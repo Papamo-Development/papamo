@@ -567,6 +567,14 @@ export default async function CompetitivePage({
             </span>
           </div>
           <p className="requirement">{copy.hero.requirement}</p>
+          <a
+            className="product-hero__source"
+            href="https://github.com/keenplify/16competitive-client"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {copy.hero.viewSource} <Arrow />
+          </a>
         </div>
       </section>
 
