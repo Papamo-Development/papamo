@@ -1,6 +1,18 @@
 import type { Metadata } from "next";
+import localFont from "next/font/local";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+
+const rajdhani = localFont({
+  src: [
+    { path: "../public/fonts/rajdhani/Rajdhani-Regular.woff2", weight: "400", style: "normal" },
+    { path: "../public/fonts/rajdhani/Rajdhani-Medium.woff2", weight: "500", style: "normal" },
+    { path: "../public/fonts/rajdhani/Rajdhani-SemiBold.woff2", weight: "600", style: "normal" },
+    { path: "../public/fonts/rajdhani/Rajdhani-Bold.woff2", weight: "700", style: "normal" },
+  ],
+  variable: "--font-rajdhani",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://papamo.dev"),
@@ -18,7 +30,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en">
+    <html lang="en" className={rajdhani.variable}>
       <body>
         {children}
         <Analytics />

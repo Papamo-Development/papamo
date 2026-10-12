@@ -16,7 +16,7 @@ export function LadderRedirect() {
         padding: 24,
         background: "#090b0f",
         color: "#f5f7fa",
-        fontFamily: "Arial, sans-serif",
+        fontFamily: "var(--font-sans)",
         textAlign: "center",
       }}
     >

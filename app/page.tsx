@@ -13,28 +13,16 @@ export default function Home() {
         <div className="home-hero__shade" />
         <SiteHeader />
         <div className="home-hero__content shell">
-          <p className="eyebrow eyebrow--light">Papamo Games · Est. 2026</p>
+          <p className="eyebrow eyebrow--light">Independent studio · Philippines</p>
           <h1><em>Papamo</em><br />games.</h1>
           <p className="hero-deck">We make things we want to exist.<br />Maybe you’ll want them too.</p>
           <Link className="button button--light" href="#releases">See what we made <Arrow /></Link>
-        </div>
-        <div className="hero-index" aria-hidden="true"><span>01</span><span>PAPAMO.DEV</span></div>
-      </section>
-
-      <section className="manifesto">
-        <div className="shell manifesto__grid">
-          <p className="eyebrow">The short version</p>
-          <div>
-            <h2>Who made it?<br />Papamo.</h2>
-            <p>Papamo is a tiny independent software studio from the Philippines. No grand thesis. We release useful tools, good games, and the occasional weird idea that refused to leave us alone.</p>
-          </div>
         </div>
       </section>
 
       <section className="releases" id="releases">
         <div className="shell section-heading">
-          <div><p className="eyebrow eyebrow--light">Now shipping</p><h2>Our releases</h2></div>
-          <span className="counter">01 title</span>
+          <div><h2>Our releases</h2></div>
         </div>
         <Link className="release-card shell" href="/16competitive">
           <div className="release-card__visual">
@@ -45,19 +33,28 @@ export default function Home() {
           <div className="release-card__copy">
             <div><span className="status-dot" /> Available now</div>
             <h3>Classic aim.<br />Modern competition.</h3>
-            <p>Play shared Web Play modes in your browser. Ranked 5v5 awards MMR there when enabled by admins. Get the desktop client for exclusive launcher features.</p>
-            <div className="release-meta"><span>Tactical FPS</span><span>Windows / Linux</span></div>
+            <p>Counter-Strike 1.6 with modern matchmaking, ranked 5v5, and weapon skins. Play in your browser or get the Windows and Linux launcher.</p>
+            <div className="release-meta"><span>Tactical FPS</span><span>Windows / Linux / Web</span></div>
             <span className="text-link">View 1.6 Competitive <Arrow /></span>
           </div>
         </Link>
       </section>
 
+      <section className="manifesto">
+        <div className="shell manifesto__grid">
+
+          <div>
+            <h2>Who made it?<br />Papamo.</h2>
+            <p>Papamo is a tiny independent software studio from the Philippines. No grand thesis. We release useful tools, good games, and the occasional weird idea that refused to leave us alone.</p>
+          </div>
+        </div>
+      </section>
+
       <section className="callout">
         <div className="shell callout__grid">
-          <p className="eyebrow">What’s next?</p>
+
           <h2>Could be useful.<br />Could be unhinged.</h2>
           <p className="callout__note">That’s the fun part.<br />Follow the builds, not the roadmap.</p>
-          <Link className="button button--dark" href="/16competitive">See our first release <Arrow /></Link>
         </div>
       </section>
       <SiteFooter />

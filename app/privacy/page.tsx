@@ -15,9 +15,9 @@ export default function PrivacyPage() {
         .legal-page { min-height:100vh; background:var(--paper); color:#111; }
         .legal-hero { padding:92px 0 54px; border-bottom:1px solid #c9c6bc; }
         .legal-hero h1 { max-width:980px; margin:0; font-size:clamp(54px,8vw,112px); font-weight:950; line-height:.84; letter-spacing:-.07em; text-transform:uppercase; }
-        .legal-hero p { margin:28px 0 0; color:#68655f; font-family:var(--font-mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
+        .legal-hero p { margin:28px 0 0; color:#68655f; font-family:var(--font-sans); font-size:11px; letter-spacing:.08em; text-transform:uppercase; }
         .legal-content { display:grid; grid-template-columns:.55fr 1.45fr; gap:70px; padding:80px 0 120px; }
-        .legal-toc { position:sticky; top:28px; align-self:start; display:flex; flex-direction:column; gap:10px; font-family:var(--font-mono); font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
+        .legal-toc { position:sticky; top:28px; align-self:start; display:flex; flex-direction:column; gap:10px; font-family:var(--font-sans); font-size:11px; letter-spacing:.06em; text-transform:uppercase; }
         .legal-toc a { color:#666; }
         .legal-toc a:hover { color:#111; }
         .legal-copy { max-width:820px; }

@@ -1,4 +1,5 @@
 import { ImageResponse } from "next/og";
+import { getOgFonts } from "../og-fonts";
 
 export const alt = "1.6 Competitive by Papamo - Classic aim. Modern competition.";
 export const size = { width: 1200, height: 630 };
@@ -7,7 +8,7 @@ export const contentType = "image/png";
 const dustBackground = "https://papamo.dev/images/16competitive/dust.jpg";
 const competitiveLogo = "https://raw.githubusercontent.com/keenplify/16competitive-client/main/src/renderer/public/favicon.svg";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
   return new ImageResponse(
     <div
       style={{
@@ -18,7 +19,7 @@ export default function OpenGraphImage() {
         overflow: "hidden",
         color: "#f4f1e8",
         background: "#070b10",
-        fontFamily: "Arial, sans-serif",
+        fontFamily: "Rajdhani",
       }}
     >
       <img
@@ -103,6 +104,6 @@ export default function OpenGraphImage() {
         </div>
       </div>
     </div>,
-    size,
+    { ...size, fonts: await getOgFonts() },
   );
 }

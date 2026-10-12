@@ -1,8 +1,9 @@
 /* eslint-disable @next/next/no-img-element */
 import { ImageResponse } from "next/og";
+import { getOgFonts } from "../../og-fonts";
 import { normalizeLocale, resolveLocale, translations } from "../i18n";
 
-export const runtime = "edge";
+export const runtime = "nodejs";
 
 function clamp(value: string | null, maxLength: number): string | null {
   const trimmed = value?.trim();
@@ -38,7 +39,7 @@ export async function GET(request: Request) {
           overflow: "hidden",
           background: "#090b0f",
           color: "white",
-          fontFamily: "Noto Sans",
+          fontFamily: "Rajdhani, Noto Sans",
         }}
       >
         <img
@@ -204,6 +205,7 @@ export async function GET(request: Request) {
     {
       width: 1200,
       height: 630,
+      fonts: await getOgFonts(),
       headers: {
         "Cache-Control":
           "public, max-age=0, s-maxage=86400, stale-while-revalidate=604800",

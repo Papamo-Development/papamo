@@ -16,7 +16,7 @@ const defaultCopy: Required<SiteChromeCopy> = {
   homeAriaLabel: "Papamo Games home",
   mainNavigationAriaLabel: "Main navigation",
   releases: "Releases",
-  softwareBy: "Games by Papamo.",
+  softwareBy: "Papamo Games · Papamo Software",
   privacy: "Privacy Policy",
   terms: "Terms & Conditions",
   valveNotice:

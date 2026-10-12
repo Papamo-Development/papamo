@@ -44,7 +44,7 @@
   border: 1px solid #8992ff;
   background: #5865f2;
   color: #fff;
-  font-family: var(--font-mono), monospace;
+  font-family: var(--font-sans), sans-serif;
   font-size: 12px;
   font-weight: 800;
   letter-spacing: .07em;

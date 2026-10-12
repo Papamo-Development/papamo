@@ -1,7 +1,8 @@
 "use client";
 
 import type { ReactNode } from "react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { X } from "lucide-react";
 import type { Locale } from "./i18n";
 
 const WEB_URL = "https://16competitive.papamo.dev/web";
@@ -32,7 +33,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "Modos disponíveis no Web Play",
     missingTitle: "Recursos que exigem o aplicativo",
     missing: [
-      "Recursos completos de matchmaking ranqueado e MMR",
+      "Placar personalizado, recursos de sequência de abates e tags de equipe",
       "Inicialização automática do CS 1.6 e entrada no servidor com um clique",
       "Download de skins e modelos personalizados e sincronização de equipamentos",
       "Discord Rich Presence e integrações com o computador",
@@ -52,7 +53,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "Current modes shown in Web Play",
     missingTitle: "Unavailable in the web version",
     missing: [
-      "Ranked matchmaking and MMR",
+      "Custom scoreboard, kill-spree features, and team tags",
       "Automatic CS 1.6 launch and one-click server joining",
       "Custom skin/model downloads and loadout syncing",
       "Discord Rich Presence and desktop integrations",
@@ -72,7 +73,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "Mode saat ini ditampilkan di Web Play",
     missingTitle: "Tidak tersedia di versi web",
     missing: [
-      "Matchmaking ranked dan MMR",
+      "Scoreboard kustom, fitur kill spree, dan tag tim",
       "Menjalankan CS 1.6 otomatis dan masuk server dengan satu klik",
       "Unduhan skin/model kustom dan sinkronisasi loadout",
       "Discord Rich Presence dan integrasi desktop",
@@ -92,7 +93,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "Текущие режимы показаны в Web Play",
     missingTitle: "Недоступно в веб-версии",
     missing: [
-      "Рейтинговый матчмейкинг и MMR",
+      "Свой счёт матча, функции серий убийств и командные метки",
       "Автозапуск CS 1.6 и подключение к серверу в один клик",
       "Загрузка пользовательских скинов/моделей и синхронизация экипировки",
       "Discord Rich Presence и интеграции рабочего стола",
@@ -112,7 +113,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "Các chế độ hiện tại được hiển thị trong Web Play",
     missingTitle: "Không có trên bản web",
     missing: [
-      "Ghép trận ranked và MMR",
+      "Bảng điểm tùy chỉnh, tính năng chuỗi hạ gục và thẻ đội",
       "Tự động mở CS 1.6 và vào server chỉ với một lần bấm",
       "Tải skin/model tuỳ chỉnh và đồng bộ loadout",
       "Discord Rich Presence và tích hợp desktop",
@@ -132,7 +133,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "โหมดปัจจุบันที่แสดงใน Web Play",
     missingTitle: "ไม่มีในเวอร์ชันเว็บ",
     missing: [
-      "Ranked matchmaking และ MMR",
+      "กระดานคะแนนแบบกำหนดเอง ฟีเจอร์สังหารต่อเนื่อง และแท็กทีม",
       "เปิด CS 1.6 อัตโนมัติและเข้าเซิร์ฟเวอร์ในคลิกเดียว",
       "ดาวน์โหลดสกิน/โมเดลแบบกำหนดเองและซิงก์ loadout",
       "Discord Rich Presence และการเชื่อมต่อกับเดสก์ท็อป",
@@ -153,7 +154,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "Mga kasalukuyang mode na ipinapakita sa Web Play",
     missingTitle: "Hindi available sa web version",
     missing: [
-      "Ranked matchmaking at MMR",
+      "Custom scoreboard, kill-spree features, at team tags",
       "Automatic CS 1.6 launch at one-click server joining",
       "Custom skin/model downloads at loadout syncing",
       "Discord Rich Presence at desktop integrations",
@@ -173,7 +174,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "वर्तमान मोड Web Play में दिखाए गए हैं",
     missingTitle: "वेब संस्करण में उपलब्ध नहीं",
     missing: [
-      "रैंक्ड मैचमेकिंग और MMR",
+      "कस्टम स्कोरबोर्ड, लगातार किल की सुविधाएँ और टीम टैग",
       "CS 1.6 का अपने आप खुलना और एक क्लिक में सर्वर से जुड़ना",
       "कस्टम स्किन/मॉडल डाउनलोड और लोडआउट सिंक",
       "Discord Rich Presence और डेस्कटॉप इंटीग्रेशन",
@@ -193,7 +194,7 @@ const promptCopy: Record<Locale, PromptCopy> = {
     availabilityValue: "Web Play に表示される現在のモード",
     missingTitle: "Web版では利用できません",
     missing: [
-      "RankedマッチメイキングとMMR",
+      "カスタムスコアボード、キルストリーク機能、チームタグ",
       "CS 1.6の自動起動とワンクリックでのサーバー参加",
       "カスタムスキン/モデルのダウンロードとロードアウト同期",
       "Discord Rich Presenceとデスクトップ連携",
@@ -222,16 +223,35 @@ export function BrowserPlayLink({
 }) {
   const [open, setOpen] = useState(false);
   const copy = promptCopy[locale];
+  const dialog = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!open) return;
 
+    const previousFocus = document.activeElement;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    dialog.current?.querySelector<HTMLButtonElement>("button")?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
+      if (event.key !== "Tab") return;
+      const controls = dialog.current?.querySelectorAll<HTMLElement>("a[href],button:not([disabled])");
+      if (!controls?.length) return;
+      const first = controls[0];
+      const last = controls[controls.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); first.focus();
+      }
     };
 
     window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.body.style.overflow = previousOverflow;
+      if (previousFocus instanceof HTMLElement) previousFocus.focus();
+    };
   }, [open]);
 
   const shouldSkipWarning = () => {
@@ -259,7 +279,7 @@ export function BrowserPlayLink({
         className={className}
         href={WEB_URL}
         onClick={(event) => {
-          if (shouldSkipWarning()) return;
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || shouldSkipWarning()) return;
           event.preventDefault();
           setOpen(true);
         }}
@@ -277,6 +297,7 @@ export function BrowserPlayLink({
         >
           <section
             className="browser-play-modal"
+            ref={dialog}
             role="dialog"
             aria-modal="true"
             aria-labelledby="browser-play-modal-title"
@@ -287,10 +308,9 @@ export function BrowserPlayLink({
               aria-label={copy.close}
               onClick={() => setOpen(false)}
             >
-              ×
+              <X aria-hidden="true" size={20} />
             </button>
 
-            <p className="browser-play-modal__kicker">{copy.kicker}</p>
             <h2 id="browser-play-modal-title">{copy.title}</h2>
             <p className="browser-play-modal__lead">{copy.lead}</p>
 
@@ -315,7 +335,13 @@ export function BrowserPlayLink({
               <a
                 className="browser-play-modal__action browser-play-modal__action--primary"
                 href={downloadHref}
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  if (downloadHref === "#linux-downloads") {
+                    const options = document.getElementById("linux-downloads");
+                    if (options instanceof HTMLDetailsElement) options.open = true;
+                  }
+                  setOpen(false);
+                }}
               >
                 {copy.download}: {downloadLabel}
               </a>

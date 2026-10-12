@@ -31,10 +31,10 @@ const en = {
     label: "Language",
   },
   chrome: {
-    homeAriaLabel: "Papamo Software home",
+    homeAriaLabel: "Papamo Games home",
     mainNavigationAriaLabel: "Main navigation",
     releases: "Releases",
-    softwareBy: "Software by Papamo.",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "Privacy Policy",
     terms: "Terms & Conditions",
     valveNotice:
@@ -164,7 +164,7 @@ const en = {
   },
   back: {
     more: "More from Papamo Software",
-    softwareBy: "Software by Papamo",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "1.6 Competitive lobby with a full party ready to play",
@@ -184,10 +184,10 @@ export type CompetitiveCopy = DeepStringify<typeof en>;
 const id: CompetitiveCopy = {
   language: { label: "Bahasa" },
   chrome: {
-    homeAriaLabel: "Beranda Papamo Software",
+    homeAriaLabel: "Beranda Papamo Games",
     mainNavigationAriaLabel: "Navigasi utama",
     releases: "Rilis",
-    softwareBy: "Software oleh Papamo.",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "Kebijakan Privasi",
     terms: "Syarat & Ketentuan",
     valveNotice:
@@ -317,7 +317,7 @@ const id: CompetitiveCopy = {
   },
   back: {
     more: "Lihat lainnya dari Papamo Software",
-    softwareBy: "Software oleh Papamo",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "Lobby 1.6 Competitive dengan party lengkap yang siap bermain",
@@ -327,10 +327,10 @@ const id: CompetitiveCopy = {
 const ru: CompetitiveCopy = {
   language: { label: "Язык" },
   chrome: {
-    homeAriaLabel: "Главная Papamo Software",
+    homeAriaLabel: "Главная Papamo Games",
     mainNavigationAriaLabel: "Основная навигация",
     releases: "Релизы",
-    softwareBy: "Софт от Papamo.",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "Политика конфиденциальности",
     terms: "Условия использования",
     valveNotice:
@@ -460,7 +460,7 @@ const ru: CompetitiveCopy = {
   },
   back: {
     more: "Другие проекты Papamo Software",
-    softwareBy: "Софт от Papamo",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "Лобби 1.6 Competitive с полной группой, готовой к игре",
@@ -470,10 +470,10 @@ const ru: CompetitiveCopy = {
 const vi: CompetitiveCopy = {
   language: { label: "Ngôn ngữ" },
   chrome: {
-    homeAriaLabel: "Trang chủ Papamo Software",
+    homeAriaLabel: "Trang chủ Papamo Games",
     mainNavigationAriaLabel: "Điều hướng chính",
     releases: "Phát hành",
-    softwareBy: "Phần mềm bởi Papamo.",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "Chính sách quyền riêng tư",
     terms: "Điều khoản & Điều kiện",
     valveNotice:
@@ -603,7 +603,7 @@ const vi: CompetitiveCopy = {
   },
   back: {
     more: "Xem thêm từ Papamo Software",
-    softwareBy: "Phần mềm bởi Papamo",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "Sảnh 1.6 Competitive với đầy đủ party sẵn sàng chơi",
@@ -613,10 +613,10 @@ const vi: CompetitiveCopy = {
 const th: CompetitiveCopy = {
   language: { label: "ภาษา" },
   chrome: {
-    homeAriaLabel: "หน้าแรก Papamo Software",
+    homeAriaLabel: "หน้าแรก Papamo Games",
     mainNavigationAriaLabel: "เมนูหลัก",
     releases: "ผลงาน",
-    softwareBy: "ซอฟต์แวร์โดย Papamo.",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "นโยบายความเป็นส่วนตัว",
     terms: "ข้อกำหนดและเงื่อนไข",
     valveNotice:
@@ -746,7 +746,7 @@ const th: CompetitiveCopy = {
   },
   back: {
     more: "ดูผลงานอื่นจาก Papamo Software",
-    softwareBy: "ซอฟต์แวร์โดย Papamo",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "ล็อบบี้ 1.6 Competitive ที่มีปาร์ตี้พร้อมเล่น",
@@ -757,10 +757,10 @@ const th: CompetitiveCopy = {
 const tl: CompetitiveCopy = {
   language: { label: "Language" },
   chrome: {
-    homeAriaLabel: "Papamo Software home",
+    homeAriaLabel: "Papamo Games home",
     mainNavigationAriaLabel: "Main navigation",
     releases: "Releases",
-    softwareBy: "Software by Papamo.",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "Privacy Policy",
     terms: "Terms & Conditions",
     valveNotice:
@@ -890,7 +890,7 @@ const tl: CompetitiveCopy = {
   },
   back: {
     more: "More from Papamo Software",
-    softwareBy: "Software by Papamo",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "1.6 Competitive lobby na may full party ready to play",
@@ -900,10 +900,10 @@ const tl: CompetitiveCopy = {
 const hi: CompetitiveCopy = {
   language: { label: "भाषा" },
   chrome: {
-    homeAriaLabel: "Papamo Software का होम पेज",
+    homeAriaLabel: "Papamo Games का होम पेज",
     mainNavigationAriaLabel: "मुख्य नेविगेशन",
     releases: "रिलीज़",
-    softwareBy: "Papamo का सॉफ़्टवेयर।",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "गोपनीयता नीति",
     terms: "नियम और शर्तें",
     valveNotice:
@@ -1032,7 +1032,7 @@ const hi: CompetitiveCopy = {
   },
   back: {
     more: "Papamo Software के और प्रोजेक्ट",
-    softwareBy: "Papamo का सॉफ़्टवेयर",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "1.6 Competitive की लॉबी, जिसमें पूरी पार्टी खेलने के लिए तैयार है",
@@ -1042,10 +1042,10 @@ const hi: CompetitiveCopy = {
 const ja: CompetitiveCopy = {
   language: { label: "言語" },
   chrome: {
-    homeAriaLabel: "Papamo Software ホーム",
+    homeAriaLabel: "Papamo Games ホーム",
     mainNavigationAriaLabel: "メインナビゲーション",
     releases: "リリース",
-    softwareBy: "Papamoによるソフトウェア。",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "プライバシーポリシー",
     terms: "利用規約",
     valveNotice:
@@ -1175,7 +1175,7 @@ const ja: CompetitiveCopy = {
   },
   back: {
     more: "Papamo Softwareの他の作品を見る",
-    softwareBy: "Papamoによるソフトウェア",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "フルパーティーでプレイ準備が整った1.6 Competitiveのロビー",
@@ -1185,10 +1185,10 @@ const ja: CompetitiveCopy = {
 const pt: CompetitiveCopy = {
   language: { label: "Idioma" },
   chrome: {
-    homeAriaLabel: "Página inicial da Papamo Software",
+    homeAriaLabel: "Página inicial da Papamo Games",
     mainNavigationAriaLabel: "Navegação principal",
     releases: "Versões",
-    softwareBy: "Software da Papamo.",
+    softwareBy: "Papamo Games · Papamo Software",
     privacy: "Política de Privacidade",
     terms: "Termos e Condições",
     valveNotice:
@@ -1318,7 +1318,7 @@ const pt: CompetitiveCopy = {
   },
   back: {
     more: "Mais projetos da Papamo Software",
-    softwareBy: "Software da Papamo",
+    softwareBy: "Papamo Games · Papamo Software",
   },
   alt: {
     lobby: "Lobby do 1.6 Competitive com um grupo completo pronto para jogar",
