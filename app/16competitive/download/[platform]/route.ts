@@ -17,6 +17,14 @@ function normalizeArchitecture(value: string | null): LinuxArchitecture | null {
 
 export async function GET(request: Request, { params }: RouteContext<"/16competitive/download/[platform]">) {
   const { platform } = await params;
+  const query = new URL(request.url).searchParams;
+  const partnerId = query.get("partnerId") ?? query.get("parnerId");
+  if (partnerId && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(partnerId) && ["windows","linux"].includes(platform)) {
+    const url = new URL(`/partners/download/${platform}`, "https://16competitive.papamo.dev");
+    url.searchParams.set("partnerId", partnerId);
+    if (platform === "linux") url.searchParams.set("arch", normalizeArchitecture(query.get("arch")) ?? "x64");
+    return NextResponse.redirect(url);
+  }
   const linuxArchitecture = platform === "linux" ? normalizeArchitecture(new URL(request.url).searchParams.get("arch")) : null;
   if (platform === "linux" && !linuxArchitecture) {
     return NextResponse.redirect(new URL("/16competitive#linux-downloads", request.url));

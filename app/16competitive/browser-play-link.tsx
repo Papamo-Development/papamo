@@ -214,13 +214,16 @@ export function BrowserPlayLink({
   locale,
   downloadHref,
   downloadLabel,
+  partnerId,
 }: {
   children: ReactNode;
   className?: string;
   locale: Locale;
   downloadHref: string;
   downloadLabel: string;
+  partnerId?: string;
 }) {
+  const webUrl = partnerId ? `${WEB_URL}?partnerId=${encodeURIComponent(partnerId)}` : WEB_URL;
   const [open, setOpen] = useState(false);
   const copy = promptCopy[locale];
   const dialog = useRef<HTMLElement>(null);
@@ -270,14 +273,14 @@ export function BrowserPlayLink({
         // Continue even when browser storage is unavailable.
       }
     }
-    window.location.assign(WEB_URL);
+    window.location.assign(webUrl);
   };
 
   return (
     <>
       <a
         className={className}
-        href={WEB_URL}
+        href={webUrl}
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || shouldSkipWarning()) return;
           event.preventDefault();

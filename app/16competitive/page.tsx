@@ -363,6 +363,14 @@ export default async function CompetitivePage({
   searchParams: Promise<CompetitiveSearchParams>;
 }) {
   const params = await searchParams;
+  const rawPartner = firstParam(params.partnerId) ?? firstParam(params.parnerId);
+  const partnerId = rawPartner && /^[a-f0-9-]{36}$/i.test(rawPartner) ? rawPartner : undefined;
+  const downloadUrl = (platform: "windows" | "linux", arch?: string) => {
+    const query = new URLSearchParams();
+    if (partnerId) query.set("partnerId", partnerId);
+    if (arch) query.set("arch", arch);
+    return `/16competitive/download/${platform}${query.size ? `?${query}` : ""}`;
+  };
   const requestHeaders = await headers();
   const locale = await resolvePageLocale(params);
   const copy = translations[locale];
@@ -506,8 +514,8 @@ export default async function CompetitivePage({
           <div className="product-actions">
             {isMobile ? <Link className="button button--gold product-actions__desktop" href="#download">{play.choose}<Arrow /></Link> : isLinux
               ? <LinuxDownloadLink className="button button--gold product-actions__desktop">{primaryLabel} <Arrow /></LinuxDownloadLink>
-              : <Link className="button button--gold product-actions__desktop" href="/16competitive/download/windows">{primaryLabel} <Arrow /></Link>}
-            <BrowserPlayLink locale={locale} downloadHref={isLinux ? "#linux-downloads" : "/16competitive/download/windows"} downloadLabel={primaryLabel}
+              : <Link className="button button--gold product-actions__desktop" href={downloadUrl("windows")}>{primaryLabel} <Arrow /></Link>}
+            <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={isLinux ? "#linux-downloads" : downloadUrl("windows")} downloadLabel={primaryLabel}
               className="button button--ghost product-actions__browser"
             >
               {copy.hero.playWeb} <Arrow />
@@ -552,7 +560,7 @@ export default async function CompetitivePage({
           <h2 id="play-guide-title">{play.choose}</h2>
           <div className="play-guide__paths">
             <div><h3>{play.desktop}</h3><p>{play.desktopDetail}</p><Link className="text-link" href="#download">{play.choose}<Arrow /></Link></div>
-            <div><h3>{play.browser}</h3><p>{play.browserDetail}</p><BrowserPlayLink locale={locale} downloadHref={isLinux ? "#linux-downloads" : "/16competitive/download/windows"} downloadLabel={primaryLabel} className="text-link">{copy.hero.playWeb}<Arrow /></BrowserPlayLink></div>
+            <div><h3>{play.browser}</h3><p>{play.browserDetail}</p><BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={isLinux ? "#linux-downloads" : downloadUrl("windows")} downloadLabel={primaryLabel} className="text-link">{copy.hero.playWeb}<Arrow /></BrowserPlayLink></div>
           </div>
           <p className="play-guide__device">{play.devices}</p>
         </div>
@@ -630,15 +638,15 @@ export default async function CompetitivePage({
       <section className="download-panel" id="download"><div className="shell download-panel__grid">
         <div><h2>{copy.download.headlineTop}<br />{copy.download.headlineBottom}</h2></div>
         <div className="download-options">
-          <Link href="/16competitive/download/windows"><span><b>{copy.download.windows}</b><small>{copy.download.windowsDetail}</small></span><Arrow /></Link>
+          <Link href={downloadUrl("windows")}><span><b>{copy.download.windows}</b><small>{copy.download.windowsDetail}</small></span><Arrow /></Link>
         <details className="linux-downloads" id="linux-downloads">
           <summary className="linux-downloads__heading"><span><b>{copy.download.linux}</b><small>{copy.download.linuxDetail}</small></span><ChevronDown aria-hidden="true" size={18} /></summary>
           <div className="linux-downloads__options">
-            <Link href="/16competitive/download/linux?arch=x64"><b>x64</b><small>{copy.download.intelAmd}</small></Link>
-            <Link href="/16competitive/download/linux?arch=arm64"><b>ARM64</b><small>{copy.download.armModern}</small></Link>
+            <Link href={downloadUrl("linux", "x64")}><b>x64</b><small>{copy.download.intelAmd}</small></Link>
+            <Link href={downloadUrl("linux", "arm64")}><b>ARM64</b><small>{copy.download.armModern}</small></Link>
           </div>
         </details>
-          <BrowserPlayLink locale={locale} downloadHref={isLinux ? "#linux-downloads" : "/16competitive/download/windows"} downloadLabel={primaryLabel}
+          <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={isLinux ? "#linux-downloads" : downloadUrl("windows")} downloadLabel={primaryLabel}
           >
             <span><b>{copy.download.web}</b><small>{play.browserDetail}</small></span><Arrow />
           </BrowserPlayLink>
