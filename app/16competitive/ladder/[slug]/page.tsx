@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SITE_URL } from "../../../site-url";
 import { LadderRedirect } from "./redirect-client";
 
 type Params = Promise<{ slug: string }>;
@@ -99,7 +100,7 @@ export async function generateMetadata({
     subtitle: description,
   });
   const imageUrl = `/16competitive/og?${ogParams.toString()}`;
-  const shareUrl = `https://papamo.dev/16competitive/ladder/${encodeURIComponent(ladder.slug)}`;
+  const shareUrl = `${SITE_URL}/16competitive/ladder/${encodeURIComponent(ladder.slug)}`;
 
   return {
     title: `${title} | 1.6 Competitive`,

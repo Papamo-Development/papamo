@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { CountryFlag } from "./country-flag";
 import { ArrowLeft, ArrowUpRight, ChevronDown, Gift } from "lucide-react";
 import { SiteFooter, SiteHeader } from "../site-chrome";
+import { SITE_URL } from "../site-url";
 import { cookies, headers } from "next/headers";
 import { LinuxDownloadLink } from "./download-button";
 import "./browser-play-modal.css";
@@ -81,7 +82,7 @@ export async function generateMetadata({
   ogParams.set("subtitle", description);
 
   const imageUrl = `/16competitive/og?${ogParams.toString()}`;
-  const pageUrl = "https://papamo.dev/16competitive";
+  const pageUrl = `${SITE_URL}/16competitive`;
 
   return {
     title: { absolute: title },

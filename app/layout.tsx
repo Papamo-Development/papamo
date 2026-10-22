@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
+import { SITE_URL } from "./site-url";
 
 const rajdhani = localFont({
   src: [
@@ -15,7 +16,7 @@ const rajdhani = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://papamo.dev"),
+  metadataBase: new URL(SITE_URL),
   title: { default: "Papamo Games", template: "%s — Papamo Games" },
   description:
     "Software, games, and random shit people might like. Made in the Philippines.",
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Papamo Games",
     description: "We make things we want to exist. Maybe you’ll want them too.",
-    url: "https://papamo.dev",
+    url: SITE_URL,
     images: ["/images/papamo-hero.png"],
   },
 };
