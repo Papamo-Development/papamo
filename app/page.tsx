@@ -47,7 +47,7 @@ export default function Home() {
           <div className="release-card__visual">
             <Image src="/images/16competitive/dust.jpg" alt="A classic desert combat arena" fill sizes="(max-width: 800px) 100vw, 58vw" />
             <div className="release-card__scanlines" />
-            <div className="release-card__logo">1.6<small>COMPETITIVE</small></div>
+            <Image className="release-card__logo" src="/images/16competitive/logo.svg" alt="1.6 Competitive logo" width={160} height={160} unoptimized />
           </div>
           <div className="release-card__copy">
             <div><span className="status-dot" /> Available now</div>

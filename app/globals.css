@@ -47,12 +47,11 @@ a { color:inherit; text-decoration:none; }
 .release-card { display:grid; grid-template-columns:1.4fr 1fr; min-height:620px; border:1px solid #262626; transition:border-color .25s; }
 .release-card:hover { border-color:var(--orange); }
 .release-card__visual { position:relative; min-height:560px; overflow:hidden; }
-.release-card__visual img { object-fit:cover; filter:saturate(.7) contrast(1.08); transition:transform .6s; }
-.release-card:hover .release-card__visual img { transform:scale(1.025); }
+.release-card__visual > img:first-child { object-fit:cover; filter:saturate(.7) contrast(1.08); transition:transform .6s; }
+.release-card:hover .release-card__visual > img:first-child { transform:scale(1.025); }
 .release-card__visual:after { content:""; position:absolute; inset:0; background:linear-gradient(0deg,rgba(0,0,0,.64),transparent 60%); }
 .release-card__scanlines { position:absolute; inset:0; z-index:1; opacity:.13; background:repeating-linear-gradient(0deg,transparent 0 3px,#000 4px); }
-.release-card__logo { position:absolute; z-index:2; left:7%; bottom:6%; font-size:clamp(74px,10vw,160px); font-weight:950; line-height:.68; letter-spacing:-.11em; transform:skew(-8deg); text-shadow:5px 5px 0 rgba(0,0,0,.4); }
-.release-card__logo small { display:block; margin-left:8px; font-family:var(--font-sans); font-size:13px; letter-spacing:.28em; }
+.release-card__logo { position:absolute; z-index:2; top:50%; left:50%; width:min(68%, 400px); height:auto; transform:translate(-50%, -50%); filter:drop-shadow(8px 8px 0 rgba(0,0,0,.55)); }
 .release-card__copy { display:flex; flex-direction:column; padding:54px 48px; color:#dcdcd8; background:#111; }
 .release-card__copy>div:first-child { color:#b0b0aa; font-family:var(--font-sans); font-size:13px; letter-spacing:.1em; text-transform:uppercase; }
 .status-dot { display:inline-block; width:7px; height:7px; margin-right:8px; border-radius:50%; background:#78ff71; box-shadow:0 0 12px #78ff71; }
@@ -217,7 +216,6 @@ section[id],details[id] { scroll-margin-top:24px; }
 .site-header nav a { display:inline-flex; min-height:44px; align-items:center; }
 .manifesto__grid { display:block; max-width:1100px; }
 .manifesto__grid>div>p { margin-left:0; }
-.release-card__logo small { margin-top:14px; line-height:1.4; }
 .text-link { display:inline-flex; align-items:center; gap:12px; min-height:44px; }
 .product-hero { height:auto; min-height:900px; }
 .product-hero__content { min-height:900px; height:auto; padding-block:150px 60px; }
