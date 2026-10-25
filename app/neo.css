@@ -39,7 +39,6 @@
 .neo-home .release-card__copy { background:#17262b; }
 .neo-home .release-card h3 { color:var(--neo-lime); }
 .neo-home .manifesto { background:#f0ecdd; border-top:5px solid #0b1518; }
-.neo-home .callout { background:var(--neo-orange); border-top:5px solid #0b1518; }
 .neo-product .product-hero { background:#07141d; border-bottom:5px solid var(--neo-cyan); }
 .neo-product .product-hero { height:auto; min-height:100svh; }
 .neo-product .product-hero__content { height:auto; min-height:100svh; padding-top:170px; padding-bottom:70px; }

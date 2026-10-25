@@ -69,13 +69,6 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="callout">
-        <div className="shell callout__grid">
-
-          <h2>Could be useful.<br />Could be unhinged.</h2>
-          <p className="callout__note">That’s the fun part.<br />Follow the builds, not the roadmap.</p>
-        </div>
-      </section>
       <SiteFooter />
     </main>
   );
