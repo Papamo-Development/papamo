@@ -13,6 +13,7 @@ import { BrowserPlayLink } from "./browser-play-link";
 import { playCopy } from "./play-copy";
 import { LadderTabs } from "./ladder-tabs";
 import { LanguageSwitcher } from "./language-switcher";
+import { LobbyHeroVideo } from "./lobby-hero-video";
 import { CommunitySection } from "./community-section";
 import {
   interpolate,
@@ -500,9 +501,7 @@ export default async function CompetitivePage({
 
       <section className="product-hero">
         <Image src="/images/16competitive/five-player-lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
-        <video className="product-hero__video" autoPlay loop muted playsInline preload="metadata" poster="/images/16competitive/five-player-lobby.png" aria-hidden="true">
-          <source src="/images/16competitive/five-player-lobby.webm" type="video/webm" />
-        </video>
+        <LobbyHeroVideo />
         <div className="product-hero__overlay" />
         <SiteHeader
           copy={copy.chrome}

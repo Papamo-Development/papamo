@@ -42,7 +42,8 @@
 .neo-product .product-hero { background:#07141d; border-bottom:5px solid var(--neo-cyan); }
 .neo-product .product-hero { height:auto; min-height:100svh; }
 .neo-product .product-hero__content { height:auto; min-height:100svh; padding-top:170px; padding-bottom:70px; }
-.neo-product .product-hero__overlay { background:linear-gradient(90deg,rgba(3,13,21,.97) 0%,rgba(3,13,21,.84) 47%,rgba(3,13,21,.36) 100%),linear-gradient(0deg,rgba(3,13,21,.8),transparent 60%); }
+.neo-product .product-hero__overlay { background:linear-gradient(90deg,rgba(3,13,21,.92) 0%,rgba(3,13,21,.68) 47%,rgba(3,13,21,.18) 100%),linear-gradient(0deg,rgba(3,13,21,.65),transparent 60%); }
+.neo-product .product-hero__overlay::before { content:none; }
 .neo-product .product-hero h1 { max-width:950px; font-size:clamp(65px,8vw,116px); line-height:.82; text-shadow:5px 5px 0 #041018; }
 .neo-product .product-hero h1 span { color:var(--neo-cyan); }
 .neo-product .product-hero__content>p:not(.eyebrow,.requirement) { max-width:700px; font-size:clamp(18px,1.6vw,23px); }
