@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-10-25T00:00:00Z",
+  "title": "Design System: Papamo Games",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Match Lime", "tonalRamp": ["#1b2a05", "#334b0d", "#4e7217", "#719f24", "#92c735", "#b9f241", "#d4fa8f", "#efffcd"] },
+      "secondary": { "role": "secondary", "displayName": "Competitive Cyan", "tonalRamp": ["#082630", "#0c4353", "#126377", "#1d849f", "#2eabcf", "#55c9ee", "#91dff5", "#d5f5fa"] },
+      "tertiary": { "role": "tertiary", "displayName": "Studio Orange", "tonalRamp": ["#361208", "#602010", "#8e3018", "#ba4522", "#df5a2d", "#ff713d", "#ffa77f", "#ffdfce"] },
+      "ink": { "role": "neutral", "displayName": "Tactical Ink", "tonalRamp": ["#060c0d", "#0b1518", "#203035", "#3a4b50", "#68777a", "#9ba7a8", "#cbd2d0", "#f2f4ee"] },
+      "paper": { "role": "neutral", "displayName": "Warm Paper", "tonalRamp": ["#2b291f", "#4c4936", "#706c51", "#969072", "#bdb69b", "#d5ceb8", "#ece9da", "#fcfbf4"] },
+      "light": { "role": "neutral", "displayName": "Light Text", "tonalRamp": ["#30312b", "#515349", "#75776b", "#9c9e91", "#c3c5b8", "#dbdcd1", "#f5f4eb", "#ffffff"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Poster Display", "purpose": "Short hero and section headlines." },
+      "body": { "displayName": "Interface Body", "purpose": "Descriptions, labels, and controls." }
+    },
+    "shadows": [{ "name": "print-offset", "value": "5px 5px 0 #050a0c", "purpose": "Hard offset on important interactive blocks." }],
+    "motion": [{ "name": "state", "value": "0.2s ease-out", "purpose": "Quick hover feedback for controls and partner marks." }],
+    "breakpoints": [{ "name": "tablet", "value": "900px" }, { "name": "mobile", "value": "600px" }]
+  },
+  "components": [
+    { "name": "Primary Button", "kind": "button", "refersTo": "button-primary", "description": "Main play or contact action.", "html": "<button class=\"ds-primary\">PLAY NOW ↗</button>", "css": ".ds-primary{background:#b9f241;color:#0b1518;border:2px solid #b9f241;border-radius:0;padding:12px 18px;font:900 14px Rajdhani,sans-serif;letter-spacing:.07em;text-transform:uppercase;box-shadow:5px 5px 0 #050a0c;cursor:pointer}.ds-primary:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #050a0c}.ds-primary:focus-visible{outline:2px solid #0b1518;outline-offset:5px}" },
+    { "name": "Partner Mark", "kind": "custom", "description": "Public community identity in a compact row.", "html": "<div class=\"ds-partner\"><span class=\"ds-mark\">CS</span><strong>Community</strong></div>", "css": ".ds-partner{display:flex;flex-direction:column;align-items:center;gap:12px;width:180px;padding:17px;color:#f5f4eb;font:800 14px Rajdhani,sans-serif;text-align:center}.ds-mark{display:grid;place-items:center;width:72px;height:72px;background:#657173;filter:grayscale(1)}.ds-partner:hover .ds-mark{filter:grayscale(0);background:#55c9ee}" }
+  ],
+  "narrative": {
+    "northStar": "The match day poster.",
+    "overview": "The site pairs real Counter-Strike imagery with bold square type and crisp printed panels.",
+    "keyCharacteristics": ["Tactical dark surfaces", "Bright signal accents", "Square geometry", "Short action labels"],
+    "rules": [{ "name": "The Signal Rule", "body": "Keep bright accents on actions, key headings, and strong section boundaries so they retain their meaning.", "section": "colors" }, { "name": "The Poster Rule", "body": "Let a short headline carry each section; do not add decorative numbers above it.", "section": "typography" }],
+    "dos": ["Keep browser play and downloads prominent.", "Use real game imagery and label sample dashboard figures.", "Keep partner logos monochrome at rest."],
+    "donts": ["Invent partner names or logos.", "Add decorative section numbers.", "Add rounded card treatments."]
+  }
+}

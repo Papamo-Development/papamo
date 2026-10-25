@@ -7,16 +7,35 @@ const Arrow = () => <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2.4}
 
 export default function Home() {
   return (
-    <main>
+    <main className="neo-home">
       <section className="home-hero" id="top">
         <Image src="/images/papamo-hero.png" alt="Retro computers, cables, and tropical plants in a late-night workshop" fill priority sizes="100vw" className="home-hero__image" />
         <div className="home-hero__shade" />
         <SiteHeader />
         <div className="home-hero__content shell">
-          <p className="eyebrow eyebrow--light">Independent studio · Philippines</p>
+          <div className="home-hero__edition" aria-hidden="true">INDEPENDENT STUDIO / PHILIPPINES</div>
           <h1><em>Papamo</em><br />games.</h1>
-          <p className="hero-deck">We make things we want to exist.<br />Maybe you’ll want them too.</p>
-          <Link className="button button--light" href="#releases">See what we made <Arrow /></Link>
+          <p className="hero-deck">We build games and software we want to exist. Start with Counter-Strike 1.6, rebuilt for competition.</p>
+          <div className="home-hero__actions">
+            <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
+            <Link className="button button--ghost" href="#releases">Explore the studio <Arrow /></Link>
+          </div>
+        </div>
+        <div className="home-hero__edge" aria-hidden="true">PAPAMO / EST. PHILIPPINES</div>
+      </section>
+
+      <section className="home-programs" aria-labelledby="home-programs-title">
+        <div className="shell home-programs__heading">
+          <h2 id="home-programs-title">Make the next match yours.</h2>
+          <p>Build a community around the game or release a skin players can equip.</p>
+        </div>
+        <div className="shell home-programs__grid">
+          <Link href="/16competitive/programs#partners" className="home-programs__item">
+            <span>Partner communities</span><strong>Bring your players together.</strong><Arrow />
+          </Link>
+          <Link href="/16competitive/programs#creators" className="home-programs__item">
+            <span>Skin creators</span><strong>Put your work in the game.</strong><Arrow />
+          </Link>
         </div>
       </section>
 

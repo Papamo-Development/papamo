@@ -1,6 +1,6 @@
 "use client";
 
-import { Languages } from "lucide-react";
+import { ChevronDown, Languages } from "lucide-react";
 import { useEffect } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { localeLabels, supportedLocales, type Locale } from "./i18n";
@@ -45,6 +45,7 @@ export function LanguageSwitcher({
           </option>
         ))}
       </select>
+      <ChevronDown className="product-language__chevron" size={16} strokeWidth={2.4} aria-hidden="true" />
     </label>
   );
 }

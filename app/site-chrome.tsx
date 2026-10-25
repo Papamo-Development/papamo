@@ -6,6 +6,7 @@ export type SiteChromeCopy = {
   homeAriaLabel?: string;
   mainNavigationAriaLabel?: string;
   releases?: string;
+  programs?: string;
   softwareBy?: string;
   privacy?: string;
   terms?: string;
@@ -16,6 +17,7 @@ const defaultCopy: Required<SiteChromeCopy> = {
   homeAriaLabel: "Papamo Games home",
   mainNavigationAriaLabel: "Main navigation",
   releases: "Releases",
+  programs: "Programs",
   softwareBy: "Papamo Games · Papamo Software",
   privacy: "Privacy Policy",
   terms: "Terms & Conditions",
@@ -61,6 +63,7 @@ export function SiteHeader({
       <Wordmark light={!dark} homeAriaLabel={text.homeAriaLabel} />
       <nav aria-label={text.mainNavigationAriaLabel}>
         <Link href="/#releases">{text.releases}</Link>
+        <Link href="/16competitive/programs">{text.programs}</Link>
         {action}
       </nav>
     </header>
@@ -82,6 +85,7 @@ export function SiteFooter({
       <p>{text.softwareBy}<br /><a href="https://papamo.dev">papamo.dev</a></p>
       <div className="site-footer__links">
         <Link href="/16competitive">1.6 Competitive</Link>
+        <Link href="/16competitive/programs">{text.programs}</Link>
         {showValveNotice ? (
           <>
             <a

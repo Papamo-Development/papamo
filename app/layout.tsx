@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./neo.css";
 import { Analytics } from "@vercel/analytics/next";
 import { SITE_URL } from "./site-url";
 

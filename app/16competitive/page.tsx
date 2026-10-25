@@ -384,7 +384,7 @@ export default async function CompetitivePage({
   const featuredLadder = await getFeaturedLadder();
 
   return (
-    <main className="product-page" lang={locale}>
+    <main className="product-page neo-product" lang={locale}>
       <style>{`
         .product-actions__other-downloads { display:inline-flex; align-items:center; gap:7px; align-self:center; padding:8px 4px; color:rgba(255,255,255,.66); font-family:var(--font-sans); font-size:13px; font-weight:800; letter-spacing:.07em; text-transform:uppercase; transition:color .2s,transform .2s; }
         .product-actions__other-downloads:hover { color:#fff; transform:translateY(-2px); }
@@ -431,7 +431,6 @@ export default async function CompetitivePage({
         .leaderboard-table__row--bronze>* { color:#d89452; }
 
         .server-regions { position:relative; overflow:hidden; padding:64px 0; background:#080b10; color:#eee; }
-        .server-regions:before { content:""; position:absolute; inset:0; opacity:.11; background:linear-gradient(rgba(255,255,255,.15) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.15) 1px,transparent 1px); background-size:42px 42px; mask-image:linear-gradient(to bottom,transparent,#000 24%,#000 76%,transparent); }
         .server-regions__header { position:relative; display:flex; align-items:end; justify-content:space-between; gap:48px; margin-bottom:32px; }
         .server-regions__header h2 { margin:0; font-size:clamp(58px,8vw,124px); font-weight:950; line-height:.79; letter-spacing:-.04em; text-transform:uppercase; }
         .server-regions__header>p { max-width:400px; margin:0 0 8px; color:#9299a3; font-size:17px; line-height:1.55; }
@@ -500,14 +499,14 @@ export default async function CompetitivePage({
       `}</style>
 
       <section className="product-hero">
-        <Image src="/images/16competitive/lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
-        <video className="product-hero__video" autoPlay loop muted playsInline preload="metadata" aria-hidden="true">
-          <source src="/videos/16competitive-hero.mp4" type="video/mp4" />
+        <Image src="/images/16competitive/five-player-lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
+        <video className="product-hero__video" autoPlay loop muted playsInline preload="metadata" poster="/images/16competitive/five-player-lobby.png" aria-hidden="true">
+          <source src="/images/16competitive/five-player-lobby.webm" type="video/webm" />
         </video>
         <div className="product-hero__overlay" />
         <SiteHeader
           copy={copy.chrome}
-          action={<LanguageSwitcher locale={locale} label={copy.language.label} />}
+          action={<><LanguageSwitcher locale={locale} label={copy.language.label} /><a className="product-header-github" href="https://github.com/keenplify/16competitive-client" target="_blank" rel="noopener noreferrer" aria-label={copy.hero.viewSource}><span>GitHub</span><ArrowUpRight aria-hidden="true" size={16} /></a></>}
         />
         <div className="shell product-hero__content">
           <h1>1.6 <span>Competitive.</span></h1>
@@ -538,14 +537,6 @@ export default async function CompetitivePage({
             </span>
           </div>
           <p className="requirement">{play.requirement}</p>
-          <a
-            className="product-hero__source"
-            href="https://github.com/keenplify/16competitive-client"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            {copy.hero.viewSource} <Arrow />
-          </a>
         </div>
       </section>
 
@@ -668,13 +659,13 @@ export default async function CompetitivePage({
               unoptimized
               className="skin-creators__logo"
             />
-            <span>{copy.creators.program}</span>
+            <span>{copy.creators.eyebrow}</span>
           </div>
           <div className="skin-creators__copy">
-
+            <p className="eyebrow">{copy.creators.eyebrow}</p>
             <h2>{copy.creators.headlineTop}<br />{copy.creators.headlineBottom}</h2>
             <p>{copy.creators.description}</p>
-            <a className="skin-creators__email" href="mailto:16competitive@protonmail.com"><span>16competitive@protonmail.com</span><Arrow /></a>
+            <Link className="skin-creators__email" href={`/16competitive/programs?lang=${locale}`}><span>{copy.creators.program}</span><Arrow /></Link>
           </div>
         </div>
       </section>
