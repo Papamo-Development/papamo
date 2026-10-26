@@ -82,7 +82,7 @@ export function SiteFooter({
   return (
     <footer className="site-footer"><div className="shell site-footer__grid">
       <Wordmark homeAriaLabel={text.homeAriaLabel} />
-      <p>{text.softwareBy}<br /><a href="https://papamo.dev">papamo.dev</a></p>
+      <p>{text.softwareBy}<br /><Link href="/">papamo.dev</Link></p>
       <div className="site-footer__links">
         <Link href="/16competitive">1.6 Competitive</Link>
         <Link href="/16competitive/programs">{text.programs}</Link>
@@ -106,7 +106,7 @@ export function SiteFooter({
         ) : null}
         <Link href="/privacy">{text.privacy}</Link>
         <Link href="/terms">{text.terms}</Link>
-        <a href="https://papamo.dev">papamo.dev <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.2} /></a>
+        <Link href="/">papamo.dev <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.2} /></Link>
       </div>
       {showValveNotice && <p className="copyright">{text.valveNotice}</p>}
       <p className="copyright">© {new Date().getFullYear()} Papamo Software</p>

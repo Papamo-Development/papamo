@@ -1,0 +1,15 @@
+# Papamo Games
+
+> Papamo is an independent games and software studio based in the Philippines.
+
+Canonical site: https://www.papamo.dev/
+
+## Pages
+
+- [Papamo Games](https://www.papamo.dev/): Studio homepage and current releases.
+- [1.6 Competitive](https://www.papamo.dev/16competitive): Counter-Strike 1.6 matchmaking, browser play, and Windows and Linux launcher downloads.
+- [Community and creator programs](https://www.papamo.dev/16competitive/programs): Information for partner communities and skin creators.
+- [Privacy policy](https://www.papamo.dev/privacy): Privacy information.
+- [Terms and conditions](https://www.papamo.dev/terms): Terms for the site and services.
+
+1.6 Competitive is an independent project and is not affiliated with or endorsed by Valve Corporation.

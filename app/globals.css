@@ -292,3 +292,5 @@ section[id],details[id] { scroll-margin-top:24px; }
   .ladder-tabs__list button { flex:1; min-width:0; padding:12px; font-size:12px; overflow-wrap:anywhere; }
   .leaderboard--combined h2 { font-size:clamp(40px,11vw,60px); line-height:1; margin-bottom:28px; }
 }
+/* Hide GTM's fallback frame while keeping it available when JavaScript is off. */
+.gtm-noscript-frame { display:none; visibility:hidden; }

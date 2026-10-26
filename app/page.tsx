@@ -2,14 +2,38 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./site-chrome";
 import { ArrowUpRight } from "lucide-react";
+import { SITE_URL } from "./site-url";
 
 const Arrow = () => <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2.4} />;
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Papamo Software",
+      alternateName: "Papamo Games",
+      url: SITE_URL,
+      description: "Independent games and software studio based in the Philippines.",
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      name: "Papamo Games",
+      url: SITE_URL,
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      inLanguage: "en",
+    },
+  ],
+};
 
 export default function Home() {
   return (
     <main className="neo-home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
       <section className="home-hero" id="top">
-        <Image src="/images/papamo-hero.png" alt="Retro computers, cables, and tropical plants in a late-night workshop" fill priority sizes="100vw" className="home-hero__image" />
+        <Image src="/images/papamo-hero.webp" alt="Retro computers, cables, and tropical plants in a late-night workshop" fill priority sizes="100vw" className="home-hero__image" />
         <div className="home-hero__shade" />
         <SiteHeader />
         <div className="home-hero__content shell">
@@ -65,6 +89,7 @@ export default function Home() {
           <div>
             <h2>Who made it?<br />Papamo.</h2>
             <p>Papamo is a tiny independent software studio from the Philippines. No grand thesis. We release useful tools, good games, and the occasional weird idea that refused to leave us alone.</p>
+            <p>Our first game project, 1.6 Competitive, brings ranked 5v5 matchmaking and weapon skins to Counter-Strike 1.6. Players can join from a browser or use the Windows and Linux launcher. We also work with player communities and skin creators who want to contribute to the game.</p>
           </div>
         </div>
       </section>
