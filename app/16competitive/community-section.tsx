@@ -12,7 +12,7 @@ export function CommunitySection({ copy }: { copy: CompetitiveCopy["community"] 
           <p className={styles.description}>{copy.description}</p>
           <a
             className={styles.join}
-            href="https://discord.com/invite/SgMxrvv7"
+            href="https://discord.gg/uZwKyf2EHp"
             target="_blank"
             rel="noopener noreferrer"
           >
