@@ -18,10 +18,10 @@ export function HalloweenReel({ locale }: { locale: Locale }) {
         preload="none"
         width={720}
         height={1280}
-        poster="/images/16competitive/halloween2026/poster-apognosis.jpg"
+        poster="/images/16competitive/halloween2026/poster-animated-title.jpg"
         aria-label="Halloween 2026 — 1.6 Competitive"
       >
-        <source src="/images/16competitive/halloween2026/halloween2026-apognosis.mp4" type="video/mp4" />
+        <source src="/images/16competitive/halloween2026/halloween2026-animated-title.mp4" type="video/mp4" />
       </video>
       <figcaption className={styles.credit}>
         <span>{credits[locale]}</span>
