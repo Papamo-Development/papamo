@@ -540,7 +540,7 @@ export default async function CompetitivePage({
           </div>
           <p className="requirement">{play.requirement}</p>
           </div>
-          <HalloweenReel locale={locale} />
+          <HalloweenReel />
         </div>
       </section>
 

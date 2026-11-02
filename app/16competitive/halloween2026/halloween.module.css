@@ -42,8 +42,6 @@
 .heroCopy :global(.requirement) { margin: 20px 0 0; color: #d3baab; }
 .reel { width: 100%; max-width: 370px; margin: 0; justify-self: center; }
 .reel video { display: block; width: 100%; height: auto; aspect-ratio: 9/16; background: #170b0b; box-shadow: 12px 16px 32px #05020280; }
-.reel figcaption { display: flex; gap: 6px; justify-content: center; padding: 14px 0 0; font-size: 16px; color: #d9bba8; }
-.reel strong { color: #f7e8cf; }
 .season :global(.product-hero__campaign) span { color: #dcc5b7; }
 .season :global(.product-hero__campaign) b { color: #ffbd65; }
 .season :global(.product-hero__gift) { border-color: #be653a; background: #28110de6; }
