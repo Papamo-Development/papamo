@@ -93,3 +93,8 @@
 .season :global(#community) { background: #180e0d; border-color: #6d4030; }
 .season :global(#community) a { background: #9b3725; border-color: #c97d54; }
 .season :global(#community) a:hover { background: #b24c2f; }
+
+.credit { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 12px; padding-top: 18px; color: #e1c8b6; font-size: 16px; }
+.credit a { display: inline-flex; align-items: center; min-height: 44px; padding: 4px 0; transition: opacity .2s; }
+.credit a:hover { opacity: .8; }
+.credit img { display: block; width: 180px; height: auto; }
