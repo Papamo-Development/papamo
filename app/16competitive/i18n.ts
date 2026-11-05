@@ -143,7 +143,7 @@ const en = {
     headlineTop: "Build the game",
     headlineBottom: "with us.",
     description:
-      "Bring your community and servers into 1.6 Competitive, or publish original Counter-Strike 1.6 skins for players to use. Explore both programs and get in touch on Discord.",
+      "Bring your community into the game, or create skins, music kits, and stickers for Counter-Strike 1.6 players. Explore the programs and get in touch on Discord.",
     logoAlt: "1.6 Competitive logo",
   },
   download: {
@@ -297,7 +297,7 @@ const id: CompetitiveCopy = {
     headlineTop: "Bangun game ini",
     headlineBottom: "bersama kami.",
     description:
-      "Bawa komunitas dan servermu ke 1.6 Competitive, atau terbitkan skin Counter-Strike 1.6 orisinal untuk digunakan pemain. Jelajahi kedua program dan hubungi kami di Discord.",
+      "Bawa komunitasmu ke dalam game, atau buat skin, kit musik, dan stiker untuk pemain Counter-Strike 1.6. Jelajahi programnya dan hubungi kami di Discord.",
     logoAlt: "Logo 1.6 Competitive",
   },
   download: {
@@ -441,7 +441,7 @@ const ru: CompetitiveCopy = {
     headlineTop: "Создавайте игру",
     headlineBottom: "вместе с нами.",
     description:
-      "Приведите своё сообщество и серверы в 1.6 Competitive или публикуйте оригинальные скины для игроков Counter-Strike 1.6. Узнайте о двух программах и свяжитесь с нами в Discord.",
+      "Приведите сообщество в игру или создавайте скины, музыкальные наборы и стикеры для игроков Counter-Strike 1.6. Узнайте о программах и свяжитесь с нами в Discord.",
     logoAlt: "Логотип 1.6 Competitive",
   },
   download: {
@@ -585,7 +585,7 @@ const vi: CompetitiveCopy = {
     headlineTop: "Xây dựng trò chơi",
     headlineBottom: "cùng chúng tôi.",
     description:
-      "Đưa cộng đồng và máy chủ của bạn vào 1.6 Competitive, hoặc phát hành skin Counter-Strike 1.6 nguyên bản cho người chơi. Khám phá cả hai chương trình và liên hệ qua Discord.",
+      "Đưa cộng đồng vào trò chơi hoặc tạo skin, bộ nhạc và sticker cho người chơi Counter-Strike 1.6. Khám phá chương trình và liên hệ qua Discord.",
     logoAlt: "Logo 1.6 Competitive",
   },
   download: {
@@ -729,7 +729,7 @@ const th: CompetitiveCopy = {
     headlineTop: "สร้างเกมนี้",
     headlineBottom: "ไปกับเรา.",
     description:
-      "นำชุมชนและเซิร์ฟเวอร์ของคุณเข้าสู่ 1.6 Competitive หรือเผยแพร่สกิน Counter-Strike 1.6 ที่สร้างเองให้ผู้เล่นใช้ ดูทั้งสองโปรแกรมและติดต่อเราทาง Discord",
+      "พาชุมชนของคุณเข้าสู่เกม หรือสร้างสกิน ชุดเพลง และสติกเกอร์สำหรับผู้เล่น Counter-Strike 1.6 ดูรายละเอียดโครงการและติดต่อเราทาง Discord",
     logoAlt: "โลโก้ 1.6 Competitive",
   },
   download: {
@@ -874,7 +874,7 @@ const tl: CompetitiveCopy = {
     headlineTop: "Buuin ang game",
     headlineBottom: "kasama namin.",
     description:
-      "Dalhin ang community at servers mo sa 1.6 Competitive, o mag-publish ng original Counter-Strike 1.6 skins para sa players. Tingnan ang dalawang programa at makipag-ugnayan sa Discord.",
+      "Dalhin ang community mo sa game, o gumawa ng skins, music kits, at stickers para sa Counter-Strike 1.6 players. Alamin ang mga programa at makipag-ugnayan sa Discord.",
     logoAlt: "1.6 Competitive logo",
   },
   download: {
@@ -1017,7 +1017,7 @@ const hi: CompetitiveCopy = {
     headlineTop: "गेम को बनाएँ",
     headlineBottom: "हमारे साथ।",
     description:
-      "अपने समुदाय और सर्वर को 1.6 Competitive में लाएँ, या खिलाड़ियों के लिए मौलिक Counter-Strike 1.6 स्किन प्रकाशित करें। दोनों कार्यक्रम देखें और Discord पर संपर्क करें।",
+      "अपने समुदाय को गेम में लाएँ या Counter-Strike 1.6 खिलाड़ियों के लिए स्किन, म्यूज़िक किट और स्टिकर बनाएँ। कार्यक्रम देखें और Discord पर संपर्क करें।",
     logoAlt: "1.6 Competitive का लोगो",
   },
   download: {
@@ -1161,7 +1161,7 @@ const ja: CompetitiveCopy = {
     headlineTop: "ゲームを",
     headlineBottom: "一緒につくろう。",
     description:
-      "コミュニティとサーバーを1.6 Competitiveに参加させるか、プレイヤー向けのオリジナルCounter-Strike 1.6スキンを公開できます。両プログラムを見て、Discordでご相談ください。",
+      "コミュニティをゲームに迎えたり、Counter-Strike 1.6のプレイヤー向けにスキン、ミュージックキット、ステッカーを制作したりできます。 プログラムを確認し、Discordでご相談ください。",
     logoAlt: "1.6 Competitiveロゴ",
   },
   download: {
@@ -1305,7 +1305,7 @@ const pt: CompetitiveCopy = {
     headlineTop: "Construa o jogo",
     headlineBottom: "com a gente.",
     description:
-      "Traga sua comunidade e seus servidores para o 1.6 Competitive ou publique skins originais de Counter-Strike 1.6 para os jogadores. Conheça os dois programas e fale conosco no Discord.",
+      "Traga sua comunidade para o jogo ou crie skins, kits de música e adesivos para jogadores de Counter-Strike 1.6. Conheça os programas e fale conosco no Discord.",
     logoAlt: "Logo do 1.6 Competitive",
   },
   download: {
