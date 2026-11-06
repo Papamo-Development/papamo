@@ -1,0 +1,29 @@
+@import "tailwindcss";
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/preset.css';
+
+.papamo-docs {
+  --color-fd-background: #0c0d10;
+  --color-fd-foreground: #ececf0;
+  --color-fd-primary: #b49aff;
+  --color-fd-primary-foreground: #100b1d;
+  --color-fd-card: #14151a;
+  --color-fd-muted: #1b1c23;
+  --color-fd-muted-foreground: #a4a5b1;
+  --color-fd-border: #2b2d36;
+  --color-fd-accent: #22202e;
+  --color-fd-accent-foreground: #ede4ff;
+  min-height: 100svh;
+  background: var(--color-fd-background);
+  color: var(--color-fd-foreground);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.65;
+}
+.papamo-docs *, [data-radix-popper-content-wrapper] *, [role='dialog'] * { border-radius: 0 !important; }
+.docs-wordmark { font-family: var(--font-rajdhani), sans-serif; font-size: 22px; font-weight: 700; letter-spacing: -.025em; }
+.docs-wordmark > span { color: #a4a5b1; font-size: 14px; letter-spacing: .08em; }
+.papamo-docs .prose { font-size: 15px; }
+.papamo-docs pre { font-size: 13px; }
+.papamo-docs :is(h1,h2,h3,h4) { font-family: var(--font-rajdhani), sans-serif; font-weight: 700; }
+.papamo-docs h1 { letter-spacing: -.035em; }
+.papamo-docs a:focus-visible { outline: 2px solid #b49aff; outline-offset: 3px; }

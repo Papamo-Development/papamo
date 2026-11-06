@@ -1,13 +1,17 @@
 import type { NextConfig } from "next";
+import { createMDX } from "fumadocs-mdx/next";
 
 const nextConfig: NextConfig = {
+  async rewrites() {
+    return [{ source: '/docs/:slug*.md', destination: '/llms.mdx/docs/:slug*/content.md' }];
+  },
   async redirects() {
     return [
-      // Seasonal campaign: remove this exact-match redirect to restore the original page.
+      // Consolidate seasonal links onto the permanent product URL.
       {
-        source: "/16competitive",
-        destination: "/16competitive/halloween2026",
-        permanent: false,
+        source: "/16competitive/halloween2026",
+        destination: "/16competitive",
+        permanent: true,
       },
       {
         source: "/1.6competitive",
@@ -18,4 +22,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default createMDX()(nextConfig);

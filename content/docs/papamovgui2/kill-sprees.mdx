@@ -1,0 +1,96 @@
+---
+title: "Enable kill sprees"
+description: "Enable automatic kill-spree cards on your own CS 1.6 partner server."
+---
+
+Yes—partner servers can send kill-spree cards through `papamovgui2.inc`. Use the example below to count actual server kills instead of the quickstart's `/cards` preview. Your server keeps its own gameplay rules; the native component only displays the result.
+
+## Before you start
+
+You need CS 1.6, AMX Mod X with **Fakemeta and Ham Sandwich** enabled, and players joining your server through a compatible Papamo managed partner session. Players must enable **in-game enhancements** and **kill cards** in their launcher settings.
+
+The approved client bundle must support `papamovgui2_v1`. This is source-ready integration work; the signed client release and in-game animation validation are still pending. An include or plugin cannot enable native cards on an older bundle, a stock client or a browser client. See [compatibility](/docs/papamovgui2/compatibility).
+
+Players may install the **web helper** instead of the full desktop app. The web helper prepares the approved native cosmetic/HUD module during the managed launch; they do not install a separate cosmetic helper. Follow [player installation](/docs/setup#players-install-the-web-helper-or-desktop-app). The same signed-release and session requirements apply.
+
+Kill sprees work independently of the native custom scoreboard. You do not need to replace your server's scoreboard or enable the 1.6 Competitive match mode.
+
+## Install the example
+
+1. Download [papamovgui2.inc](/downloads/papamovgui2.inc) into `cstrike/addons/amxmodx/scripting/include/`.
+2. Download [kill_sprees.sma](/downloads/kill_sprees.sma) into `cstrike/addons/amxmodx/scripting/`.
+3. Compile from that directory using your server's matching AMXX compiler:
+
+```sh
+./amxxpc kill_sprees.sma -iinclude -ocompiled/kill_sprees.amxx
+```
+
+On Windows, use `amxxpc.exe` instead of `./amxxpc`. Create `compiled/` first if needed. Copy the output into `cstrike/addons/amxmodx/plugins/` and add this line to `cstrike/addons/amxmodx/configs/plugins.ini`:
+
+```text
+kill_sprees.amxx
+```
+
+Restart the test server or change map, then check `amxx plugins` and `amxx modules`. The [setup guide](/docs/setup) covers installation and managed-session troubleshooting in more detail.
+
+## Choose team or FFA mode
+
+Add these settings to the server's AMXX `configs/amxx.cfg`, or set them in the server console for the current session:
+
+```text
+papamo_sprees_enabled 1
+papamo_sprees_ffa 0
+```
+
+| Setting | Behavior |
+| --- | --- |
+| `papamo_sprees_enabled 1` | Enable automatic snapshots; 0 disables and clears them |
+| `papamo_sprees_ffa 0` | Team mode: ignore teamkills; display up to five cards; clear on death, successful spawn and new round |
+| `papamo_sprees_ffa 1` | FFA mode: count same-team kills too; display up to sixteen cards; clear on death and successful spawn |
+
+`papamo_sprees_ffa` changes the card counter's interpretation only. Configure your actual deathmatch/FFA gameplay separately. Changing either setting clears existing sprees when the next event or one-second refresh observes it.
+
+The example counts ordinary `DeathMsg` kills, skips suicides/world kills, and uses grenade artwork for grenade kills. It requires the killer to remain alive; kills credited after the killer dies are not added to a new spree. Counts stop at the visible card limit. The renderer uses CT colors for CT players and the gold palette otherwise.
+
+## Test with a player
+
+Join through the managed partner connection flow, enable the client settings, and allow up to two seconds for the capability handshake. Get a real enemy kill: a card should appear. Get another without dying: the fan should grow. Die or respawn: it should clear. In team mode, also check round resets and that teamkills do not add cards.
+
+The plugin renews snapshots once per second with a three-second lifetime. Identical snapshots keep the cards visible without restarting the animation. If renewal stops, the cards expire automatically. No per-frame server traffic is needed.
+
+This guide does not claim the test has passed on your installed client. Validate your approved bundle on an isolated server before rollout.
+
+## Integrate your existing game mode
+
+If your mod has custom kill credit, respawn rules or teams, use its authoritative events instead of running a second counter alongside it:
+
+```c
+// plugin_init:
+papamovgui2_init();
+
+// Your confirmed round/life reset:
+papamovgui2_reset(id);
+
+// Your confirmed current state, renewed before the TTL expires:
+if (papamovgui2_available(id)) {
+    papamovgui2_kill_cards(id, count, ctColors, ffaMode, 0, grenadeMask, 3);
+}
+```
+
+Do not run the `/cards` preview or another card writer alongside the live counter. One plugin should own this component for each player. Remove duplicate `papamovgui2_init`/capability handlers when combining examples into one plugin.
+
+The example deliberately sends `ace = 0`. Five kills do not prove an ace on arbitrary server modes. Supply an ace position only when your own round rules confirm the required opponents and round context. See the [API limits](/docs/papamovgui2/api).
+
+## Troubleshooting and disabling
+
+| Symptom | Check |
+| --- | --- |
+| Nothing appears | Plugin loaded, Fakemeta/Ham Sandwich enabled, compatible signed bundle, managed partner session, assigned endpoint, live lease and both client preferences |
+| Preview works but real kills do not | Install the live example; ensure your mod emits standard death/spawn events or wire its custom events |
+| Same-team FFA kills do not count | Set `papamo_sprees_ffa 1` and confirm actual server FFA rules |
+| Cards flicker or reset unexpectedly | Remove competing preview/card writers; check your mod's spawn/round events |
+| Cards stop at five/sixteen | These are the component's supported team/FFA display limits |
+
+Set `papamo_sprees_enabled 0` to clear and stop the example. Remove `kill_sprees.amxx` from `plugins.ini` and restart/change map to uninstall it. Outstanding snapshots expire within three seconds if the plugin is unloaded abruptly.
+
+Capability handshakes are presentation hints, not anti-cheat or entitlement checks. Never use them to grant inventory, rank or trusted server permissions.

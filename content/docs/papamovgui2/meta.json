@@ -1,0 +1,12 @@
+{
+  "title": "PAPAMOVGUI2",
+  "pages": [
+    "index",
+    "quickstart",
+    "kill-sprees",
+    "api",
+    "scoreboard",
+    "architecture",
+    "compatibility"
+  ]
+}

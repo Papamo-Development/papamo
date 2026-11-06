@@ -64,6 +64,7 @@ export function SiteHeader({
       <nav aria-label={text.mainNavigationAriaLabel}>
         <Link href="/#releases">{text.releases}</Link>
         <Link href="/16competitive/programs">{text.programs}</Link>
+        <Link href="/docs">Docs</Link>
         {action}
       </nav>
     </header>
@@ -104,6 +105,7 @@ export function SiteFooter({
             </a>
           </>
         ) : null}
+        <Link href="/docs">Developer docs</Link>
         <Link href="/privacy">{text.privacy}</Link>
         <Link href="/terms">{text.terms}</Link>
         <Link href="/">papamo.dev <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.2} /></Link>
