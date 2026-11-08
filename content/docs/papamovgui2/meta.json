@@ -7,6 +7,7 @@
     "api",
     "scoreboard",
     "architecture",
-    "compatibility"
+    "compatibility",
+    "legacy-goldclient"
   ]
 }
