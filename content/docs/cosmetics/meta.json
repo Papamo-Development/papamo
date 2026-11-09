@@ -1,6 +1,7 @@
 {
   "title": "Cosmetics",
   "pages": [
-    "runtime-viewmodels"
+    "runtime-viewmodels",
+    "legacy-cs13"
   ]
 }
