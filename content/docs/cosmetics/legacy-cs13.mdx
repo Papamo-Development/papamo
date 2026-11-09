@@ -55,6 +55,12 @@ The initial VM fixture omitted `sprites/hud.txt` and the weapon sprite definitio
 
 The launcher already preserves these `.txt` resources when preparing its match folder. A regression check now explicitly covers `hud.txt` and `weapon_ak47.txt`. This was incomplete test-fixture data, not a sticker texture failure. Player configuration was not accessed or modified by the tooling.
 
+## Crosshair and Tab scoreboard
+
+The stock crosshair is visible on the tested AGC client, and holding Tab opens its native scoreboard. The same incomplete fixture also lacked `titles.txt` and the Valve VGUI text schemes; these resources belong to the original installation and are separate from the HUD sprite definitions.
+
+The custom crosshair and scoreboard module has a stricter legacy compatibility gate. It recognizes the inspected WON executable SHA-256 `525c1a32a520bbde8857e8dc3ed1e5bbc8b2ef5620bc6cdbcdbc72c34542bace`. The tested AGC executable is `b5f34ed4726d93a9c3d4b3d3eb60df5680f5ae888710f5461e54a462e1efd487`, so it keeps the stock HUD. Prior Wine rendering tests on the approved WON build do not establish native Windows support for this AGC executable. This release does not broaden that native-module compatibility gate.
+
 ## Other fixes in this release
 
 Custom-room settings no longer depend on the matchmaking WebSocket being connected. Existing map/mode selections remain saveable while the catalog is unavailable. Save operations show pending and completion feedback, and Legacy Mode has an explanatory tooltip.
