@@ -510,7 +510,7 @@ export default async function CompetitivePage({
         <Image src="/images/16competitive/five-player-lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
 
         <div className="product-hero__overlay" />
-        <SiteHeader
+        <SiteHeader githubUrl={null}
           copy={copy.chrome}
           action={<><LanguageSwitcher locale={locale} label={copy.language.label} /><a className="product-header-github" href="https://github.com/keenplify/16competitive-client" target="_blank" rel="noopener noreferrer" aria-label={copy.hero.viewSource}><span>GitHub</span><ArrowUpRight aria-hidden="true" size={16} /></a></>}
         />

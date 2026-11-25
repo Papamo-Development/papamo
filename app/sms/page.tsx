@@ -14,19 +14,20 @@ const downloads = [
 ];
 export const metadata: Metadata = {
   title: "pSMS downloads",
-  description: "Download Papamo SMS for Windows, macOS and Linux. Archive encrypted iPhone messages in SQLite and optionally sync between your own servers.",
+  description: "MIT-licensed message archiving for Windows, macOS and Linux. Use encrypted uploads, a REST API and sync webhooks to connect your own database.",
   alternates: { canonical: "/sms" },
-  openGraph: { title: "pSMS — Papamo Software", url: "/sms", description: "An encrypted SMS archive you can host yourself." },
+  openGraph: { title: "pSMS — Papamo Software", url: "/sms", description: "An open-source encrypted message archive with a REST API and sync webhooks." },
 };
 
 export default function SmsPage() {
   return <main className="sms-page">
-    <SiteHeader dark />
+    <SiteHeader dark githubUrl={repo} />
     <section className="shell sms-intro">
       <h1><Image src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" priority unoptimized /></h1>
       <div className="sms-intro-copy">
-        <h2>Your message archive.</h2>
-        <p>Save incoming iPhone messages to your own computer. The shortcut encrypts each message before sending it to your SQLite archive.</p>
+        <h2>Your open-source message archive.</h2>
+        <p>Archive encrypted messages on your own server. Connect your tools through the REST API, or send changes to your own database with a sync webhook.</p>
+        <p className="sms-platforms">iPhone Shortcuts available now. Android capture is coming next.</p>
         <div className="sms-actions"><a className="sms-primary" href="#downloads">Download pSMS <Download size={19} aria-hidden="true" /></a>
           <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
       </div>
@@ -46,7 +47,7 @@ export default function SmsPage() {
             <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
           </a>
         </li>)}</ul>
-        <div className="sms-links"><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo}>Source on GitHub</a><Link href="/docs/papamo-sms#sync-two-psms-archives">Sync two archives</Link></div>
+        <div className="sms-links"><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/blob/main/LICENSE"}>MIT license</a><Link href="/docs/papamo-sms#rest-api-and-webhooks">API and webhooks</Link><Link href="/docs/papamo-sms#sync-two-psms-archives">Sync two archives</Link></div>
       </div>
     </section>
     <SiteFooter />
