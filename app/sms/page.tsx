@@ -45,10 +45,10 @@ export default function SmsPage() {
           <a href={repo + "/releases/latest/download/psms-firefox.zip"}>Firefox ZIP <Download size={16} aria-hidden="true" /></a>
           <Link href="/docs/papamo-sms#browser-autofill">Extension setup <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
       </div>
-      <figure className="sms-code-example" aria-label="Example verification field with a suggestion from GLOBE">
-        <span>Verification code</span><div className="sms-code-slot" aria-hidden="true">— — — &nbsp; — — —</div>
-        <div className="sms-code-chip"><small>Autofill from GLOBE</small><strong>123 456</strong></div>
-      </figure>
+      <a className="sms-preview" href="/images/psms/browser-autofill.png"><Image src="/images/psms/browser-autofill.png" width={900} height={650} alt="A GLOBE SMS code suggested beside a verification field in Chrome" unoptimized /></a>
+    </section>
+    <section className="shell sms-gallery" aria-label="Desktop screenshots">
+      {[["desktop-inbox.png","The message inbox in dark mode"],["phone-setup.png","Connecting an iPhone in the setup wizard"]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={900} height={651} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
     </section>
     <section className="sms-download-band" aria-labelledby="downloads">
       <div className="shell sms-downloads">
