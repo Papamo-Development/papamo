@@ -35,7 +35,7 @@ export default function SmsPage() {
         <p>Keep your messages encrypted on your own server. Fill verification codes in Chrome or Firefox with a click, and connect your tools through the API and webhooks.</p>
         <p className="sms-platforms">iPhone Shortcuts available now. Android capture is coming next.</p>
         <div className="sms-actions"><DownloadButton className="sms-primary" fallback="#downloads" />
-          <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
+          <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><Link href="/login">Sign in</Link></div>
       </div>
     </section>
     <section className="shell sms-autofill" aria-labelledby="autofill">

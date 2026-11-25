@@ -41,7 +41,7 @@ export default function Home() {
           <h1><em>Papamo</em><br />software.</h1>
           <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pSMS.</p>
           <div className="home-hero__actions">
-            <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
+            <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link><Link className="button button--light" href="/login">Papamo account</Link>
             <DownloadButton className="button button--ghost" />
           </div>
         </div>

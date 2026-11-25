@@ -1,0 +1,62 @@
+.identity-shell {
+  min-height: 100svh;
+  background: #111d21;
+  color: #f0eddf;
+  padding: clamp(20px, 5vw, 70px);
+  font-family: var(--font-rajdhani), system-ui, sans-serif;
+}
+.identity-shell header {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.identity-shell section {
+  max-width: 27rem;
+  margin: clamp(2rem, 8vh, 7rem) auto;
+}
+.identity-shell h1 {
+  font-size: clamp(2.35rem, 6vw, 3.25rem);
+  line-height: 1.04;
+}
+.identity-shell p {
+  margin: 1rem 0;
+  color: #ced4ce;
+}
+.identity-shell form,
+.provider-row {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1.5rem 0;
+}
+.identity-shell label {
+  display: grid;
+  gap: 0.35rem;
+}
+.identity-shell input,
+.identity-shell button {
+  font: inherit;
+  padding: 0.65rem 1rem;
+  border: 1px solid #829191;
+  color: inherit;
+  background: #1c2c30;
+}
+.identity-shell button {
+  cursor: pointer;
+  font-weight: 650;
+}
+.identity-shell button:disabled {
+  opacity: 0.6;
+}
+.identity-shell .identity-primary {
+  background: #bef147;
+  color: #101d20;
+}
+.identity-shell .identity-link {
+  border: 0;
+  background: transparent;
+  text-decoration: underline;
+}
+.identity-shell button:focus-visible,
+.identity-shell input:focus-visible {
+  outline: 2px solid #c0f544;
+  outline-offset: 3px;
+}

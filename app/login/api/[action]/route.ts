@@ -1,0 +1,168 @@
+import { NextRequest, NextResponse } from "next/server";
+import {
+  identity,
+  archive,
+  remote,
+  seal,
+  unseal,
+  sessionCookie,
+  attemptCookie,
+  productCookie,
+  cookieOptions,
+} from "../../service";
+function reply(data: object, status = 200) {
+  return NextResponse.json(data, {
+    status,
+    headers: { "Cache-Control": "private, no-store" },
+  });
+}
+export async function POST(
+  req: NextRequest,
+  ctx: RouteContext<"/login/api/[action]">,
+) {
+  if (
+    req.headers.get("origin") !== req.nextUrl.origin ||
+    !req.headers.get("content-type")?.startsWith("application/json")
+  )
+    return reply({ error: "Request origin rejected." }, 403);
+  const { action } = await ctx.params;
+  const session = unseal("session", req.cookies.get(sessionCookie)?.value),
+    attempt = unseal("attempt", req.cookies.get(attemptCookie)?.value);
+  try {
+    const data = await req.json();
+    if (action === "logout") {
+      if (session) {
+        const r = await remote(identity + "/auth/logout", session, {});
+        if (!r.ok && r.status !== 401)
+          return reply({ error: "Could not sign out. Try again." }, 503);
+      }
+      const product = req.cookies.get(productCookie)?.value;
+      if (product)
+        await remote(
+          archive + "/auth/session",
+          product,
+          undefined,
+          "DELETE",
+        ).catch(() => null);
+      const out = reply({ ok: true });
+      for (const name of [sessionCookie, productCookie, attemptCookie])
+        out.cookies.delete(name);
+      return out;
+    }
+    if (action === "archive" || action === "game") {
+      if (!session) return reply({ error: "Sign in again." }, 401);
+      const check = await remote(identity + "/auth/session", session);
+      if (!check.ok)
+        return reply(
+          { error: "Your session could not be verified." },
+          check.status,
+        );
+      if (action === "game") {
+        const r = await remote(identity + "/auth/web-handoff", session, {});
+        if (!r.ok)
+          return reply({ error: "Could not open 1.6 Competitive." }, 503);
+        const url = new URL("/pwa/", identity);
+        url.searchParams.set("handoff", (await r.json()).token);
+        return reply({ url: url.href });
+      }
+      const { player } = await check.json();
+      const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
+      if (!key) return reply({ error: "The archive is unavailable." }, 503);
+      let token = req.cookies.get(productCookie)?.value;
+      let me = token ? await remote(archive + "/me", token) : null;
+      if (!me || me.status === 401) {
+        const r = await remote(archive + "/auth/exchange", key, {
+          subject: player.id,
+          username: player.username,
+        });
+        if (!r.ok)
+          return reply({ error: "Could not connect your archive." }, 503);
+        token = (await r.json()).token;
+        me = await remote(archive + "/me", token);
+      }
+      if (!me.ok || !token)
+        return reply({ error: "Could not load your archive." }, 503);
+      const usage = await me.json();
+      const out = reply({ used: usage.used, limit: usage.limit });
+      out.cookies.set(productCookie, token, {
+        ...cookieOptions,
+        maxAge: 86400,
+      });
+      return out;
+    }
+    if (action === "start") {
+      if (!["google", "discord"].includes(data.provider))
+        return reply({ error: "Unknown provider." }, 400);
+      const r = await remote(identity + "/auth/social/start", undefined, {
+        provider: data.provider,
+        client: "web",
+      });
+      if (!r.ok) return reply({ error: "Sign-in provider unavailable." }, 503);
+      const s = await r.json();
+      if (new URL(s.authorizationUrl).protocol !== "https:")
+        return reply({ error: "Invalid provider URL." }, 502);
+      const out = reply({ url: s.authorizationUrl });
+      out.cookies.set(attemptCookie, seal("attempt", s.pollToken), {
+        ...cookieOptions,
+        maxAge: 600,
+      });
+      return out;
+    }
+    let r: Response;
+    if (action === "login" || action === "register") {
+      r = await remote(identity + "/auth/" + action, undefined, {
+        username: data.username,
+        password: data.password,
+        ...(action === "register" && data.email ? { email: data.email } : {}),
+      });
+    } else if (["poll", "email", "password"].includes(action)) {
+      if (!attempt)
+        return reply({ error: "Sign-in expired. Start again." }, 401);
+      const step = action === "poll" ? "complete" : "complete-" + action;
+      r = await remote(identity + "/auth/social/" + step, undefined, {
+        pollToken: attempt,
+        ...(action === "poll" ? {} : { [action]: data[action] }),
+      });
+      if (r.ok && action === "email") return reply({ pending: true });
+      if (r.status === 202) {
+        const state = await r.json();
+        return reply({
+          pending: true,
+          requiresPassword: !!state.requiresPassword,
+          requiresEmail: !!state.requiresEmail,
+        });
+      }
+    } else return reply({ error: "Unknown action." }, 404);
+    if (!r.ok) {
+      const error = await r.json().catch(() => ({}));
+      return reply(
+        {
+          error:
+            typeof error.message === "string"
+              ? error.message
+              : "Sign-in failed. Check your details and try again.",
+        },
+        r.status,
+      );
+    }
+    const result = await r.json();
+    if (typeof result.token !== "string" || !result.player?.id)
+      return reply({ error: "Unable to verify the sign-in." }, 502);
+    const out = reply({ ok: true });
+    out.cookies.delete(attemptCookie);
+    out.cookies.delete(productCookie);
+    out.cookies.set(sessionCookie, seal("session", result.token), {
+      ...cookieOptions,
+      expires: new Date(result.expiresAt),
+    });
+    return out;
+  } catch {
+    return reply(
+      {
+        error:
+          "The account service could not complete this request. Please try again.",
+      },
+      503,
+    );
+  }
+}
