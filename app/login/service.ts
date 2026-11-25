@@ -30,7 +30,7 @@ export function remote(
 }
 import { createHmac, timingSafeEqual } from "node:crypto";
 export function seal(kind: string, value: string) {
-  const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
+  const key = process.env.PAPAMO_SESSION_SIGNING_KEY?.trim();
   if (!key) throw new Error("Identity service is unavailable.");
   const signature = createHmac("sha256", key)
     .update("papamo-cookie-v1:" + kind + ":" + value)
