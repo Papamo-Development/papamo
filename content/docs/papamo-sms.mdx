@@ -24,7 +24,8 @@ pSMS is [open source under the MIT license](https://github.com/keenplify/psms/bl
 The Actions shortcut encrypts the actual sender and text together. The daemon validates the envelope and saves ciphertext. Only share the personalized shortcut with the archive owner, since its holder can extract the key. OpenPGP integrations can submit an armored encrypted message through the same API. They require a compatible shortcut and recipient key. Use your PGP app to decrypt an OpenPGP message copied from the dashboard.
 
 Run `psms --help` for command discovery. The daemon creates credentials on first launch. Environment-configured deployments can supply their own credentials.
-
+
+
 ## Sync two pSMS archives
 
 Use sync if you want a second computer to hold a readable copy of encrypted messages from your first one. Both computers need pSMS. Choose one as the receiver and keep receiving phones pointed at their original archive. Your phone continues saving locally even when the receiver is offline.
@@ -38,17 +39,22 @@ Use sync if you want a second computer to hold a readable copy of encrypted mess
 
 3. On the **sender**, run `psms sync connect home.pairing.json`. On each computer, restart the running instance with `psms stop` followed by `psms init`. For a system service, restart that service instead. Use the same OS account and database path used by your running instance for all commands. Store pairing files in a private directory.
 4. Run `psms sync status` on the sender to see its pending message count. The first pass includes previously saved encrypted messages. Existing plaintext bodies are excluded.
-5. On the receiver, set a dedicated `PAPAMO_REPLICA_READ_TOKEN` of at least 32 characters on the receiver, restart it, and use that token with `GET /v1/replicas/home/messages` to read the replica. The usual limit and cursor pagination parameters apply. Stars and deletions originate on the source. The native inbox shows the local archive.
+5. On the receiver, set a dedicated `PSMS_REPLICA_READ_TOKEN` of at least 32 characters on the receiver, restart it, and use that token with `GET /v1/replicas/home/messages` to read the replica. The usual limit and cursor pagination parameters apply. Stars and deletions originate on the source. The native inbox shows the local archive.
 
 ### When data moves
 
-Every 12 hours, the sender checks whether the machines have capacity. Each must have at least 192 MiB available. On Linux the one-minute load average must be below 0.65 per available CPU. On Windows and macOS measured CPU use must be below 65%. A deferral or failed request leaves changes on disk and retries after five minutes. Each batch carries up to eight messages, with a one-second pause between batches. Empty queues send no network requests. Set `PAPAMO_SYNC_INTERVAL_SECONDS` on the sending service to change the schedule (43200 by default).
+In Settings, use **Sync timing** to choose the server default, one hour, six hours, twelve hours or daily. This preference overrides the environment setting.
 
-Each regional save and queue update commits together. Multiple edits to a queued message collapse into its latest state. The receiver records revisions so a late retry cannot undo a newer edit or restore a deleted message. Replication can lag beyond 12 hours under sustained load or outages. It copies deletions too. Keep independent backups for point-in-time recovery.
+Every 6 hours by default, the sender checks whether the machines have capacity. Each must have at least 192 MiB available. On Linux the one-minute load average must be below 0.65 per available CPU. On Windows and macOS measured CPU use must be below 65%. A deferral or failed request leaves changes on disk and retries after five minutes. Each batch carries up to eight messages, with a one-second pause between batches. Empty queues send no network requests. Set `PSMS_SYNC_INTERVAL_SECONDS` on the sending service to change the schedule (21600 by default).
 
-For several computers, repeat pairing with a different source name per archive. Restore the source database and its pairing configuration together. After rolling a source back to an old backup, pair a fresh source identity to avoid replaying older revision numbers into an existing replica. To revoke a source, remove its entry in the receiver's private `ARCHIVE.sync-peers` directory and restart the receiver.
-
-
+Each regional save and queue update commits together. Multiple edits to a queued message collapse into its latest state. The receiver records revisions so a late retry cannot undo a newer edit or restore a deleted message. Replication can lag beyond the selected interval under sustained load or outages. It copies deletions too. Keep independent backups for point-in-time recovery.
+
+For several computers, repeat pairing with a different source name per archive. Restore the source database and its pairing configuration together. After rolling a source back to an old backup, pair a fresh source identity to avoid replaying older revision numbers into an existing replica. To revoke a source, remove its entry in the receiver's private `ARCHIVE.sync-peers` directory and restart the receiver.
+
+
+
+
+
 ## REST API and webhooks
 
 pSMS ships under the [MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). SQLite is bundled for local saves and the durable sync queue. Your own software can read or write through the REST API. A compatible outbound webhook receiver can persist encrypted records in PostgreSQL, MySQL, a document store, or another database. You supply the receiver and its database driver.
@@ -82,8 +88,10 @@ Send the credential as an `Authorization: Bearer …` header. A new upload retur
 ]
 ```
 
-The webhook delivers the latest state of changed messages on the sync schedule. Several edits before delivery may coalesce. For an immediate view of a new upload, query the originating archive through its REST API.
-
+The webhook delivers the latest state of changed messages on the sync schedule. Several edits before delivery may coalesce. For an immediate view of a new upload, query the originating archive through its REST API.
+
+
+
 
 ## Contacts, access tokens and webhooks
 
