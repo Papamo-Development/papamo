@@ -21,13 +21,13 @@ const rajdhani = localFont({
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: "Papamo Games | Indie Games & Software from the Philippines", template: "%s — Papamo Games" },
+  title: { default: "Papamo Software | Indie Games & Software from the Philippines", template: "%s — Papamo Software" },
   description:
-    "Papamo is an independent Philippine studio building games and software, including 1.6 Competitive: Counter-Strike 1.6 matchmaking for web, Windows, and Linux.",
+    "Papamo Software builds pSMS, a self-hosted message archive, and 1.6 Competitive, a Counter-Strike matchmaking platform.",
   alternates: { canonical: "/" },
   openGraph: {
-    title: "Papamo Games | Indie Games & Software from the Philippines",
-    description: "Papamo is an independent Philippine studio building games and software, including 1.6 Competitive for web, Windows, and Linux.",
+    title: "Papamo Software | Indie Games & Software from the Philippines",
+    description: "Explore pSMS and 1.6 Competitive from Papamo Software in the Philippines.",
     url: SITE_URL,
     images: ["/images/papamo-hero.webp"],
   },

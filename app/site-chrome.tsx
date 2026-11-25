@@ -14,11 +14,11 @@ export type SiteChromeCopy = {
 };
 
 const defaultCopy: Required<SiteChromeCopy> = {
-  homeAriaLabel: "Papamo Games home",
+  homeAriaLabel: "Papamo Software home",
   mainNavigationAriaLabel: "Main navigation",
   releases: "Releases",
   programs: "Programs",
-  softwareBy: "Papamo Games · Papamo Software",
+  softwareBy: "Papamo Software",
   privacy: "Privacy Policy",
   terms: "Terms & Conditions",
   valveNotice:
@@ -42,7 +42,7 @@ export function Wordmark({
       href="/"
       aria-label={homeAriaLabel}
     >
-      <span>PAPA</span><span>MO</span><span className="wordmark__games">GAMES</span>
+      <span>PAPA</span><span>MO</span><span className="wordmark__games">SOFTWARE</span>
     </Link>
   );
 }
@@ -86,6 +86,7 @@ export function SiteFooter({
       <p>{text.softwareBy}<br /><Link href="/">papamo.dev</Link></p>
       <div className="site-footer__links">
         <Link href="/16competitive">1.6 Competitive</Link>
+        <Link href="/sms">pSMS</Link>
         <Link href="/16competitive/programs">{text.programs}</Link>
         {showValveNotice ? (
           <>

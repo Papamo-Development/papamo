@@ -63,3 +63,20 @@
 .neo-product .skin-creators { border-top:4px solid var(--neo-orange); }
 @media(max-width:900px) { .home-programs__heading { align-items:start; flex-direction:column; } .neo-product .product-hero h1 { font-size:clamp(52px,8.5vw,90px); } }
 @media(max-width:600px) { .neo-home .home-hero { min-height:700px; } .neo-home .home-hero h1 { font-size:clamp(54px,15vw,84px); } .home-hero__actions { width:100%; flex-direction:column; } .home-hero__actions .button { width:100%; } .home-hero__edge { display:none; } .home-programs__grid { grid-template-columns:1fr; } .home-programs__item { min-height:180px; } .neo-product .product-hero h1 { font-size:clamp(43px,11vw,64px); } .neo-product .product-section-nav { gap:8px; } .neo-product .product-section-nav a { font-size:12px; } .site-header { gap:8px; } .site-header .wordmark,.site-header .wordmark__games { font-size:16px; } .site-header nav { gap:8px; } .site-header nav>a[href="/16competitive/programs"] { display:none; } .site-header .product-language { height:38px; padding-inline:7px; } .site-header .product-language select { width:76px; max-width:76px; font-size:12px; text-overflow:ellipsis; } .site-header .product-header-github { padding:0 8px; height:38px; } .site-header .product-header-github span { display:none; } }
+
+.sms-page {background:#ece9da;color:#0b1518;}
+.sms-intro {padding-block:clamp(48px,8vw,112px);display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:32px;}
+.sms-intro h1,.sms-release h3 {margin:0;font-weight:700;letter-spacing:-.055em;line-height:.88;}
+.sms-intro h1 {font-size:clamp(84px,16vw,220px);}
+.sms-intro h2,.sms-downloads h2 {font-size:clamp(32px,4vw,58px);line-height:1;margin:0;}
+.sms-intro p,.sms-downloads p,.sms-release p {font-size:20px;max-width:60ch;line-height:1.45;}
+.sms-downloads {padding-block:30px 80px;border-top:3px solid currentColor;}
+.sms-downloads ul {padding:0;margin-block:24px;list-style:none;border-top:1px solid;}
+.sms-downloads li a,.sms-release {display:flex;align-items:center;justify-content:space-between;gap:1rem;}
+.sms-downloads li a {font-size:20px;padding:14px 6px;border-bottom:1px solid;}
+.sms-downloads li a:hover,.sms-downloads li a:focus-visible {background:#b9f241;}
+.sms-downloads strong {display:inline-block;min-width:7rem;}
+.sms-links {display:flex;flex-wrap:wrap;gap:20px;text-decoration:underline;}
+.sms-release {margin-top:24px;padding:clamp(24px,4vw,56px);background:#b9f241;color:#0b1518;border:3px solid;}
+.sms-release h3 {font-size:60px;}
+@media(max-width:650px){.sms-intro {grid-template-columns:1fr;}.sms-release {align-items:flex-start;flex-direction:column;}.neo-home .home-hero h1{font-size:clamp(44px,13vw,78px);}}

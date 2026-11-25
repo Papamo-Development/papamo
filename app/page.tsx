@@ -13,14 +13,13 @@ const structuredData = {
       "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: "Papamo Software",
-      alternateName: "Papamo Games",
       url: SITE_URL,
       description: "Independent games and software studio based in the Philippines.",
     },
     {
       "@type": "WebSite",
       "@id": `${SITE_URL}/#website`,
-      name: "Papamo Games",
+      name: "Papamo Software",
       url: SITE_URL,
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en",
@@ -38,11 +37,11 @@ export default function Home() {
         <SiteHeader />
         <div className="home-hero__content shell">
           <div className="home-hero__edition" aria-hidden="true">INDEPENDENT STUDIO / PHILIPPINES</div>
-          <h1><em>Papamo</em><br />games.</h1>
-          <p className="hero-deck">We build games and software we want to exist. Start with Counter-Strike 1.6, rebuilt for competition.</p>
+          <h1><em>Papamo</em><br />software.</h1>
+          <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pSMS.</p>
           <div className="home-hero__actions">
             <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
-            <Link className="button button--ghost" href="#releases">Explore the studio <Arrow /></Link>
+            <Link className="button button--ghost" href="/sms">Get pSMS <Arrow /></Link>
           </div>
         </div>
         <div className="home-hero__edge" aria-hidden="true">PAPAMO / EST. PHILIPPINES</div>
@@ -81,6 +80,7 @@ export default function Home() {
             <span className="text-link">View 1.6 Competitive <Arrow /></span>
           </div>
         </Link>
+        <Link className="sms-release shell" href="/sms"><div><h3>pSMS</h3><p>A private message archive for your own computer or server.</p></div><span className="text-link">Download pSMS <Arrow /></span></Link>
       </section>
 
       <section className="manifesto">
