@@ -9,7 +9,6 @@ const repo = "https://github.com/keenplify/psms";
 const downloads = [
   ["Windows", "64-bit installer", "windows-x64-setup.exe"],
   ["Windows", "Portable ZIP", "windows-x64.zip"],
-  ["macOS", "Apple silicon", "macos-arm64.tar.gz"],
   ["macOS", "Intel", "macos-intel.tar.gz"],
   ["Linux", "x86-64 · DEB", "linux-x64.deb"],
   ["Linux", "x86-64 · RPM", "linux-x64.rpm"],
