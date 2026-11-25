@@ -128,10 +128,12 @@ export default function Login({
                 act(async () => {
                   const v = await call("archive");
                   setUsage(
-                    v.used +
-                      " of " +
-                      v.limit.toLocaleString() +
-                      " messages stored",
+                    v.limit === null
+                      ? v.used.toLocaleString() + " messages stored · Unlimited"
+                      : v.used.toLocaleString() +
+                          " of " +
+                          v.limit.toLocaleString() +
+                          " messages stored",
                   );
                 })
               }
