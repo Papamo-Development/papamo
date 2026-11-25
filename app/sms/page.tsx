@@ -65,7 +65,7 @@ export default function SmsPage() {
             <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
           </a>
         </li>)}</ul>
-        <div className="sms-links"><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/blob/main/LICENSE"}>MIT license</a><Link href="/docs/papamo-sms#rest-api-and-webhooks">API and webhooks</Link><Link href="/docs/papamo-sms#sync-two-psms-archives">Sync two archives</Link></div>
+        <div className="sms-links"><Link href="/docs/papamo-sms#choose-archive-storage">Database setup</Link><Link href="/docs/papamo-sms#connect-claude-or-codex-through-mcp">Connect Claude or Codex</Link><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/blob/main/LICENSE"}>MIT license</a><Link href="/docs/papamo-sms#rest-api-and-webhooks">API and webhooks</Link><Link href="/docs/papamo-sms#sync-two-psms-archives">Sync two archives</Link></div>
       </div>
     </section>
     <SiteFooter />
