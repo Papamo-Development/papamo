@@ -80,3 +80,33 @@
 .sms-release {margin-top:24px;padding:clamp(24px,4vw,56px);background:#b9f241;color:#0b1518;border:3px solid;}
 .sms-release h3 {font-size:60px;}
 @media(max-width:650px){.sms-intro {grid-template-columns:1fr;}.sms-release {align-items:flex-start;flex-direction:column;}.neo-home .home-hero h1{font-size:clamp(44px,13vw,78px);}}
+
+.wordmark {transform:none;}
+.studio-signature {display:block;width:150px;height:38px;background:currentColor;mask:url("/images/papamo/logo.svg") center/contain no-repeat;}
+.sms-intro {grid-template-columns:1.06fr 1fr;gap:clamp(32px,7vw,128px);padding-block:clamp(70px,9vw,145px);}
+.sms-intro h1 {max-width:560px;}
+.sms-intro h1 img {display:block;width:100%;height:auto;}
+.sms-intro-copy {max-width:550px;}
+.sms-intro h2 {font-size:clamp(36px,4vw,64px);letter-spacing:-.035em;text-wrap:balance;}
+.sms-intro p {margin:16px 0 22px;}
+.sms-actions,.sms-actions a {display:flex;align-items:center;gap:10px;}
+.sms-actions {gap:24px;flex-wrap:wrap;}
+.sms-actions a {font-size:18px;font-weight:700;text-underline-offset:4px;}
+.sms-actions .sms-primary {padding:12px 18px;color:#101d22;background:#b9f241;border:2px solid #101d22;box-shadow:3px 3px #101d22;text-decoration:none;}
+.sms-primary:hover {transform:translateY(-2px);}
+.sms-download-band {background:#101d22;color:#f4f2e5;}
+.sms-downloads {border:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);column-gap:clamp(25px,6vw,96px);padding-block:clamp(35px,5vw,80px);}
+.sms-downloads h2 {font-weight:700;letter-spacing:-.035em;scroll-margin:30px;}
+.sms-install p {max-width:34ch;line-height:1.4;}
+.sms-install summary {cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-size:18px;min-height:44px;}
+.sms-install pre {color:#b9f241;font-size:20px;}
+.sms-downloads ul {margin:0;border-color:#76807c;}
+.sms-downloads li a {display:grid;grid-template-columns:1fr 1fr auto;gap:14px;padding:14px 10px;border-color:#53605f;}
+.sms-downloads li a strong {font-size:24px;line-height:1.1;}
+.sms-downloads li a span {font-size:17px;}
+.sms-downloads li a svg {color:#b9f241;}
+.sms-downloads li a:is(:hover,:focus-visible),.sms-downloads li a:is(:hover,:focus-visible) svg {color:#101d22;}
+.sms-links {grid-column:1/-1;margin-top:30px;gap:8px 24px;}
+.sms-links a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;}
+.sms-page :focus-visible {outline:3px solid #55c9ee;outline-offset:3px;}
+@media(max-width:700px){.studio-signature{width:113px;height:31px;}.sms-intro,.sms-downloads{grid-template-columns:minmax(0,1fr);}.sms-intro{gap:32px;padding-block:45px;}.sms-intro h1{width:min(82%,400px);}.sms-downloads ul{margin-top:24px;}.sms-links{margin-top:20px;}.sms-actions{gap:18px;}}

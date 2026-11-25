@@ -42,7 +42,7 @@ export function Wordmark({
       href="/"
       aria-label={homeAriaLabel}
     >
-      <span>PAPA</span><span>MO</span><span className="wordmark__games">SOFTWARE</span>
+      <span className="studio-signature" aria-hidden="true" />
     </Link>
   );
 }
