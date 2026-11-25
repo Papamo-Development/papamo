@@ -14,17 +14,17 @@ On Windows, right-click **pSMS** in the notification area. **Open** shows your m
 pSMS is [open source under the MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). The HTTP API accepts compatible encrypted uploads from any client. iPhone Shortcuts is the available capture integration. Android capture is planned.
 
 1. Configure a public HTTPS address that reaches the HTTP address shown by `psms status`. An outbound tunnel works behind CGNAT. With cloudflared installed, `psms tunnel quick` is suitable for a temporary test. Use `psms tunnel cloudflare --help` for a persistent named tunnel.
-2. Install Actions on the receiving iPhone. On your trusted computer run `psms onboard --endpoint https://YOUR-HOST/v1/messages --output private-pairing`. This prepares the shortcut with its upload token and a separate archive key. Store the recovery key privately.
+2. Install Actions on the receiving iPhone. In the desktop app choose **Settings → Phone setup** and follow the four steps, or on your trusted computer run `psms onboard --endpoint https://YOUR-HOST/v1/messages --output private-pairing`. This prepares the shortcut with its upload token and a separate archive key. Store the recovery key privately.
 3. On a Mac, sign the generated shortcut with `shortcuts sign --mode anyone --input pSMS_Encrypted.shortcut --output pSMS_Ready.shortcut`. Open the signed copy on your phone. Keep personalized downloads private.
 4. On iOS 27, enable the Message automation on the receiving iPhone. The supplied trigger matches incoming text containing a space. After sync from a Mac you still need to enable it on the iPhone.
-5. Receive **pSMS test one**. Open the dashboard, refresh, enter the archive key and choose **Decrypt Actions message**. Test another incoming text while the phone is locked and check the dashboard before unlocking.
+5. Receive **pSMS test one**. Open the inbox, choose **Unlock archive**, and enter the recovery key. Test another incoming text while the phone is locked and check the dashboard before unlocking.
 
 ## Encryption and access
 
 The Actions shortcut encrypts the actual sender and text together. The daemon validates the envelope and saves ciphertext. Only share the personalized shortcut with the archive owner, since its holder can extract the key. OpenPGP integrations can submit an armored encrypted message through the same API. They require a compatible shortcut and recipient key. Use your PGP app to decrypt an OpenPGP message copied from the dashboard.
 
 Run `psms --help` for command discovery. The daemon creates credentials on first launch. Environment-configured deployments can supply their own credentials.
-
+
 ## Sync two pSMS archives
 
 Use sync if you want a second computer to hold a readable copy of encrypted messages from your first one. Both computers need pSMS. Choose one as the receiver and keep receiving phones pointed at their original archive. Your phone continues saving locally even when the receiver is offline.
@@ -38,7 +38,7 @@ Use sync if you want a second computer to hold a readable copy of encrypted mess
 
 3. On the **sender**, run `psms sync connect home.pairing.json`. On each computer, restart the running instance with `psms stop` followed by `psms init`. For a system service, restart that service instead. Use the same OS account and database path used by your running instance for all commands. Store pairing files in a private directory.
 4. Run `psms sync status` on the sender to see its pending message count. The first pass includes previously saved encrypted messages. Existing plaintext bodies are excluded.
-5. On the receiver, use the owner's bearer token with `GET /v1/replicas/home/messages` to read the replica. The usual limit and cursor pagination parameters apply. Stars and deletions originate on the source. The native inbox shows the local archive.
+5. On the receiver, set a dedicated `PAPAMO_REPLICA_READ_TOKEN` of at least 32 characters on the receiver, restart it, and use that token with `GET /v1/replicas/home/messages` to read the replica. The usual limit and cursor pagination parameters apply. Stars and deletions originate on the source. The native inbox shows the local archive.
 
 ### When data moves
 
@@ -46,9 +46,9 @@ Every 12 hours, the sender checks whether the machines have capacity. Each must 
 
 Each regional save and queue update commits together. Multiple edits to a queued message collapse into its latest state. The receiver records revisions so a late retry cannot undo a newer edit or restore a deleted message. Replication can lag beyond 12 hours under sustained load or outages. It copies deletions too. Keep independent backups for point-in-time recovery.
 
-For several computers, repeat pairing with a different source name per archive. Restore the source database and its pairing configuration together. After rolling a source back to an old backup, pair a fresh source identity to avoid replaying older revision numbers into an existing replica. To revoke a source, remove its entry in the receiver's private `ARCHIVE.sync-peers` directory and restart the receiver.
-
-
+For several computers, repeat pairing with a different source name per archive. Restore the source database and its pairing configuration together. After rolling a source back to an old backup, pair a fresh source identity to avoid replaying older revision numbers into an existing replica. To revoke a source, remove its entry in the receiver's private `ARCHIVE.sync-peers` directory and restart the receiver.
+
+
 ## REST API and webhooks
 
 pSMS ships under the [MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). SQLite is bundled for local saves and the durable sync queue. Your own software can read or write through the REST API. A compatible outbound webhook receiver can persist encrypted records in PostgreSQL, MySQL, a document store, or another database. You supply the receiver and its database driver.
@@ -82,5 +82,23 @@ Send the credential as an `Authorization: Bearer …` header. A new upload retur
 ]
 ```
 
-The webhook delivers the latest state of changed messages on the sync schedule. Several edits before delivery may coalesce. For an immediate view of a new upload, query the originating archive through its REST API.
+The webhook delivers the latest state of changed messages on the sync schedule. Several edits before delivery may coalesce. For an immediate view of a new upload, query the originating archive through its REST API.
+
 
+## Contacts, access tokens and webhooks
+
+Use a separate archive database and credentials for each recipient. The new encrypted shortcut attaches a private contact ID. The sender and body remain inside the encrypted envelope. Repeat senders are recognizable within a shortcut key. A new key starts a new contact index. Older encrypted uploads without an ID remain readable and do not create a contact.
+
+To search, run `psms contact-id --key-file archive-recovery-key.txt` on the owner's device and enter the exact sender tag or phone number. Use the resulting ID with `GET /v1/contacts?contact_id=ID`. Owner routes also include `GET /v1/contacts/ID?include=messages` and `GET /v1/contacts/ID/messages`. Expansion includes up to five encrypted messages per contact. Follow the returned cursor on the messages endpoint for more.
+
+In desktop Settings, create an Owner API token or a Browser autofill token, choose an expiration and click **Copy token**. Rotation replaces the selected token immediately. Revocation disables it. Existing installation administrator credentials remain separately managed. Browser tokens can only fetch recent encrypted Actions envelopes. Use separate tokens per webhook destination. Event delivery credentials must be available to the sending daemon, so protect archive files and backups.
+
+Create HTTPS destinations under Settings, or use `POST /v1/webhooks` with an owner bearer token and a JSON object containing `url`. List with GET, rotate with `POST /v1/webhooks/ID/rotate`, and remove with `DELETE /v1/webhooks/ID`. Creation and rotation return the new token once. Each destination receives a JSON object with delivery_id, event and message_id. Handle repeated deliveries idempotently. Message content and sender names are excluded.
+
+## Browser autofill
+
+Download the Chrome or Firefox extension ZIP from this release. For Chrome, unzip it, open chrome://extensions, enable Developer mode, and choose Load unpacked. For Firefox testing, open about:debugging, choose This Firefox and Load Temporary Add-on, and select the ZIP. Firefox temporary installation lasts until the browser restarts.
+
+Open the extension to detect pSMS on the default local port or enter the full API address for a custom port or HTTPS server. Enter a **Browser autofill** token from pSMS Settings and the private Actions recovery key. They stay in extension session storage until you lock or restart the browser. Enable autofill individually on each sign-in site.
+
+Focus the verification-code field. A recent SMS ending in a line such as `@example.com #123456` can show **Autofill from GLOBE** and **123 456**. Click the suggestion to fill the field. The extension decrypts on this device, verifies the exact HTTPS hostname and ignores unbound SMS and messages over five minutes old. The sender label comes from the message and does not certify the sender.

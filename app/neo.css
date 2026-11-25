@@ -111,3 +111,13 @@
 .sms-page :focus-visible {outline:3px solid #55c9ee;outline-offset:3px;}
 @media(max-width:700px){.studio-signature{width:113px;height:31px;}.sms-intro,.sms-downloads{grid-template-columns:minmax(0,1fr);}.sms-intro{gap:32px;padding-block:45px;}.sms-intro h1{width:min(82%,400px);}.sms-downloads ul{margin-top:24px;}.sms-links{margin-top:20px;}.sms-actions{gap:18px;}}
 .sms-intro .sms-platforms {font-size:16px;margin-top:-8px;color:#384a4d;}
+.sms-home-logo {display:block;width:clamp(140px,14vw,210px);height:auto;}.sms-release p {margin-top:12px;}
+
+.sms-autofill{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,6vw,96px);align-items:center;padding-block:40px 60px;border-top:1px solid #bcc7bc}
+.sms-autofill h2{margin:0;font-size:clamp(32px,4vw,58px);line-height:1.04;letter-spacing:-.035em}
+.sms-autofill p{max-width:51ch;font-size:19px;line-height:1.45}
+.sms-code-example{margin:0;background:#192a2d;color:#f7f9f5;padding:32px;font:500 15px system-ui;display:grid;justify-items:start;gap:8px}
+.sms-code-slot{padding:12px 18px;border:1px solid #90a79b;border-radius:7px;letter-spacing:.1em}
+.sms-code-chip{min-width:128px;border-radius:9px;text-align:center;background:#f1eff5;color:#24232a;padding:7px 14px;box-shadow:0 3px 12px #0003}
+.sms-code-chip small,.sms-code-chip strong{display:block}.sms-code-chip strong{font-size:19px;font-variant-numeric:tabular-nums}
+@media(max-width:700px){.sms-autofill{grid-template-columns:1fr}.sms-code-example{padding:24px}}
