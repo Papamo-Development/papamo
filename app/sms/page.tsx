@@ -48,7 +48,7 @@ export default function SmsPage() {
       <a className="sms-preview" href="/images/psms/browser-autofill.png"><Image src="/images/psms/browser-autofill.png" width={900} height={650} alt="A GLOBE SMS code suggested beside a verification field in Chrome" unoptimized /></a>
     </section>
     <section className="shell sms-gallery" aria-label="Desktop screenshots">
-      {[["desktop-inbox.png","The message inbox in dark mode"],["phone-setup.png","Connecting an iPhone in the setup wizard"]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={900} height={651} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
+      {[["desktop-inbox.png","The message inbox in dark mode"],["archive-setup.png","Choosing a database during setup"]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={900} height={651} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
     </section>
     <section className="sms-download-band" aria-labelledby="downloads">
       <div className="shell sms-downloads">
