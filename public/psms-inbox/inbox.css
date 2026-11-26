@@ -1,0 +1,350 @@
+:root {
+  color-scheme: light dark;
+  --page: #fff;
+  --rail: #f4f6f5;
+  --text: #19252a;
+  --muted: #4b5b60;
+  --line: #cbd3d2;
+  --accent: #16603d;
+  --active: #daf0df;
+  --focus: #2265cb;
+  font:
+    100%/1.5 system-ui,
+    sans-serif;
+  color: var(--text);
+  background: var(--page);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #191b20;
+    --rail: #22262b;
+    --text: #f3f4f7;
+    --muted: #bdc9c6;
+    --line: #515b5f;
+    --accent: #bcea9a;
+    --active: #284334;
+    --focus: #8db8ff;
+  }
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+button,
+a,
+input {
+  font: inherit;
+}
+button,
+a {
+  touch-action: manipulation;
+}
+button {
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--page);
+  color: var(--text);
+  padding: 0.45rem 0.85rem;
+  cursor: pointer;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.65;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+header,
+.brand,
+header nav,
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.brand strong {
+  font-size: 1.35rem;
+}
+header {
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+  padding: 0.6rem clamp(0.75rem, 3vw, 2rem);
+}
+header nav {
+  flex-wrap: wrap;
+}
+header a {
+  padding: 0.6rem 0.2rem;
+}
+.skip {
+  position: absolute;
+  left: 0.5rem;
+  top: -8rem;
+  background: var(--page);
+  padding: 0.8rem;
+  z-index: 2;
+}
+.skip:focus {
+  top: 0.3rem;
+}
+main {
+  display: grid;
+  grid-template-columns: clamp(16rem, 30vw, 24rem) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+}
+aside,
+section {
+  padding: clamp(1rem, 2vw, 2rem);
+  min-width: 0;
+  overflow: auto;
+}
+aside {
+  background: var(--rail);
+  border-right: 1px solid var(--line);
+}
+h1,
+h2 {
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+  margin: 0.55rem 0 1rem;
+}
+h1 {
+  font-size: 2rem;
+}
+.side-head {
+  justify-content: space-between;
+}
+.side-head h1 {
+  margin: 0;
+}
+p,
+small {
+  color: var(--muted);
+}
+label {
+  display: block;
+  font-weight: 600;
+}
+input {
+  min-height: 44px;
+  width: 100%;
+  max-width: 32rem;
+  margin: 0.35rem 0;
+  padding: 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--page);
+  color: var(--text);
+}
+#conversations,
+#lines {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+}
+#conversations button {
+  width: 100%;
+  text-align: start;
+  margin: 0.1rem 0;
+  background: transparent;
+  border-color: transparent;
+  overflow-wrap: anywhere;
+}
+#conversations [aria-current="true"] {
+  background: var(--active);
+  font-weight: 650;
+}
+#conversations small {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#detail {
+  display: flex;
+  flex-direction: column;
+}
+#detail > h2 {
+  margin-top: 0.6rem;
+}
+#locked,
+#empty {
+  max-width: 35rem;
+}
+#unlock {
+  display: grid;
+  gap: 0.45rem;
+}
+#unlock button,
+.primary {
+  background: var(--accent);
+  color: var(--page);
+  border: 0;
+  font-weight: 650;
+}
+.primary {
+  justify-self: start;
+}
+#thread {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+#view,
+#back {
+  align-self: flex-start;
+}
+#reader {
+  flex: 1;
+  min-height: 9rem;
+  position: relative;
+  overflow: auto;
+}
+iframe {
+  border: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+#lines li {
+  margin: 1rem 0;
+}
+#lines time {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+#lines p {
+  color: var(--text);
+  background: var(--rail);
+  border-radius: 0.8rem;
+  padding: 0.75rem 1rem;
+  width: fit-content;
+  max-width: 100%;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0.25rem 0;
+}
+.visual #lines {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+#status {
+  min-height: 1.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 0 1rem;
+}
+dialog {
+  max-width: min(32rem, 92vw);
+  max-height: 86dvh;
+  overflow: auto;
+  color: var(--text);
+  background: var(--page);
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  padding: 1.4rem;
+}
+dialog::backdrop {
+  background: #0007;
+}
+dialog a {
+  display: block;
+  padding: 0.55rem 0;
+}
+code {
+  display: block;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.mobile-only {
+  display: none;
+}
+@media (max-width: 650px) {
+  header {
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+  header nav {
+    gap: 0.35rem;
+  }
+  header button,
+  header a {
+    font-size: 0.875rem;
+  }
+  main {
+    display: block;
+    overflow: auto;
+  }
+  aside {
+    border: 0;
+    min-height: 100%;
+  }
+  #detail {
+    min-height: 100%;
+  }
+  body[data-pane="list"] #detail,
+  body[data-pane="detail"] aside {
+    display: none;
+  }
+  #reader {
+    min-height: 50dvh;
+  }
+  iframe {
+    height: 65dvh;
+  }
+  #back:not([hidden]) {
+    display: inline-block;
+  }
+}
+@media (min-width: 651px) {
+  #back {
+    display: none;
+  }
+}
+@media (forced-colors: active) {
+  #conversations [aria-current="true"] {
+    border: 2px solid Highlight;
+  }
+}
+iframe {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.visual iframe {
+  visibility: visible;
+  pointer-events: auto;
+}
+#reader:has(iframe:not([hidden])) {
+  min-height: 14rem;
+}
+@media (max-width: 650px) {
+  #reader:has(iframe:not([hidden])) {
+    min-height: 55dvh;
+  }
+}

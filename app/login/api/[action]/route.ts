@@ -37,7 +37,10 @@ export async function POST(
         if (!r.ok && r.status !== 401)
           return reply({ error: "Could not sign out. Try again." }, 503);
       }
-      const product = req.cookies.get(productCookie)?.value;
+      const product = unseal(
+        "product",
+        req.cookies.get(productCookie)?.value,
+      )?.split(":")[1];
       if (product)
         await remote(
           archive + "/auth/session",
@@ -50,7 +53,17 @@ export async function POST(
         out.cookies.delete(name);
       return out;
     }
-    if (action === "archive" || action === "game" || action === "desktop") {
+    if (
+      [
+        "archive",
+        "game",
+        "desktop",
+        "inbox",
+        "phone-pair",
+        "autofill-create",
+        "autofill-revoke",
+      ].includes(action)
+    ) {
       if (!session) return reply({ error: "Sign in again." }, 401);
       const check = await remote(identity + "/auth/session", session);
       if (!check.ok)
@@ -69,6 +82,36 @@ export async function POST(
       const { player } = await check.json();
       const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
       if (!key) return reply({ error: "The archive is unavailable." }, 503);
+      if (action.startsWith("autofill-")) {
+        const owner = await remote(archive + "/auth/exchange", key, {
+          subject: player.id,
+          username: player.username,
+        });
+        if (!owner.ok)
+          return reply({ error: "Could not connect your archive." }, 503);
+        const { token } = await owner.json();
+        try {
+          const issuing = action === "autofill-create";
+          const grant = await remote(
+            archive + "/auth/browser",
+            token,
+            undefined,
+            issuing ? "POST" : "DELETE",
+          );
+          if (!grant.ok)
+            return reply({ error: "Could not change browser access." }, 503);
+          return reply(
+            issuing ? { token: (await grant.json()).token } : { ok: true },
+          );
+        } finally {
+          await remote(
+            archive + "/auth/session",
+            token,
+            undefined,
+            "DELETE",
+          ).catch(() => null);
+        }
+      }
       if (action === "desktop") {
         let finish: (token: string) => string;
         try {
@@ -84,7 +127,11 @@ export async function POST(
         const { token } = await grant.json();
         return reply({ url: finish(token) });
       }
-      let token = req.cookies.get(productCookie)?.value;
+      const stored = unseal(
+        "product",
+        req.cookies.get(productCookie)?.value,
+      )?.split(":");
+      let token = stored && stored[0] === player.id ? stored[1] : undefined;
       let me = token ? await remote(archive + "/me", token) : null;
       if (!me || me.status === 401) {
         const r = await remote(archive + "/auth/exchange", key, {
@@ -99,8 +146,35 @@ export async function POST(
       if (!me.ok || !token)
         return reply({ error: "Could not load your archive." }, 503);
       const usage = await me.json();
-      const out = reply({ used: usage.used, limit: usage.limit });
-      out.cookies.set(productCookie, token, {
+      let out = reply({ used: usage.used, limit: usage.limit });
+      if (action === "inbox") {
+        const offset = data.offset ?? 0;
+        if (!Number.isSafeInteger(offset) || offset < 0 || offset > 2147483647)
+          return reply({ error: "Invalid archive page." }, 400);
+        const page = await remote(
+          archive + "/messages?limit=100&offset=" + offset,
+          token,
+        );
+        if (!page.ok)
+          return reply({ error: "Could not load these messages." }, 503);
+        const { messages, next_offset } = await page.json();
+        out = reply({
+          messages,
+          next_offset,
+          used: usage.used,
+          limit: usage.limit,
+        });
+      }
+      if (action === "phone-pair") {
+        const result = await remote(archive + "/pair", token, {});
+        if (!result.ok)
+          return reply(
+            { error: "Could not create the phone upload token." },
+            503,
+          );
+        out = reply({ token: (await result.json()).token });
+      }
+      out.cookies.set(productCookie, seal("product", player.id + ":" + token), {
         ...cookieOptions,
         maxAge: 86400,
       });

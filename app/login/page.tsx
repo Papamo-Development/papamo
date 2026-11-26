@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { identity, remote, sessionCookie, unseal } from "./service";
 import Login from "./screen";
@@ -13,6 +14,8 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
     const r = await remote(identity + "/auth/session", token).catch(() => null);
     if (r?.ok) username = (await r.json()).player?.username;
   }
+  if (username && (await searchParams).product === "psms")
+    redirect("/sms/inbox");
   return (
     <Login
       username={username}
