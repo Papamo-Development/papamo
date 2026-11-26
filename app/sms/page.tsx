@@ -42,7 +42,7 @@ export default function SmsPage() {
         <p>Focus a verification field on a site you’ve enabled. When a matching SMS arrives, click the sender’s suggestion to fill the code.</p>
         <div className="sms-actions"><a href={repo + "/releases/latest/download/psms-chrome.zip"}>Chrome ZIP <Download size={16} aria-hidden="true" /></a>
           <a href={repo + "/releases/latest/download/psms-firefox.zip"}>Firefox ZIP <Download size={16} aria-hidden="true" /></a>
-          <Link href="/docs/papamo-sms#browser-autofill">Extension setup <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+          <Link href="/docs/papamo-sms#browser-autofill">Extension setup <ArrowUpRight size={16} aria-hidden="true" /></Link><Link href="/privacy#psms-autofill">Extension privacy policy</Link></div>
       </div>
       <a className="sms-preview" href="/images/psms/browser-autofill.png"><Image src="/images/psms/browser-autofill.png" width={900} height={650} alt="A GLOBE SMS code suggested beside a verification field in Chrome" unoptimized /></a>
     </section>
