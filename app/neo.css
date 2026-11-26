@@ -111,3 +111,13 @@
 .sms-page :focus-visible {outline:3px solid #55c9ee;outline-offset:3px;}
 @media(max-width:700px){.studio-signature{width:113px;height:31px;}.sms-intro,.sms-downloads{grid-template-columns:minmax(0,1fr);}.sms-intro{gap:32px;padding-block:45px;}.sms-intro h1{width:min(82%,400px);}.sms-downloads ul{margin-top:24px;}.sms-links{margin-top:20px;}.sms-actions{gap:18px;}}
 .sms-intro .sms-platforms {font-size:16px;margin-top:-8px;color:#384a4d;}
+.sms-home-logo {display:block;width:clamp(140px,14vw,210px);height:auto;}.sms-release p {margin-top:12px;}
+
+.sms-autofill{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(24px,6vw,96px);align-items:center;padding-block:40px 60px;border-top:1px solid #bcc7bc}
+.sms-autofill h2{margin:0;font-size:clamp(32px,4vw,58px);line-height:1.04;letter-spacing:-.035em}
+.sms-autofill p{max-width:51ch;font-size:19px;line-height:1.45}
+.sms-preview{display:block;border:1px solid #81928d;overflow:hidden;cursor:zoom-in}
+.sms-preview img{display:block;width:100%;height:auto}
+.sms-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-bottom:48px}
+.sms-gallery figure{margin:0}.sms-gallery figcaption{margin-top:8px;font-size:16px}
+@media(max-width:700px){.sms-autofill{grid-template-columns:1fr}.sms-gallery{grid-template-columns:1fr}}

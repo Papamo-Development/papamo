@@ -1,3 +1,4 @@
+import { DownloadButton } from "./download-button";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -6,11 +7,16 @@ import { SiteHeader, SiteFooter } from "../site-chrome";
 
 const repo = "https://github.com/keenplify/psms";
 const downloads = [
-  ["Windows", "64-bit", "windows-x64.zip"],
+  ["Windows", "64-bit installer", "windows-x64-setup.exe"],
+  ["Windows", "Portable ZIP", "windows-x64.zip"],
   ["macOS", "Apple silicon", "macos-arm64.tar.gz"],
   ["macOS", "Intel", "macos-intel.tar.gz"],
-  ["Linux", "x86-64", "linux-x64.tar.gz"],
-  ["Linux", "ARM64", "linux-arm64.tar.gz"],
+  ["Linux", "x86-64 · DEB", "linux-x64.deb"],
+  ["Linux", "x86-64 · RPM", "linux-x64.rpm"],
+  ["Linux", "x86-64 · tar.gz", "linux-x64.tar.gz"],
+  ["Linux", "ARM64 · DEB", "linux-arm64.deb"],
+  ["Linux", "ARM64 · RPM", "linux-arm64.rpm"],
+  ["Linux", "ARM64 · tar.gz", "linux-arm64.tar.gz"],
 ];
 export const metadata: Metadata = {
   title: "pSMS downloads",
@@ -26,17 +32,29 @@ export default function SmsPage() {
       <h1><Image src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" priority unoptimized /></h1>
       <div className="sms-intro-copy">
         <h2>Your open-source message archive.</h2>
-        <p>Archive encrypted messages on your own server. Connect your tools through the REST API, or send changes to your own database with a sync webhook.</p>
+        <p>Keep your messages encrypted on your own server. Fill verification codes in Chrome or Firefox with a click, and connect your tools through the API and webhooks.</p>
         <p className="sms-platforms">iPhone Shortcuts available now. Android capture is coming next.</p>
-        <div className="sms-actions"><a className="sms-primary" href="#downloads">Download pSMS <Download size={19} aria-hidden="true" /></a>
+        <div className="sms-actions"><DownloadButton className="sms-primary" fallback="#downloads" />
           <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
       </div>
+    </section>
+    <section className="shell sms-autofill" aria-labelledby="autofill">
+      <div><h2 id="autofill">Your code, right where you need it.</h2>
+        <p>Focus a verification field on a site you’ve enabled. When a matching SMS arrives, click the sender’s suggestion to fill the code.</p>
+        <div className="sms-actions"><a href={repo + "/releases/latest/download/psms-chrome.zip"}>Chrome ZIP <Download size={16} aria-hidden="true" /></a>
+          <a href={repo + "/releases/latest/download/psms-firefox.zip"}>Firefox ZIP <Download size={16} aria-hidden="true" /></a>
+          <Link href="/docs/papamo-sms#browser-autofill">Extension setup <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+      </div>
+      <a className="sms-preview" href="/images/psms/browser-autofill.png"><Image src="/images/psms/browser-autofill.png" width={900} height={650} alt="A GLOBE SMS code suggested beside a verification field in Chrome" unoptimized /></a>
+    </section>
+    <section className="shell sms-gallery" aria-label="Desktop screenshots">
+      {[["desktop-inbox.png","The message inbox in dark mode"],["phone-setup.png","Connecting an iPhone in the setup wizard"]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={900} height={651} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
     </section>
     <section className="sms-download-band" aria-labelledby="downloads">
       <div className="shell sms-downloads">
         <div className="sms-install">
           <h2 id="downloads">Downloads</h2>
-          <p>Choose your platform and extract both executables into the same folder.</p>
+          <p>Choose an installer for desktop shortcuts, or a portable archive to unpack yourself.</p>
           <details><summary>Start your archive</summary>
             <p>In that folder, open a terminal and run:</p><pre><code>psms init</code></pre>
             <p>In Windows PowerShell, use <code>.\psms.exe init</code>.</p>

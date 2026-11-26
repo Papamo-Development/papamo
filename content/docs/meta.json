@@ -2,9 +2,11 @@
   "title": "Papamo Docs",
   "pages": [
     "index",
+    "---1.6 Competitive---",
     "setup",
-    "papamo-sms",
     "papamovgui2",
-    "cosmetics"
+    "cosmetics",
+    "---pSMS---",
+    "papamo-sms"
   ]
 }
