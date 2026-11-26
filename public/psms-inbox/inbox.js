@@ -55,6 +55,12 @@ async function decode(rows, cipher) {
         const m = JSON.parse(new TextDecoder().decode(clear));
         if (typeof m.sender !== "string" || typeof m.body !== "string")
           return null;
+        // Older shortcuts sent an empty message when run by hand during setup.
+        if (!m.sender.trim() && !m.body.trim()) {
+          m.sender = "pSMS setup";
+          m.body =
+            "Setup check: this shortcut can reach your inbox. Incoming texts will appear as their own conversations.";
+        }
         return {
           sender: m.sender,
           body: m.body,
