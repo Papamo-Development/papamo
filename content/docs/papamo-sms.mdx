@@ -57,7 +57,7 @@ For several computers, repeat pairing with a different source name per archive. 
 
 ## REST API and webhooks
 
-pSMS ships under the [MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). SQLite is bundled for local saves and the durable sync queue. Your own software can read or write through the REST API. A compatible outbound webhook receiver can persist encrypted records in PostgreSQL, MySQL, a document store, or another database. You supply the receiver and its database driver.
+pSMS ships under the [MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). SQLite is bundled. You can also choose PostgreSQL, MySQL, MariaDB or SQL Server as the primary archive. Your own software can read or write through the REST API. A compatible outbound webhook receiver can persist encrypted records in PostgreSQL, MySQL, a document store, or another database. You supply the receiver and its database driver.
 
 ### Message API
 
@@ -70,6 +70,24 @@ pSMS ships under the [MIT license](https://github.com/keenplify/psms/blob/main/L
 | `DELETE /v1/messages/{id}` | Owner | Delete the message and remember its ID so an upload retry cannot restore it. |
 
 Send the credential as an `Authorization: Bearer …` header. A new upload returns 201. An identical retry returns 200. The same ID with different content returns 409, and a retry after deletion returns 410. See the [encrypted message envelope](https://github.com/keenplify/psms#encrypted-upload-contract) for supported upload formats.
+
+## Choose archive storage
+
+SQLite is bundled and needs no separate server. To move an archive, open **Settings → Archive storage**, choose an engine and enter the path to a private connection file. The same controls appear on the first onboarding step. Use a separate empty database for each recipient.
+
+For a managed background instance, these commands check the destination, copy the archive and verify the active service:
+
+```sh
+psms storage check postgres --connection-file /private/psms-connection.txt
+psms storage activate postgres --connection-file /private/psms-connection.txt
+psms storage status
+```
+
+The engine names are `postgres`, `mysql`, `mariadb` and `sqlserver`. The file contains a PostgreSQL or MySQL connection URL, or a SQL Server ADO connection string. MariaDB uses the MySQL URL format. Use a database-specific account, restrict access to the file and configure verified TLS for network connections. Keep the file at this path after cutover.
+
+For a foreground service managed by systemd, stop the unit, run `psms storage switch ENGINE --connection-file PATH` with its archive path and account, then restart the unit and check `/readyz`. The migration verifies copied rows, commits and reconnects before selecting the new database. If interrupted at commit, repeat the switch with the same destination. Incoming writes go directly to the selected server. A database outage returns a service error.
+
+The old SQLite file is retained. Check an existing message and a new encrypted upload after switching. Back up both the SQL database and the local settings and pairing files, including the connection file. Keep the `PSMS_DB_PATH` setting stable even if you move the old SQLite file into backup. Its adjacent `.settings.sqlite3` and `.storage.json` files are active configuration.
 
 ### Point a sync webhook at your database
 
@@ -121,3 +139,5 @@ Start your archive, put the pSMS executable on PATH, and register its stdio serv
 For a remote archive, append `--server https://YOUR-HOST/v1 --token-file /private/owner-token.txt` to the pSMS command. Add `--key-file /private/archive-recovery-key.txt` only when you want the client to receive decrypted Actions messages. The key stays on the machine running pSMS MCP. Your AI client receives matching plaintext when you enable decryption. Without the key, the server returns metadata.
 
 Tools include `search_messages` (text, sender, date range, starred status and cursor), `get_message` (UUID), and `list_contacts` (opaque contact ID and optional message expansion). Follow the search cursor even when a filtered page is empty.
+
+Use `contact_history` to page through messages from an exact sender tag, phone number or private contact ID. For example, ask “Find starred messages from GLOBE containing renewal since November 1.” Text and sender searches use the recovery key on the computer running MCP.
