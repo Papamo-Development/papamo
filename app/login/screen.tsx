@@ -14,8 +14,14 @@ async function call(action: string, data: object = {}) {
   if (!r.ok) throw Error(value.error || "Unable to connect.");
   return value;
 }
-export default function Login({ username }: { username?: string }) {
-  const [register, setRegister] = useState(false),
+export default function Login({
+  username,
+  registering,
+}: {
+  username?: string;
+  registering: boolean;
+}) {
+  const [register, setRegister] = useState(registering),
     [busy, setBusy] = useState(false),
     [step, setStep] = useState(""),
     [notice, setNotice] = useState(""),

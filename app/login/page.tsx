@@ -6,12 +6,17 @@ export const metadata = {
   alternates: { canonical: "/login" },
   robots: { index: false, follow: false },
 };
-export default async function Page() {
+export default async function Page({ searchParams }: PageProps<"/login">) {
   const token = unseal("session", (await cookies()).get(sessionCookie)?.value);
   let username: string | undefined;
   if (token) {
     const r = await remote(identity + "/auth/session", token).catch(() => null);
     if (r?.ok) username = (await r.json()).player?.username;
   }
-  return <Login username={username} />;
+  return (
+    <Login
+      username={username}
+      registering={(await searchParams).mode === "register"}
+    />
+  );
 }
