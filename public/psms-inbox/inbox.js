@@ -330,11 +330,37 @@ function clearFiles() {
   urls = [];
   $("paper-key").textContent = "";
   $("paper").open = false;
-  $("files").hidden = true;
   for (const id of ["shortcut", "recovery", "mobile-config"]) $(id).removeAttribute("href");
+  $("kit-saved").checked = false;
+  $("to-confirm").disabled = true;
   verifyStep("verify-run", "waiting", "Waiting for the setup check…");
-  verifyStep("verify-text", "pending", "Finish step 1 first.");
+  verifyStep("verify-text", "pending", "Finish the first check.");
+  showStep(1);
 }
+function showStep(step, focus = false) {
+  for (const section of document.querySelectorAll(".pair-step"))
+    section.hidden = section.dataset.step !== String(step);
+  for (const item of $("pair-steps").children) {
+    const n = Number(item.dataset.step);
+    item.dataset.state = n < step ? "done" : n === step ? "current" : "next";
+    if (n === step) item.setAttribute("aria-current", "step");
+    else item.removeAttribute("aria-current");
+  }
+  if (focus) $("step" + step + "-title").focus();
+}
+for (const button of document.querySelectorAll("#pair-dialog [data-go]"))
+  button.onclick = () => showStep(Number(button.dataset.go), true);
+$("kit-saved").onchange = () => {
+  $("to-confirm").disabled = !$("kit-saved").checked;
+};
+$("copy-command").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText($("sign-command").textContent);
+    $("pair-status").textContent = "Command copied. Paste it into Terminal on your Mac.";
+  } catch {
+    $("pair-status").textContent = "Clipboard unavailable. Select the command and copy it.";
+  }
+};
 function verifyStep(id, state, text) {
   $(id).dataset.state = state;
   $(id).querySelector(".verify-result").textContent = text;
@@ -431,6 +457,10 @@ $("make").onclick = async () => {
     const kit = await recoveryPdf(recovery, grant.username);
     if (attempt !== pairAttempt) return;
     privateConfig = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
+    // Shortcuts names an imported shortcut after its signed file, so include the account.
+    const label = "pSMS_" + (String(grant.username || "").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 32) || "Ready");
+    $("shortcut").download = label + "_Encrypted.shortcut";
+    $("sign-command").textContent = `cd ~/Downloads && shortcuts sign --mode anyone --input ${label}_Encrypted.shortcut --output ${label}.shortcut && open ${label}.shortcut`;
     for (const [id, body, type] of [
       ["shortcut", bytes, "application/x-apple-shortcut"],
       ["mobile-config", privateConfig, "application/json"],
@@ -442,11 +472,9 @@ $("make").onclick = async () => {
     }
     $("paper-key").textContent = recoveryWords(recovery)?.map((w,i) => (i+1)+". "+w).join("   ") || recovery;
     sessionRecovery = recovery;
-    $("files").hidden = false;
     void watchPairing(attempt, recovery);
-    $("pair-status").textContent =
-      "Save your recovery kit now, or write down the backup in order. Keep it private.";
-    $("shortcut").focus();
+    $("pair-status").textContent = "Pairing created. Keep these files private.";
+    showStep(2, true);
     if ($("trust-create").checked) await remember(subject, recovery).catch(() => { $("pair-status").textContent = "Browser storage unavailable. Write down or download your key."; });
 
   } catch {

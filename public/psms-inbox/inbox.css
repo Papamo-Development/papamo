@@ -377,3 +377,21 @@ input[type="checkbox"] { width: 1.1em; min-height: 0; height: 1.1em; vertical-al
 #verify li[data-state="problem"] .verify-result { color: var(--text); font-weight: 600; }
 #verify li[data-state="problem"] .verify-result::before { content: "⚠ "; }
 #verify li[data-state="pending"] { opacity: .65; }
+#pair-steps { display: flex; gap: .35rem; list-style: none; padding: 0; margin: 0 0 1rem; counter-reset: step; font-size: .85rem; }
+#pair-steps li { flex: 1; counter-increment: step; color: var(--muted); border-top: 3px solid var(--line); padding-top: .35rem; }
+#pair-steps li::before { content: counter(step) ". "; }
+#pair-steps li[data-state="current"] { color: var(--text); font-weight: 650; border-color: var(--accent); }
+#pair-steps li[data-state="done"] { border-color: var(--accent); }
+.pair-step h3 { margin-top: 0; }
+.pair-step label { display: flex; gap: .5rem; align-items: center; margin-block: .8rem; }
+.pair-step details { margin-block: .8rem; }
+.howto { padding-inline-start: 1.4rem; }
+.howto li { margin-block: .7rem; }
+dialog a.button { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem .85rem; border-radius: .5rem; text-decoration: none; }
+.command { display: flex; gap: .5rem; align-items: flex-start; margin-top: .4rem; padding: .6rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--rail); }
+.command code { flex: 1; font-size: .85rem; }
+.step-nav { display: flex; justify-content: space-between; gap: .5rem; margin-top: 1rem; }
+#pair-status:empty { display: none; }
+#pair-dialog .pair-step { padding: 0; margin: 0; border: 0; display: block; }
+#pair-dialog .pair-step[hidden] { display: none; }
+#pair-dialog #close { margin-top: 1rem; }
