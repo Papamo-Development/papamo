@@ -9,6 +9,7 @@ const eslintConfig = defineConfig([
   globalIgnores([
     // Default ignores of eslint-config-next:
     ".next/**",
+    "public/psms-inbox/wasm/**",
     ".vercel/**",
     "out/**",
     "build/**",

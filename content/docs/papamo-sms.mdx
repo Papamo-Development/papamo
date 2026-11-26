@@ -3,6 +3,14 @@ title: "pSMS"
 description: "Set up the open-source pSMS archive, connect message sources, and integrate your database using the REST API and sync webhooks."
 ---
 
+## Use the hosted inbox
+
+[Open the pSMS inbox](/sms/inbox) and sign in with your Papamo account. The free tier holds 1,000 encrypted messages. Choose **Connect a phone** for your private shortcut and recovery key. Keep the key somewhere safe. Enter it to read your conversations in the browser.
+
+On a phone, select a sender to open the conversation. Choose **Back to conversations** to return. **Use text view** shows selectable text. Screen readers can read each message and its timestamp in either view. **Lock archive** clears the unlocked conversations from the tab.
+
+Choose **Browser autofill** to create or revoke a seven-day token. Enter that token and your recovery key in the extension on your own device.
+
 ## Start your archive
 
 Keep the pSMS CLI and desktop app from the same release together. Run `psms init` and then `psms status`. The daemon creates its SQLite archive in your user data directory and listens on loopback. It tries port 47832 first and chooses an available port if needed.

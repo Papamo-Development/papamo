@@ -26,6 +26,7 @@ export default function Login({
     [step, setStep] = useState(""),
     [notice, setNotice] = useState(""),
     [usage, setUsage] = useState("");
+
   const popup = useRef<Window | null>(null);
   async function act(fn: () => Promise<void>) {
     setBusy(true);
@@ -76,6 +77,10 @@ export default function Login({
     if (!username) return;
     let sequence = 0;
     async function returnToDesktop() {
+      if (window.location.hash === "#browser-autofill") {
+        window.location.replace("/sms/inbox#autofill");
+        return;
+      }
       const attempt = ++sequence;
       const params = new URLSearchParams(window.location.hash.slice(1));
       if (!params.has("desktop")) return;
@@ -169,6 +174,10 @@ export default function Login({
               View pSMS usage
             </Button>
             <p role="status">{usage}</p>
+            <a href="/sms/inbox">Open hosted inbox</a>
+            <a id="browser-autofill" href="/sms/inbox#autofill">
+              Manage browser autofill
+            </a>
             <Button
               onClick={() =>
                 act(async () => {
