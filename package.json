@@ -6,10 +6,14 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "build:recovery": "esbuild lib/psms/recovery-kit.js --bundle --minify --format=esm --loader:.png=dataurl --outfile=public/psms-inbox/recovery-kit.js",
+    "prebuild": "npm run build:recovery",
+    "predev": "npm run build:recovery"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@scure/bip39": "2.4.0",
     "@types/mdx": "^2.0.14",
     "@vercel/analytics": "^2.0.1",
     "class-variance-authority": "^0.7.1",
@@ -19,6 +23,7 @@
     "fumadocs-ui": "^16.18.0",
     "lucide-react": "^1.47.0",
     "next": "16.4.6",
+    "pdf-lib": "1.17.1",
     "react": "19.2.8",
     "react-dom": "19.2.8",
     "react-world-flags": "^2.0.0-beta.4",
@@ -29,6 +34,7 @@
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "esbuild": "0.28.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",

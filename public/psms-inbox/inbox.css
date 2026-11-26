@@ -366,3 +366,6 @@ iframe {
 #first-run li { margin-block: .6rem; }
 #check-delivery { margin-block-start: .65rem; }
 @media (max-width: 650px) { header nav { flex: 1 1 100%; } }
+
+input[type="checkbox"] { width: 1.1em; min-height: 0; height: 1.1em; vertical-align: middle; }
+#paper-key { padding: 1rem; line-height: 1.9; background: var(--rail); }

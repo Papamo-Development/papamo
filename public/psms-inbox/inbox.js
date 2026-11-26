@@ -1,3 +1,4 @@
+import { remember, recall, forget } from "./device-key.js";
 const $ = (id) => document.getElementById(id);
 const note = (text) => {
   $("status").textContent = text;
@@ -6,6 +7,8 @@ const date = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
 });
+let restoringEmpty = false;
+let subject = null, sessionRecovery = null, autoRestore = true;
 let key = null,
   records = [],
   groups = new Map(),
@@ -107,7 +110,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener(
 function drawThread(focus = false) {
   const rows = groups.get(selected) || [];
   $("thread").hidden = !rows.length;
-  const firstRun = total === 0 && !records.length;
+  const firstRun = total === 0 && !records.length && !restoringEmpty;
   $("first-run").hidden = !firstRun;
   $("check-delivery").hidden = !firstRun && total !== null;
   $("locked").hidden = !!key || firstRun || total === null;
@@ -189,6 +192,8 @@ async function load(append = false) {
   $("refresh").disabled = $("older").disabled = true;
   try {
     const data = await request("inbox", { offset: append ? next : 0 });
+    if (subject && subject !== data.subject) { location.reload(); return; }
+    subject = data.subject;
     const unique = new Map((append ? records : []).map((r) => [r.id, r]));
     for (const row of data.messages) unique.set(row.id, row);
     records = [...unique.values()];
@@ -207,6 +212,11 @@ async function load(append = false) {
       await regroup(key, ++generation);
       if (key) $("back").hidden = false;
     }
+    if (!key && autoRestore && subject) {
+      autoRestore = false;
+      const saved = await recall(subject).catch(() => null);
+      if (saved && !key) await unlockArchive(saved, false);
+    }
     if (!key) drawThread();
     note(total === 0 ? "Waiting for your first message." : append ? "Older messages loaded." : "Archive refreshed.");
   } catch (e) {
@@ -219,7 +229,7 @@ async function load(append = false) {
 }
 function lock() {
   generation++;
-  key = null;
+  key = sessionRecovery = null;
   groups.clear();
   selected = null;
   currentLines = [];
@@ -235,7 +245,12 @@ function lock() {
 }
 $("unlock").onsubmit = async (e) => {
   e.preventDefault();
-  const raw = $("key").value.trim();
+  try {
+    const {restoreKey} = await import("./recovery-kit.js");
+    await unlockArchive(restoreKey($("key").value), $("trust-unlock").checked);
+  } catch (error) { note(error.message); }
+};
+async function unlockArchive(raw, persist) {
   if (raw.length !== 32) {
     note("Enter the 32-character recovery key.");
     return;
@@ -254,6 +269,11 @@ $("unlock").onsubmit = async (e) => {
     $("key").value = "";
     const count = await regroup(imported, ticket);
     if (ticket !== generation) return;
+    if (count || (total === 0 && subject)) {
+      sessionRecovery = raw;
+      if (persist && subject) await remember(subject, raw).catch(() => note("Browser storage unavailable. Keep your backup key."));
+
+    }
     document.body.dataset.pane = count ? "list" : "detail";
     $("back").hidden = false;
     if (count) {
@@ -272,7 +292,7 @@ $("unlock").onsubmit = async (e) => {
     lock();
     note("Could not unlock this archive.");
   }
-};
+}
 $("back").onclick = () => {
   document.body.dataset.pane = "list";
   const target =
@@ -295,13 +315,16 @@ window.addEventListener("pagehide", () => {
   lock();
   clearFiles();
 });
-let pairAttempt = 0;
+let pairAttempt = 0, privateConfig = "";
 function clearFiles() {
   pairAttempt++;
+  privateConfig = "";
   for (const url of urls) URL.revokeObjectURL(url);
   urls = [];
+  $("paper-key").textContent = "";
+  $("paper").open = false;
   $("files").hidden = true;
-  for (const id of ["shortcut", "recovery"]) $(id).removeAttribute("href");
+  for (const id of ["shortcut", "recovery", "mobile-config"]) $(id).removeAttribute("href");
 }
 function openPairing() {
   clearFiles();
@@ -340,27 +363,40 @@ $("make").onclick = async () => {
     if (!template.ok) throw Error();
     const bytes = new Uint8Array(await template.arrayBuffer());
     if (attempt !== pairAttempt) return;
-    const grant = await request("phone-pair");
+    if (!subject) throw Error();
+    const known = sessionRecovery || await recall(subject).catch(() => null);
+    if (!known && total > 0) { $("pair-status").textContent = "Unlock your existing archive before connecting another phone."; $("make").disabled = false; return; }
+    const grant = await request("phone-pair", {subject});
     if (attempt !== pairAttempt || !$("pair-dialog").open) return;
     if (!/^[0-9a-f]{64}$/.test(grant.token)) throw Error();
-    const recovery = Array.from(
+    const recovery = known || Array.from(
       crypto.getRandomValues(new Uint8Array(16)),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
+    if (attempt !== pairAttempt) return;
     replaceField(bytes, "PSMS_UPLOAD_", grant.token);
     replaceField(bytes, "PSMS_KEY_", recovery);
+    const {recoveryPdf,recoveryWords} = await import("./recovery-kit.js");
+    const kit = await recoveryPdf(recovery, grant.username);
+    if (attempt !== pairAttempt) return;
+    privateConfig = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
     for (const [id, body, type] of [
       ["shortcut", bytes, "application/x-apple-shortcut"],
-      ["recovery", recovery + "\n", "text/plain"],
+      ["mobile-config", privateConfig, "application/json"],
+      ["recovery", kit, "application/pdf"],
     ]) {
       const url = URL.createObjectURL(new Blob([body], { type }));
       urls.push(url);
       $(id).href = url;
     }
+    $("paper-key").textContent = recoveryWords(recovery)?.map((w,i) => (i+1)+". "+w).join("   ") || recovery;
+    sessionRecovery = recovery;
     $("files").hidden = false;
     $("pair-status").textContent =
-      "Your files are ready. Store the recovery key privately.";
+      "Save your recovery kit now, or write down the backup in order. Keep it private.";
     $("shortcut").focus();
+    if ($("trust-create").checked) await remember(subject, recovery).catch(() => { $("pair-status").textContent = "Browser storage unavailable. Write down or download your key."; });
+
   } catch {
     if (attempt !== pairAttempt) return;
     $("make").disabled = false;
@@ -467,3 +503,38 @@ for (const id of ["game", "sign-out"]) {
     }
   };
 }
+
+$("forget-key").onclick = async () => {
+  if (!subject) return;
+  try {
+    await forget(subject);
+    autoRestore = false;
+    lock();
+    clearFiles();
+    $("account").open = false;
+    note("Device copy removed. Use your backup to unlock this archive again.");
+  } catch { note("Could not remove the device copy. Try again."); }
+};
+// Called by the extension in its dedicated, user-opened Papamo tab.
+window.connectPapamoAutofill = async () => {
+  if (!subject) return {state:"loading"};
+  const account = subject;
+  const raw = sessionRecovery || await recall(account).catch(() => null);
+  if (!raw) return {state:"needs-key"};
+  const grant = await request("autofill-create", {subject:account});
+  return {state:"connected",key:raw,token:grant.token,username:grant.username};
+};
+
+$("restore-empty").onclick = () => {
+  restoringEmpty = true;
+  drawThread();
+  $("key").focus();
+};
+
+$("mobile-copy").onclick = async () => {
+  if (!privateConfig) return;
+  try {
+    await navigator.clipboard.writeText(privateConfig);
+    $("pair-status").textContent = "Private setup copied. Paste it into your own shortcut.";
+  } catch { $("pair-status").textContent = "Clipboard unavailable. Save the phone configuration and copy its contents from Files."; }
+};
