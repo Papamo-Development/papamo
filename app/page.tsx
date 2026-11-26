@@ -1,4 +1,3 @@
-import { DownloadButton } from "./sms/download-button";
 import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./site-chrome";
@@ -35,14 +34,14 @@ export default function Home() {
       <section className="home-hero" id="top">
         <Image src="/images/papamo-hero.webp" alt="Retro computers, cables, and tropical plants in a late-night workshop" fill priority sizes="100vw" className="home-hero__image" />
         <div className="home-hero__shade" />
-        <SiteHeader />
+        <SiteHeader action={<Link href="/login">Account</Link>} />
         <div className="home-hero__content shell">
           <div className="home-hero__edition" aria-hidden="true">INDEPENDENT STUDIO / PHILIPPINES</div>
           <h1><em>Papamo</em><br />software.</h1>
           <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pSMS.</p>
           <div className="home-hero__actions">
-            <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link><Link className="button button--light" href="/login">Papamo account</Link>
-            <DownloadButton className="button button--ghost" />
+            <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
+            <Link className="button button--ghost" href="/sms/inbox">Open pSMS <Arrow /></Link>
           </div>
         </div>
         <div className="home-hero__edge" aria-hidden="true">PAPAMO / EST. PHILIPPINES</div>
@@ -81,7 +80,7 @@ export default function Home() {
             <span className="text-link">View 1.6 Competitive <Arrow /></span>
           </div>
         </Link>
-        <Link className="sms-release shell" href="/sms"><div><h3><Image className="sms-home-logo" src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" unoptimized /></h3><p>An open-source message archive for your own computer or server.</p></div><span className="text-link">Download pSMS <Arrow /></span></Link>
+        <Link className="sms-release shell" href="/sms"><div><h3><Image className="sms-home-logo" src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" unoptimized /></h3><p>An open-source, encrypted SMS inbox you can use in your browser or host yourself.</p></div><span className="text-link">Explore pSMS <Arrow /></span></Link>
       </section>
 
       <section className="manifesto">
