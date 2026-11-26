@@ -110,3 +110,4 @@
 .sms-links a {display:inline-flex;align-items:center;min-height:44px;text-underline-offset:5px;}
 .sms-page :focus-visible {outline:3px solid #55c9ee;outline-offset:3px;}
 @media(max-width:700px){.studio-signature{width:113px;height:31px;}.sms-intro,.sms-downloads{grid-template-columns:minmax(0,1fr);}.sms-intro{gap:32px;padding-block:45px;}.sms-intro h1{width:min(82%,400px);}.sms-downloads ul{margin-top:24px;}.sms-links{margin-top:20px;}.sms-actions{gap:18px;}}
+.sms-intro .sms-platforms {font-size:16px;margin-top:-8px;color:#384a4d;}

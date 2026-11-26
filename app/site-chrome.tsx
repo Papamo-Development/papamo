@@ -51,10 +51,12 @@ export function SiteHeader({
   dark = false,
   copy,
   action,
+  githubUrl = "https://github.com/keenplify/papamo",
 }: {
   dark?: boolean;
   copy?: SiteChromeCopy;
   action?: ReactNode;
+  githubUrl?: string | null;
 }) {
   const text = withDefaults(copy);
 
@@ -63,8 +65,9 @@ export function SiteHeader({
       <Wordmark light={!dark} homeAriaLabel={text.homeAriaLabel} />
       <nav aria-label={text.mainNavigationAriaLabel}>
         <Link href="/#releases">{text.releases}</Link>
-        <Link href="/16competitive/programs">{text.programs}</Link>
+
         <Link href="/docs">Docs</Link>
+        {githubUrl && <a href={githubUrl}>GitHub</a>}
         {action}
       </nav>
     </header>
@@ -87,7 +90,7 @@ export function SiteFooter({
       <div className="site-footer__links">
         <Link href="/16competitive">1.6 Competitive</Link>
         <Link href="/sms">pSMS</Link>
-        <Link href="/16competitive/programs">{text.programs}</Link>
+
         {showValveNotice ? (
           <>
             <a

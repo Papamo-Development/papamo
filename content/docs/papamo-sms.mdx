@@ -1,6 +1,6 @@
 ---
 title: "pSMS"
-description: "Run the Papamo SMS daemon, connect an iPhone and open encrypted messages on your desktop."
+description: "Set up the open-source pSMS archive, connect message sources, and integrate your database using the REST API and sync webhooks."
 ---
 
 ## Start your archive
@@ -10,6 +10,8 @@ Keep the pSMS CLI and desktop app from the same release together. Run `psms init
 On Windows, right-click **pSMS** in the notification area. **Open** shows your messages, **Settings** opens inbox preferences, and **Exit** stops the service. You can also run `psms desktop`, `psms settings` or `psms stop`.
 
 ## Connect your phone
+
+pSMS is [open source under the MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). The HTTP API accepts compatible encrypted uploads from any client. iPhone Shortcuts is the available capture integration. Android capture is planned.
 
 1. Configure a public HTTPS address that reaches the HTTP address shown by `psms status`. An outbound tunnel works behind CGNAT. With cloudflared installed, `psms tunnel quick` is suitable for a temporary test. Use `psms tunnel cloudflare --help` for a persistent named tunnel.
 2. Install Actions on the receiving iPhone. On your trusted computer run `psms onboard --endpoint https://YOUR-HOST/v1/messages --output private-pairing`. This prepares the shortcut with its upload token and a separate archive key. Store the recovery key privately.
@@ -45,4 +47,40 @@ Every 12 hours, the sender checks whether the machines have capacity. Each must 
 Each regional save and queue update commits together. Multiple edits to a queued message collapse into its latest state. The receiver records revisions so a late retry cannot undo a newer edit or restore a deleted message. Replication can lag beyond 12 hours under sustained load or outages. It copies deletions too. Keep independent backups for point-in-time recovery.
 
 For several computers, repeat pairing with a different source name per archive. Restore the source database and its pairing configuration together. After rolling a source back to an old backup, pair a fresh source identity to avoid replaying older revision numbers into an existing replica. To revoke a source, remove its entry in the receiver's private `ARCHIVE.sync-peers` directory and restart the receiver.
+
+
+## REST API and webhooks
+
+pSMS ships under the [MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). SQLite is bundled for local saves and the durable sync queue. Your own software can read or write through the REST API. A compatible outbound webhook receiver can persist encrypted records in PostgreSQL, MySQL, a document store, or another database. You supply the receiver and its database driver.
+
+### Message API
+
+| Request | Credential | Purpose |
+| --- | --- | --- |
+| `POST /v1/messages` | Upload or owner | Save one encrypted message. Reuse the same ID and ciphertext when retrying. |
+| `GET /v1/messages?limit=30` | Owner | List messages. Pass the returned `next_cursor` as `cursor` on the next request. |
+| `GET /v1/messages/{id}` | Owner | Read one message. |
+| `PATCH /v1/messages/{id}` | Owner | Set the starred flag with `{"starred":true}`. |
+| `DELETE /v1/messages/{id}` | Owner | Delete the message and remember its ID so an upload retry cannot restore it. |
+
+Send the credential as an `Authorization: Bearer …` header. A new upload returns 201. An identical retry returns 200. The same ID with different content returns 409, and a retry after deletion returns 410. See the [encrypted message envelope](https://github.com/keenplify/psms#encrypted-upload-contract) for supported upload formats.
+
+### Point a sync webhook at your database
+
+1. Choose a source ID for the archive, such as `home`. On a trusted computer run `psms sync pair --source home --public-url https://YOUR-RECEIVER --output home.pairing.json`. The file contains the endpoint and a fresh bearer credential. Configure your webhook handler with that credential and source ID.
+2. Implement `POST /internal/sync/home` on your HTTPS receiver. Authenticate the bearer credential before accepting writes. On the sending computer, run `psms sync connect home.pairing.json` and restart pSMS. Each sender has one sync destination.
+3. For each record, use `(source ID, message ID)` as its database key. Store the revision and apply a change only if its revision is newer. A null snapshot means deletion. Retain the revision with the tombstone. Message snapshots contain the encrypted body, provider marker, archive timestamp in Unix seconds, and starred flag.
+4. Once the entire batch is durably saved, return HTTP **200** with the final revision as a **JSON number**. For the deletion below, the response body is `42`. A failed delivery stays queued and is retried. Replayed batches should receive the same acknowledgment.
+
+```json
+[
+  {
+    "revision": 42,
+    "id": "33f25af6-8774-4d98-b5bf-d73545644319",
+    "snapshot": null
+  }
+]
+```
+
+The webhook delivers the latest state of changed messages on the sync schedule. Several edits before delivery may coalesce. For an immediate view of a new upload, query the originating archive through its REST API.
 
