@@ -40,7 +40,7 @@ export default function Login({
   }
   function signed() {
     popup.current?.close();
-    window.location.assign("/login");
+    window.location.reload();
   }
   useEffect(() => {
     if (step !== "poll") return;
@@ -72,6 +72,29 @@ export default function Login({
       clearTimeout(timer);
     };
   }, [step]);
+  useEffect(() => {
+    if (!username) return;
+    const params = new URLSearchParams(window.location.hash.slice(1));
+    if (!params.has("desktop")) return;
+    let active = true;
+    void call("desktop", {
+      port: params.get("desktop"),
+      state: params.get("state"),
+      key: params.get("key"),
+    })
+      .then(({ url }) => {
+        if (active) window.location.replace(url);
+      })
+      .catch(() => {
+        if (active)
+          setNotice(
+            "Could not return to pSMS. Start sign-in again in the desktop app.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [username]);
   function social(provider: string) {
     const w = window.open("about:blank", "_blank");
     if (!w) {

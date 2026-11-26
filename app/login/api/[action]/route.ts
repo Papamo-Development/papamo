@@ -1,3 +1,4 @@
+import { desktopReturn } from "../../desktop-return";
 import { NextRequest, NextResponse } from "next/server";
 import {
   identity,
@@ -49,7 +50,7 @@ export async function POST(
         out.cookies.delete(name);
       return out;
     }
-    if (action === "archive" || action === "game") {
+    if (action === "archive" || action === "game" || action === "desktop") {
       if (!session) return reply({ error: "Sign in again." }, 401);
       const check = await remote(identity + "/auth/session", session);
       if (!check.ok)
@@ -68,6 +69,21 @@ export async function POST(
       const { player } = await check.json();
       const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
       if (!key) return reply({ error: "The archive is unavailable." }, 503);
+      if (action === "desktop") {
+        let finish: (token: string) => string;
+        try {
+          finish = desktopReturn(data.port, data.state, data.key);
+        } catch {
+          return reply({ error: "Invalid desktop sign-in request." }, 400);
+        }
+        const grant = await remote(archive + "/auth/exchange", key, {
+          subject: player.id,
+          username: player.username,
+        });
+        if (!grant.ok) return reply({ error: "Could not connect pSMS." }, 503);
+        const { token } = await grant.json();
+        return reply({ url: finish(token) });
+      }
       let token = req.cookies.get(productCookie)?.value;
       let me = token ? await remote(archive + "/me", token) : null;
       if (!me || me.status === 401) {
