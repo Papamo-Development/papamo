@@ -197,7 +197,10 @@ async function load(append = false) {
       (data.limit === null
         ? " · Unlimited"
         : " of " + data.limit.toLocaleString());
-    if (key) await regroup(key, ++generation);
+    if (key) {
+      await regroup(key, ++generation);
+      if (key) $("back").hidden = false;
+    }
     note(append ? "Older messages loaded." : "Archive refreshed.");
   } catch (e) {
     note(e.message);
@@ -244,7 +247,7 @@ $("unlock").onsubmit = async (e) => {
     const count = await regroup(imported, ticket);
     if (ticket !== generation) return;
     document.body.dataset.pane = count ? "list" : "detail";
-    $("back").hidden = !count;
+    $("back").hidden = false;
     if (count) {
       $("search").focus();
       note("Archive unlocked.");
