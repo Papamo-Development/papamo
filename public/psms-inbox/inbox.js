@@ -13,7 +13,7 @@ let key = null,
   next = null,
   generation = 0,
   loading = false,
-  total = 0;
+  total = null;
 let textOnly = matchMedia("(forced-colors: active)").matches,
   graphic = false,
   frameOpen = false;
@@ -107,7 +107,10 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener(
 function drawThread(focus = false) {
   const rows = groups.get(selected) || [];
   $("thread").hidden = !rows.length;
-  $("locked").hidden = !!key;
+  const firstRun = total === 0 && !records.length;
+  $("first-run").hidden = !firstRun;
+  $("check-delivery").hidden = !firstRun && total !== null;
+  $("locked").hidden = !!key || firstRun || total === null;
   $("lock").hidden = !key;
   $("empty").hidden = !key || !!rows.length;
   $("empty").textContent = groups.size
@@ -115,7 +118,7 @@ function drawThread(focus = false) {
     : total
       ? "No messages on this page could be opened with this key."
       : "Messages will appear here after your phone sends its first encrypted message.";
-  $("subject").textContent = selected || "Your archive";
+  $("subject").textContent = firstRun ? "Set up your hosted inbox" : selected || "Your archive";
   $("lines").replaceChildren();
   currentLines = [...rows].reverse().map((m) => {
     const li = document.createElement("li"),
@@ -182,6 +185,7 @@ async function regroup(cipher, ticket) {
 async function load(append = false) {
   if (loading) return;
   loading = true;
+  $("check-delivery").disabled = true;
   $("refresh").disabled = $("older").disabled = true;
   try {
     const data = await request("inbox", { offset: append ? next : 0 });
@@ -197,15 +201,19 @@ async function load(append = false) {
       (data.limit === null
         ? " · Unlimited"
         : " of " + data.limit.toLocaleString());
+    $("account-usage").textContent = $("usage").textContent;
+    $("account-name").textContent = data.username || "Signed in";
     if (key) {
       await regroup(key, ++generation);
       if (key) $("back").hidden = false;
     }
-    note(append ? "Older messages loaded." : "Archive refreshed.");
+    if (!key) drawThread();
+    note(total === 0 ? "Waiting for your first message." : append ? "Older messages loaded." : "Archive refreshed.");
   } catch (e) {
     note(e.message);
   } finally {
     loading = false;
+    $("check-delivery").disabled = false;
     $("refresh").disabled = $("older").disabled = false;
   }
 }
@@ -295,11 +303,16 @@ function clearFiles() {
   $("files").hidden = true;
   for (const id of ["shortcut", "recovery"]) $(id).removeAttribute("href");
 }
-$("pair").onclick = () => {
+function openPairing() {
   clearFiles();
   $("make").disabled = false;
   $("pair-status").textContent = "";
   $("pair-dialog").showModal();
+}
+$("pair").onclick = $("setup-phone").onclick = openPairing;
+$("check-delivery").onclick = async () => {
+  await load();
+  if (!$("locked").hidden) $("key").focus();
 };
 $("close").onclick = () => $("pair-dialog").close();
 $("pair-dialog").addEventListener("close", clearFiles);
@@ -424,3 +437,33 @@ window.addEventListener("pagehide", () => {
   accessAttempt++;
   clearAccess();
 });
+
+const account = $("account");
+document.addEventListener("click", (event) => {
+  if (!account.contains(event.target)) account.open = false;
+});
+account.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    account.open = false;
+    account.querySelector("summary").focus();
+  }
+});
+for (const id of ["game", "sign-out"]) {
+  $(id).onclick = async () => {
+    $(id).disabled = true;
+    try {
+      if (id === "game") {
+        const result = await request("game");
+        location.assign(result.url);
+      } else {
+        await request("logout");
+        lock();
+        location.replace("/login");
+      }
+    } catch (error) {
+      note(error.message);
+    } finally {
+      $(id).disabled = false;
+    }
+  };
+}

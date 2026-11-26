@@ -159,6 +159,7 @@ export async function POST(
           return reply({ error: "Could not load these messages." }, 503);
         const { messages, next_offset } = await page.json();
         out = reply({
+          username: player.username,
           messages,
           next_offset,
           used: usage.used,

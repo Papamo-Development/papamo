@@ -24,8 +24,7 @@ export default function Login({
   const [register, setRegister] = useState(registering),
     [busy, setBusy] = useState(false),
     [step, setStep] = useState(""),
-    [notice, setNotice] = useState(""),
-    [usage, setUsage] = useState("");
+    [notice, setNotice] = useState("");
 
   const popup = useRef<Window | null>(null);
   async function act(fn: () => Promise<void>) {
@@ -83,7 +82,10 @@ export default function Login({
       }
       const attempt = ++sequence;
       const params = new URLSearchParams(window.location.hash.slice(1));
-      if (!params.has("desktop")) return;
+      if (!params.has("desktop")) {
+        window.location.replace("/sms/inbox");
+        return;
+      }
       try {
         const { url } = await call("desktop", {
           port: params.get("desktop"),
@@ -132,7 +134,7 @@ export default function Login({
       <section>
         <h1>
           {username
-            ? "Your Papamo account"
+            ? "Continuing sign-in…"
             : register
               ? "Create your account"
               : "Sign in to Papamo"}
@@ -143,52 +145,7 @@ export default function Login({
             : "One account for 1.6 Competitive and pSMS."}
         </p>
         {username ? (
-          <>
-            <Button
-              disabled={busy}
-              onClick={() =>
-                act(async () => {
-                  const v = await call("game");
-                  window.location.assign(v.url);
-                })
-              }
-            >
-              Open 1.6 Competitive ↗
-            </Button>
-            <Button
-              disabled={busy}
-              onClick={() =>
-                act(async () => {
-                  const v = await call("archive");
-                  setUsage(
-                    v.limit === null
-                      ? v.used.toLocaleString() + " messages stored · Unlimited"
-                      : v.used.toLocaleString() +
-                          " of " +
-                          v.limit.toLocaleString() +
-                          " messages stored",
-                  );
-                })
-              }
-            >
-              View pSMS usage
-            </Button>
-            <p role="status">{usage}</p>
-            <a href="/sms/inbox">Open hosted inbox</a>
-            <a id="browser-autofill" href="/sms/inbox#autofill">
-              Manage browser autofill
-            </a>
-            <Button
-              onClick={() =>
-                act(async () => {
-                  await call("logout");
-                  signed();
-                })
-              }
-            >
-              Sign out
-            </Button>
-          </>
+          <a href="/sms/inbox">Continue to inbox</a>
         ) : step ? (
           <>
             <p>

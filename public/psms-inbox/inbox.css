@@ -348,3 +348,21 @@ iframe {
     min-height: 55dvh;
   }
 }
+
+#account { position: relative; margin-inline-start: auto; }
+#account summary { display: flex; gap: .65rem; align-items: center; min-height: 44px; padding-inline: .8rem; cursor: pointer; font-weight: 600; list-style: none; }
+#account summary::-webkit-details-marker { display: none; }
+#account summary::after { content: ""; width: .44rem; height: .44rem; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+#account[open] summary::after { transform: translateY(2px) rotate(225deg); }
+#account summary:focus-visible { outline: 3px solid var(--focus); }
+.account-panel { position: absolute; z-index: 3; inset-inline-end: 0; top: 100%; width: min(17rem, calc(100vw - 2rem)); padding: 1rem; display: grid; gap: .2rem; border: 1px solid var(--line); background: var(--rail); box-shadow: 0 .5rem 1.6rem #0002; }
+.account-panel small, #account-usage { color: var(--muted); font-size: .85rem; }
+#account-name { font-size: 1.15rem; overflow-wrap: anywhere; }
+.account-panel button { text-align: start; border: 0; background: transparent; padding-inline: .4rem; }
+.account-panel button:hover { background: var(--active); }
+#game { margin-top: .65rem; border-top: 1px solid var(--line); border-radius: 0; }
+#first-run { max-width: 36rem; }
+#first-run ol { padding-inline-start: 1.5rem; }
+#first-run li { margin-block: .6rem; }
+#check-delivery { margin-block-start: .65rem; }
+@media (max-width: 650px) { header nav { flex: 1 1 100%; } }
