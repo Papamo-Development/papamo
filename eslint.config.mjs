@@ -10,6 +10,7 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "public/psms-inbox/wasm/**",
+    "public/psms-inbox/recovery-kit.js",
     ".vercel/**",
     "out/**",
     "build/**",

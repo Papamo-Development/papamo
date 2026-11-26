@@ -80,6 +80,8 @@ export async function POST(
         return reply({ url: url.href });
       }
       const { player } = await check.json();
+      if (data.subject !== undefined && data.subject !== player.id)
+        return reply({ error: "Account changed. Open your inbox again." }, 409);
       const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
       if (!key) return reply({ error: "The archive is unavailable." }, 503);
       if (action.startsWith("autofill-")) {
@@ -101,7 +103,7 @@ export async function POST(
           if (!grant.ok)
             return reply({ error: "Could not change browser access." }, 503);
           return reply(
-            issuing ? { token: (await grant.json()).token } : { ok: true },
+            issuing ? { token: (await grant.json()).token, username: player.username } : { ok: true },
           );
         } finally {
           await remote(
@@ -159,6 +161,7 @@ export async function POST(
           return reply({ error: "Could not load these messages." }, 503);
         const { messages, next_offset } = await page.json();
         out = reply({
+          subject: player.id,
           username: player.username,
           messages,
           next_offset,
@@ -173,7 +176,7 @@ export async function POST(
             { error: "Could not create the phone upload token." },
             503,
           );
-        out = reply({ token: (await result.json()).token });
+        out = reply({ token: (await result.json()).token, username: player.username });
       }
       out.cookies.set(productCookie, seal("product", player.id + ":" + token), {
         ...cookieOptions,

@@ -121,3 +121,8 @@
 .sms-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-bottom:48px}
 .sms-gallery figure{margin:0}.sms-gallery figcaption{margin-top:8px;font-size:16px}
 @media(max-width:700px){.sms-autofill{grid-template-columns:1fr}.sms-gallery{grid-template-columns:1fr}}
+
+.sms-event-example{min-width:0;padding:clamp(20px,4vw,42px);background:var(--ink,#101d20);color:var(--paper,#ece9da)}
+.sms-event-example strong{font-size:1.05rem;color:#b9f241}
+.sms-event-example pre{margin:.6rem 0 1.5rem;white-space:pre-wrap;overflow-wrap:anywhere}
+.sms-event-example pre:last-child{margin-bottom:0}
