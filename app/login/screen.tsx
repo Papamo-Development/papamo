@@ -74,25 +74,30 @@ export default function Login({
   }, [step]);
   useEffect(() => {
     if (!username) return;
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    if (!params.has("desktop")) return;
-    let active = true;
-    void call("desktop", {
-      port: params.get("desktop"),
-      state: params.get("state"),
-      key: params.get("key"),
-    })
-      .then(({ url }) => {
-        if (active) window.location.replace(url);
-      })
-      .catch(() => {
-        if (active)
+    let sequence = 0;
+    async function returnToDesktop() {
+      const attempt = ++sequence;
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      if (!params.has("desktop")) return;
+      try {
+        const { url } = await call("desktop", {
+          port: params.get("desktop"),
+          state: params.get("state"),
+          key: params.get("key"),
+        });
+        if (attempt === sequence) window.location.replace(url);
+      } catch {
+        if (attempt === sequence)
           setNotice(
             "Could not return to pSMS. Start sign-in again in the desktop app.",
           );
-      });
+      }
+    }
+    void returnToDesktop();
+    window.addEventListener("hashchange", returnToDesktop);
     return () => {
-      active = false;
+      sequence++;
+      window.removeEventListener("hashchange", returnToDesktop);
     };
   }, [username]);
   function social(provider: string) {
