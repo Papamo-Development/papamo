@@ -34,3 +34,9 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+
+## Shared Papamo accounts
+
+The account page at `/login` calls the existing 1.6 Competitive identity API in Singapore. Google and Discord use that service's Auth0 connections and registered callback. The account page holds the polling token in an HTTP-only cookie and supports the identity service's additional email or password confirmation steps.
+
+Configure `PAPAMO_SESSION_SIGNING_KEY` and `PAPAMO_PSMS_EXCHANGE_KEY` as separate production secrets in Vercel. The latter must match the regional pSMS services' private identity exchange key. The website verifies the Singapore session before requesting a Chicago archive session for the player's stable ID. The game uses its existing single-use launcher handoff. Production cookies require HTTPS.
