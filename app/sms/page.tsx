@@ -23,19 +23,31 @@ export default function SmsPage() {
   return <main className="sms-page">
     <SiteHeader dark />
     <section className="shell sms-intro">
-      <h1><Image src="/images/psms/logo.svg" width={448} height={128} alt="pSMS" priority unoptimized style={{ width: "100%", height: "auto" }} /></h1>
-      <div><h2>Your message archive.</h2>
-        <p>Save incoming iPhone messages to a computer you control. The shortcut encrypts each message before sending it. pSMS stores it in a local SQLite database.</p>
-        <Link className="text-link" href="/docs/papamo-sms">Set up your first archive <ArrowUpRight size={18} /></Link>
+      <h1><Image src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" priority unoptimized /></h1>
+      <div className="sms-intro-copy">
+        <h2>Your message archive.</h2>
+        <p>Save incoming iPhone messages to your own computer. The shortcut encrypts each message before sending it to your SQLite archive.</p>
+        <div className="sms-actions"><a className="sms-primary" href="#downloads">Download pSMS <Download size={19} aria-hidden="true" /></a>
+          <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link></div>
       </div>
     </section>
-    <section className="shell sms-downloads" aria-labelledby="downloads">
-      <h2 id="downloads">Download pSMS</h2>
-      <ul>{downloads.map(([os, architecture, asset]) => <li key={asset}>
-        <a href={repo + "/releases/latest/download/psms-" + asset}><span><strong>{os}</strong> {architecture}</span><Download aria-hidden="true" size={20}/></a>
-      </li>)}</ul>
-      <p>Extract the archive, keep the two executables together, and run <code>psms init</code>. On Windows PowerShell, run <code>.\psms.exe init</code>.</p>
-      <div className="sms-links"><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo}>Source on GitHub</a><Link href="/docs/papamo-sms#sync-two-psms-archives">Sync two archives</Link></div>
+    <section className="sms-download-band" aria-labelledby="downloads">
+      <div className="shell sms-downloads">
+        <div className="sms-install">
+          <h2 id="downloads">Downloads</h2>
+          <p>Choose your platform and extract both executables into the same folder.</p>
+          <details><summary>Start your archive</summary>
+            <p>In that folder, open a terminal and run:</p><pre><code>psms init</code></pre>
+            <p>In Windows PowerShell, use <code>.\psms.exe init</code>.</p>
+          </details>
+        </div>
+        <ul>{downloads.map(([os, architecture, asset]) => <li key={asset}>
+          <a href={repo + "/releases/latest/download/psms-" + asset} aria-label={`Download pSMS for ${os} ${architecture}`}>
+            <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
+          </a>
+        </li>)}</ul>
+        <div className="sms-links"><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo}>Source on GitHub</a><Link href="/docs/papamo-sms#sync-two-psms-archives">Sync two archives</Link></div>
+      </div>
     </section>
     <SiteFooter />
   </main>;
