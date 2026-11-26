@@ -7,6 +7,7 @@ const date = new Intl.DateTimeFormat(undefined, {
   dateStyle: "medium",
   timeStyle: "short",
 });
+const SETUP_SENDER = "pSMS setup";
 let restoringEmpty = false;
 let subject = null, sessionRecovery = null, autoRestore = true;
 let key = null,
@@ -57,7 +58,7 @@ async function decode(rows, cipher) {
           return null;
         // Older shortcuts sent an empty message when run by hand during setup.
         if (!m.sender.trim() && !m.body.trim()) {
-          m.sender = "pSMS setup";
+          m.sender = SETUP_SENDER;
           m.body =
             "Setup check: this shortcut can reach your inbox. Incoming texts will appear as their own conversations.";
         }
@@ -331,6 +332,50 @@ function clearFiles() {
   $("paper").open = false;
   $("files").hidden = true;
   for (const id of ["shortcut", "recovery", "mobile-config"]) $(id).removeAttribute("href");
+  verifyStep("verify-run", "waiting", "Waiting for the setup check…");
+  verifyStep("verify-text", "pending", "Finish step 1 first.");
+}
+function verifyStep(id, state, text) {
+  $(id).dataset.state = state;
+  $(id).querySelector(".verify-result").textContent = text;
+}
+// Watches the archive while the pairing dialog is open and confirms each setup step.
+async function watchPairing(attempt, raw) {
+  const live = () => attempt === pairAttempt && $("pair-dialog").open;
+  const pause = () => new Promise((done) => setTimeout(done, 4000));
+  let cipher, seen = null, ran = false;
+  try {
+    cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(raw), "AES-GCM", false, ["decrypt"]);
+  } catch { return; }
+  while (live()) {
+    try {
+      const data = await request("inbox", { offset: 0 });
+      if (!live()) return;
+      const rows = data.messages.filter((r) => r.sender === "papamo:encrypted:v1");
+      if (!seen) seen = new Set(rows.map((r) => r.id));
+      const fresh = rows.filter((r) => !seen.has(r.id));
+      const opened = await decode(fresh, cipher);
+      if (!live()) return;
+      const setup = opened.some((m) => m.sender === SETUP_SENDER);
+      const text = opened.some((m) => m.sender !== SETUP_SENDER);
+      if (setup || text) ran = true;
+      if (ran) {
+        verifyStep("verify-run", "done", "Shortcut connected. Your upload credential and key work.");
+        if (text) {
+          verifyStep("verify-text", "done", "Text received. Your phone is set up.");
+          $("pair-status").textContent = "Setup complete.";
+          void load();
+          return;
+        }
+        verifyStep("verify-text", "waiting", "Waiting for a text…");
+      } else if (fresh.length > opened.length) {
+        verifyStep("verify-run", "problem", "A message arrived, but this pairing's key cannot open it. Remove older pSMS shortcuts on the phone and install the one you just downloaded.");
+      }
+    } catch {
+      if (!live()) return;
+    }
+    await pause();
+  }
 }
 function openPairing() {
   clearFiles();
@@ -398,6 +443,7 @@ $("make").onclick = async () => {
     $("paper-key").textContent = recoveryWords(recovery)?.map((w,i) => (i+1)+". "+w).join("   ") || recovery;
     sessionRecovery = recovery;
     $("files").hidden = false;
+    void watchPairing(attempt, recovery);
     $("pair-status").textContent =
       "Save your recovery kit now, or write down the backup in order. Keep it private.";
     $("shortcut").focus();

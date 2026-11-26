@@ -369,3 +369,11 @@ iframe {
 
 input[type="checkbox"] { width: 1.1em; min-height: 0; height: 1.1em; vertical-align: middle; }
 #paper-key { padding: 1rem; line-height: 1.9; background: var(--rail); }
+#verify ol { padding-inline-start: 1.5rem; }
+#verify li { margin-block: .7rem; }
+#verify .verify-result { display: block; margin-top: .25rem; color: var(--muted); }
+#verify li[data-state="done"] .verify-result { color: var(--accent); font-weight: 600; }
+#verify li[data-state="done"] .verify-result::before { content: "✓ "; }
+#verify li[data-state="problem"] .verify-result { color: var(--text); font-weight: 600; }
+#verify li[data-state="problem"] .verify-result::before { content: "⚠ "; }
+#verify li[data-state="pending"] { opacity: .65; }
