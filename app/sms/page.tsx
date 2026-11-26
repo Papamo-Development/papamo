@@ -9,7 +9,6 @@ const repo = "https://github.com/keenplify/psms";
 const downloads = [
   ["Windows", "64-bit installer", "windows-x64-setup.exe"],
   ["Windows", "Portable ZIP", "windows-x64.zip"],
-  ["macOS", "Intel", "macos-intel.tar.gz"],
   ["Linux", "x86-64 · DEB", "linux-x64.deb"],
   ["Linux", "x86-64 · RPM", "linux-x64.rpm"],
   ["Linux", "x86-64 · tar.gz", "linux-x64.tar.gz"],
@@ -19,7 +18,7 @@ const downloads = [
 ];
 export const metadata: Metadata = {
   title: "pSMS downloads",
-  description: "MIT-licensed message archiving for Windows, macOS and Linux. Use encrypted uploads, a REST API and sync webhooks to connect your own database.",
+  description: "MIT-licensed message archiving for Windows and Linux. Use encrypted uploads, a REST API and sync webhooks to connect your own database.",
   alternates: { canonical: "/sms" },
   openGraph: { title: "pSMS — Papamo Software", url: "/sms", description: "An open-source encrypted message archive with a REST API and sync webhooks." },
 };
