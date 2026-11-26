@@ -4,7 +4,7 @@ import { SiteFooter, SiteHeader } from "../site-chrome";
 
 export const metadata: Metadata = {
   title: "Privacy Policy | Papamo Software",
-  description: "Privacy Policy for Papamo Software and 1.6 Competitive.",
+  description: "Privacy practices for Papamo Software, pSMS Autofill, and 1.6 Competitive.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -34,12 +34,24 @@ export default function PrivacyPage() {
         }
       `}</style>
       <SiteHeader dark />
-      <header className="legal-hero"><div className="shell"><h1>Privacy Policy</h1><p>Effective September 9, 2026</p></div></header>
+      <header className="legal-hero"><div className="shell"><h1>Privacy Policy</h1><p>Updated November 27, 2026</p></div></header>
       <div className="shell legal-content">
         <nav className="legal-toc" aria-label="Privacy Policy sections">
-          <a href="#scope">Scope</a><a href="#collect">Information we collect</a><a href="#use">How we use it</a><a href="#share">How we share it</a><a href="#retention">Retention</a><a href="#choices">Your choices</a><a href="#contact">Contact</a>
+          <a href="#psms-autofill">pSMS Autofill</a><a href="#scope">Scope</a><a href="#collect">Information we collect</a><a href="#use">How we use it</a><a href="#share">How we share it</a><a href="#retention">Retention</a><a href="#choices">Your choices</a><a href="#contact">Contact</a>
         </nav>
         <article className="legal-copy">
+          <section id="psms-autofill">
+            <h2>pSMS Autofill privacy policy</h2>
+            <p>Papamo Software publishes pSMS Autofill to help you fill a verification code from your encrypted SMS archive on a site you enable.</p>
+            <h3>What happens on your device</h3>
+            <p>When you open the extension, it reads the active tab address to check whether you enabled that site. It can also check your computer for a local pSMS service. On enabled sites, it examines the focused input and its label to recognize a verification field. It decrypts recent SMS messages in your browser and matches their contents to the current hostname. The suggestion shows the code and sender, which can be a name, phone number, or sender ID. When you select it, the website receives the code in its form.</p>
+            <h3>What reaches your server</h3>
+            <p>You choose a Papamo-hosted, local, or custom archive. The extension sends its browser access token to that archive to request recent encrypted messages and receive arrival notifications. The archive receives connection information such as the request time and connecting IP address. Remote connections use HTTPS. Your recovery key stays in the browser. Site matching happens on your device.</p>
+            <h3>Storage and controls</h3>
+            <p>The extension remembers your selected archive address and enabled sites in local browser storage. Your token and recovery key stay in browser session storage until you lock the extension or the browser session ends. You can disable autofill for an individual site, revoke the token in pSMS, or uninstall the extension to remove its local settings. Your archive stores its own copy of encrypted messages. For a hosted archive deletion request, contact <a href="mailto:16competitive@protonmail.com">16competitive@protonmail.com</a>. For another archive, contact its operator.</p>
+            <h3>Limited use</h3>
+            <p>Papamo uses extension data solely to provide and secure the autofill feature. The extension contains no advertising or analytics trackers. Papamo’s use and transfer of information received from Chrome APIs follows the <a href="https://developer.chrome.com/docs/webstore/program-policies/policies#limited-use">Chrome Web Store User Data Policy, including its Limited Use requirements</a>.</p>
+          </section>
           <section id="scope"><h2>1. Scope</h2><p>This Privacy Policy explains how Papamo Software handles information when you use papamo.dev, 1.6 Competitive, and related services, features, support channels, and downloads.</p></section>
           <section id="collect"><h2>2. Information we collect</h2><p>Depending on how you use the services, we may collect:</p><ul><li>Account and contact information, such as username, email address, and account identifiers.</li><li>Gameplay and matchmaking information, including rating, match history, party activity, loadout choices, leaderboard placement, and related game events.</li><li>Technical and diagnostic information, such as IP address, device and operating system information, application version, network events, crash details, and logs used to operate and troubleshoot the service.</li><li>Messages and support information you send to us.</li><li>Transaction or creator-program information when you participate in purchases, skin publishing, payouts, or revenue sharing.</li></ul><p>Some information, such as usernames, ranking, and rating, may be displayed publicly as part of leaderboard or competitive features.</p></section>
           <section id="use"><h2>3. How we use information</h2><p>We use information to provide accounts, matchmaking, parties, leaderboards, downloads, loadouts, support, security, abuse prevention, diagnostics, service improvement, and creator or transaction features. We may also use aggregated or de-identified information to understand service performance and usage.</p></section>
