@@ -18,8 +18,8 @@ const downloads = [
   ["Linux", "ARM64 · tar.gz", "linux-arm64.tar.gz"],
 ];
 export const metadata: Metadata = {
-  title: "pSMS downloads",
-  description: "MIT-licensed message archiving for Windows, Linux, and Apple Silicon Macs. Use encrypted uploads, a REST API and sync webhooks to connect your own database.",
+  title: "pSMS — Encrypted SMS inbox",
+  description: "Read encrypted SMS in your browser with a free Papamo account, fill verification codes, or self-host the open-source archive.",
   alternates: { canonical: "/sms" },
   openGraph: { title: "pSMS — Papamo Software", url: "/sms", description: "An open-source encrypted message archive with a REST API and sync webhooks." },
 };
@@ -30,11 +30,11 @@ export default function SmsPage() {
     <section className="shell sms-intro">
       <h1><Image src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" priority unoptimized /></h1>
       <div className="sms-intro-copy">
-        <h2>Your open-source message archive.</h2>
-        <p>Keep your messages encrypted on your own server. Fill verification codes in Chrome or Firefox with a click, and connect your tools through the API and webhooks.</p>
+        <h2>Your encrypted SMS inbox.</h2>
+        <p>Connect your iPhone and read your messages in a browser on your phone or computer. A free Papamo account stores up to 1,000 encrypted messages. Your recovery key unlocks them on your device.</p>
         <p className="sms-platforms">iPhone Shortcuts available now. Android capture is coming next.</p>
-        <div className="sms-actions"><DownloadButton className="sms-primary" fallback="#downloads" />
-          <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="/sms/inbox">Open hosted inbox</a></div>
+        <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pSMS inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pSMS</a></div>
       </div>
     </section>
     <section className="shell sms-autofill" aria-labelledby="autofill">
@@ -46,20 +46,21 @@ export default function SmsPage() {
       </div>
       <a className="sms-preview" href="/images/psms/browser-autofill.png"><Image src="/images/psms/browser-autofill.png" width={900} height={650} alt="A GLOBE SMS code suggested beside a verification field in Chrome" unoptimized /></a>
     </section>
-    <section className="shell sms-gallery" aria-label="Desktop screenshots">
-      {[["desktop-inbox.png","The message inbox in dark mode"],["archive-setup.png","Choosing a database during setup"]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={900} height={651} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
+    <section className="shell sms-gallery" aria-label="Hosted inbox screenshots">
+      {[["hosted-setup.png","Connect your iPhone and check for your first message."],["hosted-inbox.png","Read a conversation in your browser after unlocking the archive."]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={960} height={800} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
     </section>
     <section className="sms-download-band" aria-labelledby="downloads">
       <div className="shell sms-downloads">
         <div className="sms-install">
-          <h2 id="downloads">Downloads</h2>
-          <p>Choose an installer for desktop shortcuts, or a portable archive to unpack yourself.</p>
+          <h2 id="downloads">Self-host pSMS</h2>
+          <p>Run the open-source archive on your own computer or server. Choose an installer or a portable archive.</p>
+          <DownloadButton className="sms-primary" fallback="#packages" />
           <details><summary>Start your archive</summary>
             <p>In that folder, open a terminal and run:</p><pre><code>psms init</code></pre>
             <p>In Windows PowerShell, use <code>.\psms.exe init</code>.</p>
           </details>
         </div>
-        <ul>{downloads.map(([os, architecture, asset]) => <li key={asset}>
+        <ul id="packages">{downloads.map(([os, architecture, asset]) => <li key={asset}>
           <a href={repo + "/releases/latest/download/psms-" + asset} aria-label={`Download pSMS for ${os} ${architecture}`}>
             <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
           </a>
