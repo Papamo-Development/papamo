@@ -8,6 +8,7 @@ import { SiteHeader, SiteFooter } from "../site-chrome";
 const repo = "https://github.com/keenplify/psms";
 const downloads = [
   ["Windows", "64-bit installer", "windows-x64-setup.exe"],
+  ["macOS", "Apple Silicon", "macos-arm64.tar.gz"],
   ["Windows", "Portable ZIP", "windows-x64.zip"],
   ["Linux", "x86-64 · DEB", "linux-x64.deb"],
   ["Linux", "x86-64 · RPM", "linux-x64.rpm"],
@@ -18,7 +19,7 @@ const downloads = [
 ];
 export const metadata: Metadata = {
   title: "pSMS downloads",
-  description: "MIT-licensed message archiving for Windows and Linux. Use encrypted uploads, a REST API and sync webhooks to connect your own database.",
+  description: "MIT-licensed message archiving for Windows, Linux, and Apple Silicon Macs. Use encrypted uploads, a REST API and sync webhooks to connect your own database.",
   alternates: { canonical: "/sms" },
   openGraph: { title: "pSMS — Papamo Software", url: "/sms", description: "An open-source encrypted message archive with a REST API and sync webhooks." },
 };
