@@ -1,5 +1,5 @@
 ---
-name: Papamo Games
+name: Papamo Software
 description: Match day print styling for Papamo and 1.6 Competitive
 colors:
   primary: "#b9f241"

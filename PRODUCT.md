@@ -12,7 +12,7 @@ The public site serves Counter-Strike 1.6 players first. Partner communities and
 
 ## Product Purpose
 
-Papamo Games introduces the studio and its releases. The 1.6 Competitive pages help players understand the game service, choose desktop or browser play, and find the right download. A programs page explains the partner-community and skin-creator paths and sends interested people to Discord.
+Papamo Software introduces the studio and its releases. The 1.6 Competitive pages help players understand the game service, choose desktop or browser play, and find the right download. A programs page explains the partner-community and skin-creator paths and sends interested people to Discord.
 
 ## Operating Context
 
@@ -29,7 +29,7 @@ Papamo Games introduces the studio and its releases. The 1.6 Competitive pages h
 
 ## Brand Commitments
 
-- Keep Papamo Games and 1.6 Competitive as distinct but related identities.
+- Keep Papamo Software and 1.6 Competitive as distinct but related identities.
 - Preserve the actual 1.6 Competitive game and launcher imagery, the Papamo wordmark, and the Counter-Strike and Steam trademark notice.
 - The user wants both landings redesigned together, with neo brutalism under consideration. The exact visual treatment is a design decision, not product truth.
 

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowUpRight, Download } from "lucide-react";
 import { SiteHeader, SiteFooter } from "../site-chrome";
 
@@ -22,7 +23,7 @@ export default function SmsPage() {
   return <main className="sms-page">
     <SiteHeader dark />
     <section className="shell sms-intro">
-      <h1>pSMS</h1>
+      <h1><Image src="/images/psms/logo.svg" width={448} height={128} alt="pSMS" priority unoptimized style={{ width: "100%", height: "auto" }} /></h1>
       <div><h2>Your message archive.</h2>
         <p>Save incoming iPhone messages to a computer you control. The shortcut encrypts each message before sending it. pSMS stores it in a local SQLite database.</p>
         <Link className="text-link" href="/docs/papamo-sms">Set up your first archive <ArrowUpRight size={18} /></Link>
