@@ -46,6 +46,21 @@
 .identity-shell button:disabled {
   opacity: 0.6;
 }
+.billing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.identity-shell .billing-actions > * {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid #829191;
+}
+.billing-actions a:focus-visible {
+  outline: 2px solid #c0f544;
+  outline-offset: 3px;
+}
 .identity-shell .identity-primary {
   background: #bef147;
   color: #101d20;

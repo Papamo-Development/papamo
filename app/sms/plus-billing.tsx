@@ -27,8 +27,11 @@ export function PlusBilling() {
   useEffect(() => { void open(); }, [open]);
   return <main className="identity-shell"><section>
     <h1>pSMS Plus</h1>
-    {error ? <><p role="alert">{error}</p><button type="button" onClick={open}>Retry billing</button></>
+    {error ? <p role="alert">{error}</p>
       : <p role="status">Opening Polar billing…</p>}
-    <a href="/sms#psms-plus">Back to plans</a>
+    <div className="billing-actions">
+      {error && <button type="button" onClick={open}>Retry billing</button>}
+      <a href="/sms#psms-plus">Back to plans</a>
+    </div>
   </section></main>;
 }
