@@ -12,12 +12,14 @@ Download the [Chrome or Firefox ZIP](/sms). In Chrome, unzip it, open `chrome://
 - **papamo.dev inbox:** choose **Sign in with Papamo**, sign in, then choose your recovery kit PDF (or type your 12 words) when the inbox asks. It confirms when the extension is connected. If this browser already remembers your archive, it connects straight away.
 - **Self-hosted (no Papamo account needed):** choose **Use my own pSMS server**. pSMS is found on the default local port, or enter your server's API address. Enter a **Browser autofill** token from pSMS Settings and your recovery key. Both stay in session storage until you lock the extension or restart the browser.
 
-Turn on autofill separately for each site you sign in to.
+Autofill works on every sign-in site. To stop it on one, click pSMS Autofill there and choose **Turn off on this site**. Firefox asks once for access to sites; choose **Turn on autofill** in the extension.
 
 ## Fill a code
 
-Click into the verification code field. A recent text ending with a line like `@example.com #123456` shows a suggestion such as **Autofill from GLOBE · 123 456**. Click it to fill the field.
+Click into the box where a site asks for the code it texted you (the "Enter the 6-digit code" box). A suggestion such as **Code from GLOBE · 123 456** appears under it. Click it to fill the box. Ordinary boxes, such as search or email, never show it.
 
-The extension decrypts on your device, only fills on the exact site named in the text, and ignores texts older than five minutes or not bound to a site. The sender name comes from the text itself and isn't verified.
+A text ending with a line like `@example.com #123456` is tied to that site: it shows as **Autofill from GLOBE** there and is never offered anywhere else. Other codes show as **not site-checked**. To allow only tied codes on a site, open the extension there and choose **Only suggest codes tagged for this site**.
+
+The extension decrypts on your device and ignores texts older than five minutes. The sender name comes from the text itself and isn't verified.
 
 To disconnect, choose **Disconnect** in the extension. To cut off every browser at once, use **Settings → Browser autofill → Disconnect every browser** in the inbox.

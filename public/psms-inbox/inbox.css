@@ -671,4 +671,8 @@ dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
 #autofill-dialog .file-button:focus-within, #autofill-kit:focus-visible + * { outline: 2px solid var(--focus); outline-offset: 2px; }
 #autofill-dialog form { display: flex; gap: .5rem; margin-top: .5rem; }
 #autofill-dialog form input { flex: 1; min-width: 0; }
-#browser-dialog .steps { padding-left: 1.2rem; display: grid; gap: .4rem; }
+#browser-dialog .steps { padding-left: 1.2rem; display: grid; gap: .8rem; margin-block: 1rem; }
+#browser-dialog .steps a:not(.button) { display: inline; padding: 0; }
+#browser-dialog .get { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+#browser-dialog .get .button { border: 1px solid var(--line); color: var(--text); font-weight: 600; }
+#browser-dialog #browser-status:empty { display: none; }
