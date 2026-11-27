@@ -328,7 +328,9 @@ $("card-close").onclick = () => {
 };
 // Phone numbers and emails are [{label, value}]; earlier cards stored plain strings.
 function labeled(list, fallback) {
-  return (Array.isArray(list) ? list : [])
+  // The iPhone shortcut sends one entry per line in a single string.
+  const items = typeof list === "string" ? list.split("\n") : Array.isArray(list) ? list : [];
+  return items
     .map((item) => (typeof item === "string" ? { label: fallback, value: item } : { label: String(item?.label || fallback), value: String(item?.value || "") }))
     .map((item) => ({ label: item.label.trim() || fallback, value: item.value.trim() }))
     .filter((item) => item.value);
