@@ -1,0 +1,36 @@
+.season {
+  --neo-lime: #acf2fa;
+  --neo-cyan: #78cfe6;
+  --blue: #87d8eb;
+  --gold: #b7effa;
+  background: #101e2b;
+}
+.season :global(.product-hero__overlay) {
+  background: linear-gradient(90deg, #071724f5 0%, #10293de6 38%, #172e4380 75%, #182e4060), linear-gradient(0deg,#0d2038bd,transparent 55%);
+}
+.season :global(.product-hero__bg) { object-position: center 42%; }
+.season .heroGrid {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(240px,350px);
+  align-items: center;
+  gap: clamp(32px,6vw,92px);
+  padding-block: 126px 58px;
+}
+.heroCopy { min-width: 0; }
+.season :global(.product-hero) h1 { font-size: clamp(40px,5.4vw,80px); color: #f4fbff; }
+.season :global(.product-hero) h1 span { color: #eaf6fd; }
+.season .campaign { margin: 24px 0 14px; font: inherit; font-weight: 700; font-size: clamp(58px,7.6vw,110px); line-height: .88; letter-spacing: -.035em; text-transform: uppercase; color: #f4fbff; }
+.campaign span { color: #95e8fa; }
+.heroCopy > p:not(:global(.requirement)) { max-width: 45ch; margin: 20px 0; font-size: clamp(18px,1.7vw,23px); line-height: 1.45; color: #e2eff6; }
+.heroCopy :global(.requirement) { margin-top: 20px; }
+.reel { width: 100%; margin: 0; justify-self: center; max-width: 350px; }
+.reel video { display: block; width: 100%; height: auto; aspect-ratio: 9/16; border: 1px solid #b1d5e7; background: #102434; box-shadow: 8px 12px 30px #06131b70; }
+.reel figcaption { padding-top: 9px; color: #e6f4fc; font-size: 14px; line-height: 1.4; }
+.reel a { text-decoration: underline; text-underline-offset: 3px; }
+.season :global(.play-guide) { background: #e7f0f4; }
+.season :global(.server-regions) { background: #0d1f2c; }
+@media (max-width: 760px) {
+  .season .heroGrid { grid-template-columns: minmax(0,1fr); gap: 32px; padding-block: 120px 44px; }
+  .season .campaign { font-size: clamp(52px,14vw,86px); }
+  .reel { max-width: 320px; }
+}

@@ -13,8 +13,8 @@ import { BrowserPlayLink } from "../browser-play-link";
 import { playCopy } from "../play-copy";
 import { LadderTabs } from "../ladder-tabs";
 import { LanguageSwitcher } from "../language-switcher";
-import styles from "./halloween.module.css";
-import { HalloweenReel } from "./halloween-reel";
+import styles from "./winter.module.css";
+import { WinterReel, winterIntro } from "./winter-reel";
 import { CommunitySection } from "../community-section";
 import {
   interpolate,
@@ -507,7 +507,7 @@ export default async function CompetitivePage({
       `}</style>
 
       <section className="product-hero">
-        <Image src="/images/16competitive/five-player-lobby.png" alt={copy.alt.lobby} fill priority sizes="100vw" className="product-hero__bg" />
+        <Image src="/images/16competitive/winter-ffa/glacier.jpg" alt="" fill priority sizes="100vw" className="product-hero__bg" />
 
         <div className="product-hero__overlay" />
         <SiteHeader githubUrl={null}
@@ -517,8 +517,8 @@ export default async function CompetitivePage({
         <div className={`shell product-hero__content ${styles.heroGrid}`}>
           <div className={styles.heroCopy}>
           <h1>1.6 <span>Competitive.</span></h1>
-          <h2 className={styles.campaign}>Halloween <span>2026</span></h2>
-          <p>{play.description}</p>
+          <h2 className={styles.campaign}>Winter <span>FFA</span></h2>
+          <p>{winterIntro[locale]}</p>
           <div className="product-actions">
             {isMobile ? <Link className="button button--gold product-actions__desktop" href="#download">{play.choose}<Arrow /></Link> : isLinux
               ? <LinuxDownloadLink className="button button--gold product-actions__desktop">{primaryLabel} <Arrow /></LinuxDownloadLink>
@@ -546,7 +546,7 @@ export default async function CompetitivePage({
           </div>
           <p className="requirement">{play.requirement}</p>
           </div>
-          <HalloweenReel locale={locale} />
+          <WinterReel />
         </div>
       </section>
 
