@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import "../login/style.css";
 
 export function PlusBilling() {
-  const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
-  async function open() {
-    setPending(true);
+  const open = useCallback(async () => {
     setError("");
     try {
       const response = await fetch("/login/api/plus-billing", {
@@ -15,21 +14,21 @@ export function PlusBilling() {
         body: "{}",
       });
       if (response.status === 401) {
-        window.location.assign("/login?product=psms");
+        window.location.replace("/login?product=psms-plus");
         return;
       }
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Could not open billing.");
-      window.location.assign(result.url);
+      window.location.replace(result.url);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not open billing. Please try again.");
-      setPending(false);
     }
-  }
-  return <>
-    <button type="button" onClick={open} disabled={pending} aria-busy={pending}>
-      {pending ? "Opening billing…" : "Subscribe or manage Plus"}
-    </button>
-    {error && <p role="alert">{error}</p>}
-  </>;
+  }, []);
+  useEffect(() => { void open(); }, [open]);
+  return <main className="identity-shell"><section>
+    <h1>pSMS Plus</h1>
+    {error ? <><p role="alert">{error}</p><button type="button" onClick={open}>Retry billing</button></>
+      : <p role="status">Opening Polar billing…</p>}
+    <a href="/sms#psms-plus">Back to plans</a>
+  </section></main>;
 }

@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { identity, remote, sessionCookie, unseal } from "./service";
 import Login from "./screen";
+import { PlusBilling } from "../sms/plus-billing";
 export const metadata = {
   title: "Papamo account",
   alternates: { canonical: "/login" },
@@ -14,12 +15,15 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
     const r = await remote(identity + "/auth/session", token).catch(() => null);
     if (r?.ok) username = (await r.json()).player?.username;
   }
-  if (username && (await searchParams).product === "psms")
+  const params = await searchParams;
+  if (username && params.product === "psms-plus")
+    return <PlusBilling />;
+  if (username && params.product === "psms")
     redirect("/sms/inbox");
   return (
     <Login
       username={username}
-      registering={(await searchParams).mode === "register"}
+      registering={params.mode === "register"}
     />
   );
 }
