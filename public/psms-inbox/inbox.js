@@ -120,7 +120,6 @@ function drawThread(focus = false) {
   $("thread").hidden = !rows.length;
   const firstRun = total === 0 && !records.length && !restoringEmpty;
   $("first-run").hidden = !firstRun;
-  $("check-delivery").hidden = !firstRun && total !== null;
   $("locked").hidden = !!key || firstRun || total === null;
   $("lock").hidden = !key;
   $("empty").hidden = !key || !!rows.length;
@@ -193,11 +192,10 @@ async function regroup(cipher, ticket) {
   drawThread();
   return list.length;
 }
-async function load(append = false) {
+async function load(append = false, quiet = false) {
   if (loading) return;
   loading = true;
-  $("check-delivery").disabled = true;
-  $("refresh").disabled = $("older").disabled = true;
+  $("older").disabled = true;
   try {
     const data = await request("inbox", { offset: append ? next : 0 });
     if (subject && subject !== data.subject) { location.reload(); return; }
@@ -209,11 +207,15 @@ async function load(append = false) {
     total = data.used;
     $("older").hidden = next === null;
     $("usage").textContent =
-      total.toLocaleString() +
-      " messages stored" +
-      (data.limit === null
-        ? " · Unlimited"
-        : " of " + data.limit.toLocaleString());
+      data.limit === null
+        ? total.toLocaleString() + " messages stored"
+        : total.toLocaleString() + " of " + data.limit.toLocaleString() + " messages";
+    $("usage-bar").hidden = data.limit === null;
+    if (data.limit !== null) {
+      $("usage-bar").max = data.limit;
+      $("usage-bar").value = Math.min(total, data.limit);
+    }
+    $("usage-meter").hidden = false;
     $("account-usage").textContent = $("usage").textContent;
     $("account-name").textContent = data.username || "Signed in";
     if (key) {
@@ -226,13 +228,12 @@ async function load(append = false) {
       if (saved && !key) await unlockArchive(saved, false);
     }
     if (!key) drawThread();
-    note(total === 0 ? "Waiting for your first message." : append ? "Older messages loaded." : "Archive refreshed.");
+    if (!quiet) note(total === 0 ? "Waiting for your first message." : append ? "Older messages loaded." : "");
   } catch (e) {
     note(e.message);
   } finally {
     loading = false;
-    $("check-delivery").disabled = false;
-    $("refresh").disabled = $("older").disabled = false;
+    $("older").disabled = false;
   }
 }
 function lock() {
@@ -308,12 +309,43 @@ $("back").onclick = () => {
   target.focus();
 };
 $("lock").onclick = () => {
-  lock();
-  $("key").focus();
-  note("Archive locked.");
+  $("account").open = false;
+  $("lock-dialog").showModal();
 };
+$("lock-cancel").onclick = () => $("lock-dialog").close();
+$("lock-confirm").onclick = async () => {
+  $("lock-dialog").close();
+  if (subject) await forget(subject).catch(() => {});
+  autoRestore = false;
+  lock();
+  clearFiles();
+  $("key").focus();
+  note("Archive locked. Use your recovery phrase or kit to unlock it.");
+};
+$("kit-file").onchange = async () => {
+  const file = $("kit-file").files[0];
+  $("kit-file").value = "";
+  if (!file) return;
+  try {
+    const { keyFromKit } = await import("./recovery-kit.js");
+    await unlockArchive(await keyFromKit(await file.arrayBuffer()), $("trust-unlock").checked);
+  } catch (error) {
+    note(error.message || "Could not read that file.");
+  }
+};
+// New messages appear without a refresh button: check the stored count while the tab is visible.
+async function checkForNew() {
+  if (loading || document.visibilityState !== "visible" || total === null) return;
+  try {
+    const { used } = await request("archive");
+    if (typeof used === "number" && used !== total) await load(false, true);
+  } catch {
+    // Try again on the next check.
+  }
+}
+setInterval(checkForNew, 10000);
+document.addEventListener("visibilitychange", checkForNew);
 $("search").oninput = drawList;
-$("refresh").onclick = () => load();
 $("older").onclick = () => load(true);
 $("view").onclick = () => {
   textOnly = !textOnly;
@@ -342,21 +374,26 @@ function clearFiles() {
   $("kit-saved").checked = false;
   $("to-confirm").disabled = true;
   verifyStep("verify-text", "waiting", "Waiting for pSMS…");
-  showStep(1);
+  showStep(1, "reset");
 }
+let furthestStep = 1;
 function showStep(step, focus = false) {
+  furthestStep = step === 1 && focus === "reset" ? 1 : Math.max(furthestStep, step);
   for (const section of document.querySelectorAll(".pair-step"))
     section.hidden = section.dataset.step !== String(step);
   for (const item of $("pair-steps").children) {
     const n = Number(item.dataset.step);
-    item.dataset.state = n < step ? "done" : n === step ? "current" : "next";
+    item.dataset.state = n < step ? "done" : n === step ? "current" : n <= furthestStep ? "reached" : "next";
     if (n === step) item.setAttribute("aria-current", "step");
     else item.removeAttribute("aria-current");
   }
-  if (focus) $("pair-title").focus();
+  if (focus === true) $("pair-title").focus();
 }
-for (const button of document.querySelectorAll("#pair-dialog [data-go]"))
-  button.onclick = () => showStep(Number(button.dataset.go), true);
+// Finished steps in the progress bar act as links back, for example to show the QR code again.
+$("pair-steps").addEventListener("click", (event) => {
+  const item = event.target.closest("li");
+  if (item?.dataset.state === "done" || item?.dataset.state === "reached") showStep(Number(item.dataset.step), true);
+});
 function hideQrAgain() {
   $("qr-again").replaceChildren();
   $("qr-again").hidden = true;
@@ -415,20 +452,36 @@ let checkScan = () => {};
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") checkScan();
 });
-// Moves past the QR code once the phone opens its setup page.
+// Follows the phone: opened the setup page, stored its first message, finished the setup page.
 async function watchScan(attempt) {
   const live = () => attempt === pairAttempt && $("pair-dialog").open;
+  let advanced = false, worked = false;
   const check = async () => {
     try {
-      const { opened } = await request("pair-opened", { token: phoneToken });
-      if (opened && live()) scanned("Setup page opened.");
+      const state = await request("pair-opened", { token: phoneToken });
+      if (!live()) return;
+      if (state.opened && !advanced) {
+        advanced = true;
+        scanned("Setup page opened.");
+      }
+      if (state.used && !worked) {
+        worked = true;
+        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then tap Next there.");
+      }
+      if (state.ready) {
+        $("pair-status").textContent = "";
+        showStep(3, true);
+        void load();
+        checkScan = () => {};
+        return true;
+      }
     } catch {
       // Keep waiting; the next check may succeed.
     }
   };
-  checkScan = () => live() && scanStep() && void check();
-  while (live() && scanStep()) {
-    await check();
+  checkScan = () => live() && void check();
+  while (live()) {
+    if (await check()) return;
     await pause(2500);
   }
 }
@@ -449,9 +502,7 @@ async function watchPairing(attempt, raw) {
       const opened = await decode(fresh, cipher);
       if (!live()) return;
       if (opened.length) {
-        verifyStep("verify-text", "done", "pSMS works.");
-        $("pair-status").textContent = "pSMS works. Save your recovery kit to finish.";
-        showStep(3, true);
+        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then tap Next there.");
         void load();
         return;
       }
@@ -470,10 +521,6 @@ function openPairing() {
   void createPairing();
 }
 $("pair").onclick = $("setup-phone").onclick = openPairing;
-$("check-delivery").onclick = async () => {
-  await load();
-  if (!$("locked").hidden) $("key").focus();
-};
 for (const button of document.querySelectorAll("#pair-dialog [data-close]"))
   button.onclick = () => $("pair-dialog").close();
 $("pair-dialog").addEventListener("close", clearFiles);
@@ -624,17 +671,6 @@ for (const id of ["game", "sign-out"]) {
   };
 }
 
-$("forget-key").onclick = async () => {
-  if (!subject) return;
-  try {
-    await forget(subject);
-    autoRestore = false;
-    lock();
-    clearFiles();
-    $("account").open = false;
-    note("Device copy removed. Use your backup to unlock this archive again.");
-  } catch { note("Could not remove the device copy. Try again."); }
-};
 // Called by the extension in its dedicated, user-opened Papamo tab.
 window.connectPapamoAutofill = async () => {
   if (!subject) return {state:"loading"};

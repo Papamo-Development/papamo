@@ -185,7 +185,8 @@ export async function POST(
         const result = await remote(archive + "/pair/seen", data.token);
         if (!result.ok)
           return reply({ error: "Could not check the phone." }, 503);
-        out = reply({ opened: (await result.json()).opened === true });
+        const state = await result.json();
+        out = reply({ opened: state.opened === true, used: state.used === true, ready: state.ready === true });
       }
       out.cookies.set(productCookie, seal("product", player.id + ":" + token), {
         ...cookieOptions,

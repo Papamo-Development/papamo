@@ -107,6 +107,8 @@ async function waitForFirstRun() {
       if (res.ok && (await res.json()).used && !finished) {
         finished = true;
         finish();
+        worked = true;
+        updateFinish();
       }
     } catch {
       // Try again on the next check.
@@ -121,4 +123,33 @@ async function waitForFirstRun() {
     await new Promise((done) => setTimeout(done, 3000));
   }
 }
-if (setup) void waitForFirstRun();
+let worked = false;
+function updateFinish() {
+  $("finish").disabled = !(worked && $("auto-done").checked);
+  $("finish-note").textContent = !worked ? "Run pSMS once first." : $("auto-done").checked ? "" : "Tick the box when the automation is saved.";
+}
+$("auto-done").onchange = updateFinish;
+$("finish").onclick = async () => {
+  if (!setup) return;
+  $("finish").disabled = true;
+  try {
+    const res = await fetch("/sms/pair/ready", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ token: JSON.parse(setup).token }),
+    });
+    if (!res.ok) throw Error();
+  } catch {
+    $("finish-note").textContent = "Couldn't reach Papamo. Tap Next again.";
+    $("finish").disabled = false;
+    return;
+  }
+  $("steps").hidden = $("finish-box").hidden = $("done").hidden = true;
+  $("congrats").hidden = false;
+  scrollTo(0, 0);
+  $("congrats-title").focus();
+};
+if (setup) {
+  $("finish-box").hidden = false;
+  void waitForFirstRun();
+}

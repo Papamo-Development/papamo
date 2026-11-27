@@ -50,3 +50,20 @@ body[data-device="mac"] .phone-only, body:not([data-device="mac"]) .mac-only { d
 #steps li.done h2 { color: var(--muted); }
 #steps li.done { padding-bottom: .6rem; }
 #run-status { font-size: .9rem; }
+#finish-box { border-top: 1px solid var(--line); padding-top: 1rem; margin-top: .4rem; }
+.check { display: flex; gap: .6rem; align-items: center; font-weight: 650; margin-bottom: .8rem; }
+.check input { width: 1.3rem; height: 1.3rem; accent-color: var(--accent); }
+#finish { width: 100%; max-width: 20rem; }
+#finish:disabled { opacity: .5; }
+#finish-note { margin-top: .5rem; font-size: .9rem; }
+#finish-note:empty { display: none; }
+#congrats { text-align: center; padding: 3rem 0 2rem; }
+#congrats h2 { font-size: 1.7rem; margin: 1rem 0 .5rem; animation: rise .5s .5s both ease-out; }
+#congrats p { animation: rise .5s .65s both ease-out; }
+.tick { width: 6rem; height: 6rem; fill: none; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; animation: pop .45s ease-out both; }
+.tick circle { stroke: var(--accent); fill: var(--accent); fill-opacity: .12; stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw .5s ease-out forwards; }
+.tick path { stroke: var(--accent); stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .35s .4s ease-out forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } to { transform: scale(1); opacity: 1; } }
+@keyframes rise { from { transform: translateY(.6rem); opacity: 0; } to { transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { #congrats *, .tick, .tick * { animation: none !important; stroke-dashoffset: 0 !important; } }

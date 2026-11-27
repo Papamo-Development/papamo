@@ -9,9 +9,9 @@ export async function POST(request: Request) {
   const result = await remote(archive + "/pair/seen", token).catch(() => null);
   if (!result?.ok)
     return Response.json({ error: "Unavailable." }, { status: result?.status === 401 ? 401 : 503 });
-  const { opened, used } = await result.json();
+  const { opened, used, ready } = await result.json();
   return Response.json(
-    { opened: opened === true, used: used === true },
+    { opened: opened === true, used: used === true, ready: ready === true },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
