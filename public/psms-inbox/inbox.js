@@ -959,7 +959,10 @@ async function load(append = false, quiet = false) {
     // Plan shown in the account menu, with a way to lift the free limits.
     const plan = data.plan?.name || "Free";
     $("account-plan").textContent = plan + " plan";
-    $("account-upgrade").hidden = data.limit === null;
+    const upgrade = $("account-upgrade");
+    upgrade.href = "/sms#psms-plus";
+    upgrade.textContent = data.plan?.id === "plus" ? "View Plus plan" : "Explore Plus";
+    upgrade.hidden = data.plan?.id === "enterprise";
     $("admin-plans").hidden = data.admin !== true;
     $("account-name").textContent = data.username || "Signed in";
     if (key) {

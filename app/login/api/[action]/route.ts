@@ -57,6 +57,7 @@ export async function POST(
     if (
       [
         "archive",
+        "plus-billing",
         "game",
         "desktop",
         "inbox",
@@ -178,7 +179,17 @@ export async function POST(
         return reply({ error: "Could not load your archive." }, 503);
       const usage = await me.json();
       let out = reply({ used: usage.used, limit: usage.limit });
-      if (action === "inbox") {
+      if (action === "plus-billing") {
+        const result = await remote(archive + "/billing/plus", token, {});
+        if (!result.ok) return reply({ error: result.status === 409
+          ? "Checkout is unavailable for this plan or account."
+          : "Billing is temporarily unavailable. Please try again." }, result.status);
+        const { url } = await result.json();
+        const target = new URL(url);
+        if (target.protocol !== "https:" || !(target.hostname === "polar.sh" || target.hostname.endsWith(".polar.sh")))
+          return reply({ error: "Invalid billing destination." }, 502);
+        out = reply({ url: target.href });
+      } else if (action === "inbox") {
         const offset = data.offset ?? 0;
         if (!Number.isSafeInteger(offset) || offset < 0 || offset > 2147483647)
           return reply({ error: "Invalid archive page." }, 400);

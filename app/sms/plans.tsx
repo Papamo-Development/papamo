@@ -1,4 +1,6 @@
 import Link from "next/link";
+import Image from "next/image";
+import { PlusBilling } from "./plus-billing";
 
 export type Plan = { id: string; name: string; monthly_price_cents: number; price_label: string | null; perks: string[]; available: boolean };
 // Plans come from the archive service, cached for five minutes and refreshed when an admin saves.
@@ -25,6 +27,7 @@ function price(plan: Plan) {
   return plan.price_label || amount;
 }
 function planAction(plan: Plan) {
+  if (plan.id === "plus" && plan.available) return <PlusBilling />;
   if (plan.id === "free") return <Link className="sms-primary" href="/sms/inbox">Open pSMS inbox</Link>;
   if (plan.id === "enterprise") return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>Contact sales</a>;
   return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>{plan.available ? "Upgrade" : "Join the waitlist"}</a>;
@@ -35,8 +38,12 @@ export function PlansSection({ plans, heading = "Plans" }: { plans: Plan[]; head
   return <section className="shell sms-plans" aria-labelledby="plans">
     <h2 id="plans">{heading}</h2>
     <p>Self-hosted pSMS is free and unlimited. Plus adds papamo.dev conveniences to a hosted or self-hosted archive; Enterprise adds support.</p>
-    <ul>{plans.map((plan) => <li key={plan.id}>
+    <ul>{plans.map((plan) => <li key={plan.id} id={plan.id === "plus" ? "psms-plus" : undefined}>
       <h3>{plan.name}</h3><p className="sms-price">{price(plan)}</p>
+      {plan.id === "plus" && plan.monthly_price_cents === 300 && <Image
+        src="/images/psms/plus-cover.png" alt="" width={1440} height={810}
+        sizes="(max-width: 700px) 90vw, 360px" style={{ width: "100%", height: "auto" }}
+      />}
       <ul>{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
       {planAction(plan)}
     </li>)}</ul>
