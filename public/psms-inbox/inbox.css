@@ -660,3 +660,4 @@ dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
 #later .later-menu { position: absolute; bottom: 2.8rem; right: 0; display: grid; gap: .2rem; padding: .4rem; min-width: 11rem; background: var(--page); border: 1px solid var(--line); border-radius: .8rem; box-shadow: 0 6px 24px rgb(0 0 0 / .15); z-index: 5; }
 #later .later-menu button { text-align: left; border: 0; background: transparent; padding: .45rem .6rem; border-radius: .5rem; }
 #later .later-menu button:hover { background: var(--active); }
+#lines p.unsent { font-style: italic; opacity: .7; }

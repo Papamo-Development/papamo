@@ -103,9 +103,15 @@ async function decode(rows, cipher) {
             "Setup check: this shortcut can reach your inbox. Incoming texts will appear as their own conversations.";
         }
         // From pSMS for Mac: the group chat, files, the message replied to and tapbacks.
-        const reactions = (await Promise.all((Array.isArray(row.reactions) ? row.reactions : []).map((r) => openEnvelope(r.envelope, cipher))))
+        const events = (await Promise.all((Array.isArray(row.reactions) ? row.reactions : []).map((r) => openEnvelope(r.envelope, cipher))))
           .filter((r) => r && typeof r.kind === "string");
-        const files = Array.isArray(m.attachments) ? m.attachments.filter((f) => f && typeof f === "object") : [];
+        const isChange = (r) => r.kind === "edit" || r.kind === "unsend";
+        const reactions = events.filter((r) => !isChange(r));
+        // Edited or unsent on the sender's device after pSMS for Mac copied it.
+        const change = events.filter(isChange).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
+        if (change?.kind === "edit" && typeof change.text === "string") m.body = change.text;
+        const files = change?.kind === "unsend" ? [] : Array.isArray(m.attachments) ? m.attachments.filter((f) => f && typeof f === "object") : [];
+        if (change?.kind === "unsend") m.body = "";
         while (files.length < Math.min(Number(row.attachments) || 0, 10)) files.push({ type: "application/octet-stream", name: "File" });
         return {
           sender: m.sender,
@@ -120,6 +126,8 @@ async function decode(rows, cipher) {
           files,
           replyTo: typeof m.reply_to === "string" ? m.reply_to : null,
           reactions,
+          edited: change?.kind === "edit",
+          unsent: change?.kind === "unsend",
         };
       } catch {
         return null;
@@ -244,8 +252,9 @@ function drawThread(focus = false) {
     t.dateTime = at.toISOString();
     t.textContent = gapLabel(at);
     t.hidden = !gap;
-    p.textContent = m.body;
-    p.hidden = !m.body && m.files.length > 0;
+    p.textContent = m.unsent ? "This message was unsent." : m.body;
+    if (m.unsent) p.classList.add("unsent");
+    p.hidden = !m.unsent && !m.body && m.files.length > 0;
     const extras = [];
     if (chatOf(selected) && !m.outgoing) {
       const from = document.createElement("small");
@@ -273,6 +282,12 @@ function drawThread(focus = false) {
     const body = document.createElement("div");
     body.className = "body";
     body.append(...extras, p);
+    if (m.edited) {
+      const e = document.createElement("small");
+      e.className = "reactions";
+      e.textContent = "Edited";
+      body.append(e);
+    }
     if (m.reactions.length) {
       const r = document.createElement("small");
       r.className = "reactions";
