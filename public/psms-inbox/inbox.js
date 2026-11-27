@@ -102,6 +102,11 @@ async function decode(rows, cipher) {
           m.body =
             "Setup check: this shortcut can reach your inbox. Incoming texts will appear as their own conversations.";
         }
+        // From pSMS for Mac: the group chat, files, the message replied to and tapbacks.
+        const reactions = (await Promise.all((Array.isArray(row.reactions) ? row.reactions : []).map((r) => openEnvelope(r.envelope, cipher))))
+          .filter((r) => r && typeof r.kind === "string");
+        const files = Array.isArray(m.attachments) ? m.attachments.filter((f) => f && typeof f === "object") : [];
+        while (files.length < Math.min(Number(row.attachments) || 0, 10)) files.push({ type: "application/octet-stream", name: "File" });
         return {
           sender: m.sender,
           body: m.body,
@@ -109,8 +114,12 @@ async function decode(rows, cipher) {
           time: row.received_at,
           read: row.read === true,
           starred: row.starred === true,
-          contact: row.contact_id || null,
+          contact: typeof m.thread === "string" ? null : row.contact_id || null,
           outgoing: m.direction === "out",
+          thread: typeof m.thread === "string" && /^[0-9a-f]{32}$/.test(m.thread) ? m.thread : null,
+          files,
+          replyTo: typeof m.reply_to === "string" ? m.reply_to : null,
+          reactions,
         };
       } catch {
         return null;
@@ -130,10 +139,11 @@ function frameMessage() {
       location.origin,
     );
 }
+let richThread = false;
 function layout() {
-  const visual = graphic && !textOnly && currentLines.length > 0;
+  const visual = graphic && !textOnly && !richThread && currentLines.length > 0;
   $("reader").classList.toggle("visual", visual);
-  $("canvas").hidden = !frameOpen || textOnly;
+  $("canvas").hidden = !frameOpen || textOnly || richThread;
   $("view").setAttribute("aria-pressed", String(textOnly));
   $("view").hidden = !graphic;
 }
@@ -165,7 +175,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener(
 );
 function drawThread(focus = false) {
   const rows = groups.get(selected) || [];
-  const waiting = pending.some((r) => r.to === selected && r.status !== "sent");
+  const waiting = pending.some((r) => r.to === targetOf(selected) && r.status !== "sent");
   $("thread").hidden = !rows.length && !draft && !waiting;
   $("new-message").hidden = !key;
   const firstRun = total === 0 && !records.length && !restoringEmpty;
@@ -199,6 +209,12 @@ function drawThread(focus = false) {
     label.textContent = "To:";
     $("subject").replaceChildren(label, to);
     closeCard();
+  } else if (chatOf(selected) && rows.length) {
+    const chat = chatOf(selected), title = document.createElement("span"), members = document.createElement("small");
+    title.textContent = titleOf(selected);
+    members.textContent = Array.isArray(chat.members) ? chat.members.length + " people" : "";
+    $("subject").replaceChildren(avatar({ fn: titleOf(selected) }, selected), title, members);
+    closeCard();
   } else if (selected && !firstRun && rows.length) {
     const open = document.createElement("button");
     open.type = "button";
@@ -229,6 +245,21 @@ function drawThread(focus = false) {
     t.textContent = gapLabel(at);
     t.hidden = !gap;
     p.textContent = m.body;
+    p.hidden = !m.body && m.files.length > 0;
+    const extras = [];
+    if (chatOf(selected) && !m.outgoing) {
+      const from = document.createElement("small");
+      from.className = "from";
+      from.textContent = cards.get(contactFor(m.sender))?.card?.fn || m.sender;
+      extras.push(from);
+    }
+    const quoted = m.replyTo && rows.find((x) => x.id === m.replyTo);
+    if (quoted) {
+      const q = document.createElement("blockquote");
+      q.textContent = "↪ " + (quoted.body || "Photo").slice(0, 80);
+      extras.push(q);
+    }
+    m.files.forEach((f, index) => extras.push(fileView(m, f, index)));
     const star = document.createElement("button");
     star.type = "button";
     star.className = "star";
@@ -238,13 +269,23 @@ function drawThread(focus = false) {
     star.onclick = () => toggleStar(m);
     li.dataset.starred = String(m.starred);
     li.dataset.out = String(m.outgoing);
-    li.append(t, p, star);
+    // One stacked cell: who said it, the quoted reply, photos, the text and tapbacks.
+    const body = document.createElement("div");
+    body.className = "body";
+    body.append(...extras, p);
+    if (m.reactions.length) {
+      const r = document.createElement("small");
+      r.className = "reactions";
+      r.textContent = m.reactions.map((x) => (REACTIONS[x.kind] || "•") + " " + (x.from === "me" ? "You" : cards.get(contactFor(x.from))?.card?.fn || x.from)).join(" · ");
+      body.append(r);
+    }
+    li.append(t, body, star);
     $("lines").append(li);
-    return { time: gap ? t.textContent : "", body: m.body, starred: m.starred, outgoing: m.outgoing };
+    return { time: gap ? t.textContent : "", body: m.body || (m.files.length ? "📷 Photo" : ""), starred: m.starred, outgoing: m.outgoing };
   });
   shownRows = [...rows].reverse();
   // Replies still in the outbox follow the conversation until the Mac reports them sent.
-  for (const r of pending.filter((r) => r.to === selected && r.status !== "sent").reverse()) {
+  for (const r of pending.filter((r) => r.to === targetOf(selected) && r.status !== "sent").reverse()) {
     const li = document.createElement("li"), p = document.createElement("p"), s = document.createElement("small");
     li.dataset.out = "true";
     li.dataset.pending = r.status;
@@ -273,6 +314,7 @@ function drawThread(focus = false) {
   }
   $("composer").hidden = !key || !(draft || replyable(selected));
   $("reply-hint").hidden = $("composer").hidden || hasComputer !== false;
+  richThread = rows.some((m) => m.files.length || m.reactions.length || m.replyTo || m.thread);
   if (rows.length && !frameOpen) {
     frameOpen = true;
     $("canvas").src = "/psms-inbox/canvas.html";
@@ -331,7 +373,8 @@ function sinceText(at) {
   if (minutes < 48 * 60) return ago.format(-Math.round(minutes / 60), "hour");
   return ago.format(-Math.round(minutes / 1440), "day");
 }
-const replyable = (name) => !!name && name !== SETUP_SENDER && /^[+\d][\d\s().-]{2,}$|@/.test(name);
+const replyable = (name) =>
+  chatOf(name) ? !!targetOf(name) : !!name && name !== SETUP_SENDER && /^[+\d][\d\s().-]{2,}$|@/.test(name);
 function statusText(r) {
   if (r.status === "failed") return "Not sent: " + (r.error || "pSMS for Mac could not send it.");
   if (r.status === "sending") return "Sending from your Mac…";
@@ -366,7 +409,7 @@ async function loadOutbox() {
 $("composer").onsubmit = async (event) => {
   event.preventDefault();
   const body = $("reply").value.trim();
-  const to = draft ? draftTo.trim() : selected;
+  const to = draft ? draftTo.trim() : targetOf(selected);
   if (!body || !to || !sessionRecovery) return;
   if (draft && !replyable(to)) {
     note("Enter a phone number or email address to text.");
@@ -444,9 +487,102 @@ async function openEnvelope(envelope, cipher) {
     return null;
   }
 }
+const REACTIONS = { love: "❤️", like: "👍", dislike: "👎", laugh: "😂", emphasize: "‼️", question: "❓" };
+// Contact IDs as the shortcut computes them, to name people in group chats.
+const contactIds = new Map();
+function contactFor(sender) {
+  if (!sessionRecovery || !sender) return null;
+  const known = contactIds.get(sender);
+  if (known !== undefined) return known;
+  contactIds.set(sender, null);
+  crypto.subtle.digest("SHA-256", new TextEncoder().encode("psms-contact-v1\n" + sender + "\n" + sessionRecovery)).then((d) => {
+    contactIds.set(sender, [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join(""));
+    drawThread();
+  });
+  return null;
+}
+// Files from pSMS for Mac: opened in this browser with the archive key. Photos show inline.
+const fileCache = new Map();
+async function openFile(id, index) {
+  const slot = id + "/" + index;
+  if (!fileCache.has(slot))
+    fileCache.set(slot, (async () => {
+      const { envelope } = await request("attachment", { id, index });
+      const bytes = Uint8Array.from(atob(envelope), (c) => c.charCodeAt(0));
+      return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.subarray(0, 12) }, key, bytes.subarray(12)));
+    })());
+  return fileCache.get(slot);
+}
+function dataUrl(type, bytes) {
+  let text = "";
+  for (let i = 0; i < bytes.length; i += 32768) text += String.fromCharCode(...bytes.subarray(i, i + 32768));
+  return "data:" + type + ";base64," + btoa(text);
+}
+function fileView(m, f, index) {
+  const type = typeof f.type === "string" ? f.type : "application/octet-stream";
+  const name = typeof f.name === "string" && f.name ? f.name : "File";
+  if (f.left_out) {
+    const note = document.createElement("small");
+    note.textContent = name + " was too large to copy.";
+    return note;
+  }
+  if (/^image\/(jpeg|png|gif|webp)$/.test(type)) {
+    const img = document.createElement("img");
+    img.className = "photo";
+    img.alt = name;
+    img.loading = "lazy";
+    // A photo that loads while you're at the newest message keeps it in view.
+    img.onload = () => {
+      const reader = $("reader");
+      if (reader.scrollHeight - reader.scrollTop - reader.clientHeight < img.height + 80) reader.scrollTop = reader.scrollHeight;
+    };
+    openFile(m.id, index).then((bytes) => (img.src = dataUrl(type, bytes))).catch(() => (img.alt = "Could not open this photo."));
+    return img;
+  }
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "link";
+  save.textContent = "Save " + name;
+  save.onclick = async () => {
+    try {
+      const a = document.createElement("a");
+      a.href = dataUrl(type, await openFile(m.id, index));
+      a.download = name;
+      a.click();
+    } catch {
+      note("Could not open this file.");
+    }
+  };
+  return save;
+}
+// Group chats from pSMS for Mac: title, members and the Messages chat replies go to.
+let chats = new Map();
+const chatOf = (key) => (typeof key === "string" && key.startsWith("chat:") ? chats.get(key.slice(5)) || {} : null);
+const titleOf = (key) => {
+  const chat = chatOf(key);
+  if (chat) return chat.title || chat.name || "Group";
+  return cardFor(key)?.fn || key;
+};
+const targetOf = (key) => {
+  const chat = chatOf(key);
+  return chat ? (typeof chat.identifier === "string" ? chat.identifier : null) : key;
+};
+async function loadChats(cipher) {
+  try {
+    const { chats: rows } = await request("chats");
+    const next = new Map();
+    for (const row of rows || []) {
+      const chat = await openEnvelope(row.envelope, cipher);
+      if (chat) next.set(row.id, chat);
+    }
+    chats = next;
+  } catch {
+    // Group titles fall back to "Group" until the next load.
+  }
+}
 async function loadCards(cipher, ticket) {
   try {
-    const data = await request("contact-cards");
+    const [data] = await Promise.all([request("contact-cards"), loadChats(cipher)]);
     const next = new Map();
     for (const row of data.cards) {
       const phone = await openEnvelope(row.phone_card, cipher);
@@ -462,7 +598,7 @@ async function loadCards(cipher, ticket) {
   }
 }
 const contactOf = (name) => (groups.get(name) || []).find((m) => m.contact)?.contact || null;
-const cardFor = (name) => cards.get(contactOf(name))?.card || null;
+const cardFor = (name) => (chatOf(name) ? null : cards.get(contactOf(name))?.card || null);
 function avatar(card, name, big = false) {
   const el = document.createElement("span");
   el.className = "avatar" + (big ? " big" : "");
@@ -667,7 +803,7 @@ function drawList() {
   nav.replaceChildren();
   const query = $("search").value.trim().toLocaleLowerCase();
   for (const [name, items] of groups) {
-    if (!(name + " " + (cardFor(name)?.fn || "")).toLocaleLowerCase().includes(query)) continue;
+    if (!(name + " " + titleOf(name)).toLocaleLowerCase().includes(query)) continue;
     const li = document.createElement("li"),
       b = document.createElement("button"),
       preview = document.createElement("small");
@@ -676,8 +812,8 @@ function drawList() {
     const card = cardFor(name);
     const title = document.createElement("span");
     title.className = "who";
-    title.textContent = card?.fn || name;
-    b.append(avatar(card, name), title);
+    title.textContent = titleOf(name);
+    b.append(avatar(card || (chatOf(name) ? { fn: titleOf(name) } : null), name), title);
     const when = document.createElement("time");
     when.className = "when";
     when.dateTime = new Date(items[0].time * 1000).toISOString();
@@ -685,9 +821,9 @@ function drawList() {
     b.append(when);
     b.dataset.unread = String(unread > 0);
     b.setAttribute("aria-current", String(name === selected));
-    const label = cardFor(name)?.fn || name;
+    const label = titleOf(name);
     b.setAttribute("aria-label", unread ? label + ", " + unread + " unread" : label);
-    preview.textContent = items[0].body.slice(0, 100);
+    preview.textContent = (items[0].body || (items[0].files.length ? "📷 Photo" : "")).slice(0, 100);
     b.append(preview);
     li.append(b);
     nav.append(li);
@@ -708,8 +844,9 @@ async function regroup(cipher, ticket) {
   groups = new Map();
   for (const m of list) {
     if (starredOnly && !m.starred) continue;
-    if (!groups.has(m.sender)) groups.set(m.sender, []);
-    groups.get(m.sender).push(m);
+    const name = m.thread ? "chat:" + m.thread : m.sender;
+    if (!groups.has(name)) groups.set(name, []);
+    groups.get(name).push(m);
   }
   if (groups.has(sentTo)) sentTo = null;
   if (!groups.has(selected) && selected !== sentTo) selected = null;
@@ -786,6 +923,9 @@ function lock() {
   pending = [];
   groups.clear();
   selected = sentTo = null;
+  chats = new Map();
+  fileCache.clear();
+  contactIds.clear();
   draft = false;
   draftTo = "";
   newestSeen = null;

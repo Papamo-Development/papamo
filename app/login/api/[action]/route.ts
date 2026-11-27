@@ -67,6 +67,8 @@ export async function POST(
         "mark-read",
         "contact-cards",
         "contact-save",
+        "chats",
+        "attachment",
         "message-update",
         "outbox",
         "outbox-send",
@@ -316,6 +318,19 @@ export async function POST(
         const result = await call(archive + "/outbox/" + data.id, token, undefined, "DELETE");
         if (!result.ok) return reply({ error: "That reply is already being sent." }, 409);
         out = reply({ ok: true });
+      }
+      // Conversations and files from pSMS for Mac, sealed with the archive key.
+      if (action === "chats") {
+        const result = await call(archive + "/chats", token);
+        out = reply({ chats: result.ok ? (await result.json()).chats : [] });
+      }
+      if (action === "attachment") {
+        const { id, index } = data;
+        if (typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) || !Number.isInteger(index) || index < 0 || index > 9)
+          return reply({ error: "Invalid file." }, 400);
+        const result = await call(archive + "/messages/" + id + "/attachments/" + index, token);
+        if (!result.ok) return reply({ error: "Could not load this file." }, result.status === 404 ? 404 : 503);
+        out = reply({ envelope: (await result.json()).envelope });
       }
       if (action === "contact-cards") {
         const result = await call(archive + "/contacts/cards", token);
