@@ -378,21 +378,37 @@ function verifyStep(id, state, text) {
   $(id).dataset.state = state;
   $(id).querySelector(".verify-result").textContent = text;
 }
+function scanStep() {
+  return !$("pair-qr").closest(".pair-step").hidden;
+}
+function scanned(message) {
+  if (!$("pair-dialog").open || !scanStep()) return;
+  $("pair-status").textContent = message;
+  showStep(2, true);
+}
+// Opening the setup page on this device needs no round trip.
+for (const id of ["open-mac", "open-phone"])
+  $(id).addEventListener("click", () => setTimeout(() => scanned("Setup page opened."), 300));
+let checkScan = () => {};
+// Background tabs pause timers, so check again as soon as this tab is visible.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") checkScan();
+});
 // Moves past the QR code once the phone opens its setup page.
 async function watchScan(attempt) {
   const live = () => attempt === pairAttempt && $("pair-dialog").open;
-  while (live() && !$("pair-qr").closest(".pair-step").hidden) {
+  const check = async () => {
     try {
       const { opened } = await request("pair-opened", { token: phoneToken });
-      if (opened && live()) {
-        $("pair-status").textContent = "Setup page opened.";
-        showStep(2, true);
-        return;
-      }
+      if (opened && live()) scanned("Setup page opened.");
     } catch {
-      if (!live()) return;
+      // Keep waiting; the next check may succeed.
     }
-    await pause(3000);
+  };
+  checkScan = () => live() && scanStep() && void check();
+  while (live() && scanStep()) {
+    await check();
+    await pause(2500);
   }
 }
 // Watches the archive while the pairing dialog is open and confirms each setup step.
