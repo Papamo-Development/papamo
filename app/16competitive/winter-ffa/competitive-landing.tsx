@@ -598,10 +598,11 @@ export default async function CompetitivePage({
           </div>
           <div className="operation-highlight__preview">
             <Image
-              src="/images/16competitive/operation-first-wave.png"
+              src="https://www.papamo.dev/images/16competitive/first-wave-progress.png"
               alt={copy.operation.imageAlt}
-              width={1919}
-              height={1079}
+              unoptimized
+              width={1534}
+              height={998}
               sizes="(max-width: 900px) 94vw, 80vw"
             />
           </div>
