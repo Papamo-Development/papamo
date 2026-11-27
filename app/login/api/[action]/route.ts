@@ -60,6 +60,7 @@ export async function POST(
         "desktop",
         "inbox",
         "phone-pair",
+        "pair-opened",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -177,6 +178,14 @@ export async function POST(
             503,
           );
         out = reply({ token: (await result.json()).token, username: player.username });
+      }
+      if (action === "pair-opened") {
+        if (typeof data.token !== "string" || !/^[0-9a-f]{64}$/.test(data.token))
+          return reply({ error: "Invalid phone token." }, 400);
+        const result = await remote(archive + "/pair/seen", data.token);
+        if (!result.ok)
+          return reply({ error: "Could not check the phone." }, 503);
+        out = reply({ opened: (await result.json()).opened === true });
       }
       out.cookies.set(productCookie, seal("product", player.id + ":" + token), {
         ...cookieOptions,

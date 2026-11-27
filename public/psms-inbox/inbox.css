@@ -398,6 +398,5 @@ dialog a.button { display: inline-flex; align-items: center; min-height: 44px; p
 #pair-qr { margin-block: .8rem; }
 #pair-qr svg { display: block; width: min(15rem, 100%); height: auto; background: #fff; border-radius: .5rem; }
 .pair-step .note { font-size: .9rem; color: var(--muted); }
-.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .6rem; list-style: none; padding: 0; margin: 1rem 0 .6rem; font-size: .8rem; color: var(--muted); text-align: center; }
-.shots img { display: block; width: 100%; height: auto; margin-bottom: .3rem; border: 1px solid var(--line); border-radius: .6rem; }
 #phone-here .button { margin-inline-end: .4rem; }
+#mac-here .or { margin-top: 1rem; }

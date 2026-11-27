@@ -1,6 +1,9 @@
 // Reads the private pSMS setup from the URL fragment, removes it from the address bar,
 // and lets the user copy it into the pSMS shortcut's import question.
 const $ = (id) => document.getElementById(id);
+// A Mac adds the shortcut itself and syncs it to the iPhone through iCloud.
+document.body.dataset.device =
+  navigator.platform === "MacIntel" && navigator.maxTouchPoints < 2 ? "mac" : "phone";
 
 function readSetup() {
   const encoded = new URLSearchParams(location.hash.slice(1)).get("s");
@@ -50,10 +53,16 @@ async function chooseRegion() {
   }
   pickRegion(reachable[0][0]);
   const blocked = results.filter(([, ms]) => ms === Infinity).map(([region]) => names[region]);
-  $("region-note").textContent = `${names[reachable[0][0]]} is the fastest from this iPhone.` +
+  $("region-note").textContent = `${names[reachable[0][0]]} is the fastest from here.` +
     (blocked.length ? ` Not reachable: ${blocked.join(", ")}.` : "");
 }
 if (setup) {
+  // Lets the computer's pairing dialog move to the next step.
+  void fetch("/sms/pair/seen", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token: JSON.parse(setup).token }),
+  }).catch(() => {});
   pickRegion(new URL(JSON.parse(setup).endpoint).hostname.split(".")[0]);
   void chooseRegion();
 }

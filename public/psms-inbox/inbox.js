@@ -323,13 +323,16 @@ window.addEventListener("pagehide", () => {
   lock();
   clearFiles();
 });
-let pairAttempt = 0, privateConfig = "", phoneLink = "";
+let pairAttempt = 0, phoneLink = "", phoneToken = "", pairRecovery = "";
 const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const onMac = !onIPhone && navigator.platform === "MacIntel";
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 function clearFiles() {
   pairAttempt++;
-  privateConfig = phoneLink = "";
+  phoneLink = phoneToken = pairRecovery = "";
   $("open-phone").removeAttribute("href");
-  hideQr();
+  $("open-mac").removeAttribute("href");
+  $("pair-qr").replaceChildren();
   for (const url of urls) URL.revokeObjectURL(url);
   urls = [];
   $("paper-key").textContent = "";
@@ -337,8 +340,8 @@ function clearFiles() {
   $("recovery").removeAttribute("href");
   $("kit-saved").checked = false;
   $("to-confirm").disabled = true;
-  verifyStep("verify-run", "waiting", "Waiting for the setup check…");
-  verifyStep("verify-text", "pending", "Finish the first check.");
+  verifyStep("verify-run", "waiting", "Waiting…");
+  verifyStep("verify-text", "pending", "Waiting…");
   showStep(1);
 }
 function showStep(step, focus = false) {
@@ -350,47 +353,52 @@ function showStep(step, focus = false) {
     if (n === step) item.setAttribute("aria-current", "step");
     else item.removeAttribute("aria-current");
   }
-  if (focus) $("step" + step + "-title").focus();
+  if (focus) $("pair-title").focus();
 }
 for (const button of document.querySelectorAll("#pair-dialog [data-go]"))
   button.onclick = () => showStep(Number(button.dataset.go), true);
 $("kit-saved").onchange = () => {
   $("to-confirm").disabled = !$("kit-saved").checked;
 };
-function hideQr() {
-  $("pair-qr").replaceChildren();
-  $("pair-qr").hidden = true;
-  $("show-qr").textContent = "Show QR code";
-  $("show-qr").setAttribute("aria-expanded", "false");
-}
-$("show-qr").onclick = () => {
+$("to-confirm").addEventListener("click", async () => {
+  if ($("trust-create").checked && subject && pairRecovery)
+    await remember(subject, pairRecovery).catch(() => {
+      $("pair-status").textContent = "This browser could not remember the archive. Keep your recovery kit.";
+    });
+});
+$("copy-link").onclick = async () => {
   if (!phoneLink) return;
-  if (!$("pair-qr").hidden) return hideQr();
-  const svg = new DOMParser().parseFromString(renderSVG(phoneLink, { border: 2 }), "image/svg+xml").documentElement;
-  svg.setAttribute("role", "img");
-  svg.setAttribute("aria-label", "QR code that opens pSMS setup on your iPhone");
-  $("pair-qr").replaceChildren(svg);
-  $("pair-qr").hidden = false;
-  $("show-qr").textContent = "Hide QR code";
-  $("show-qr").setAttribute("aria-expanded", "true");
-};
-async function copyPrivate(text, done) {
   try {
-    await navigator.clipboard.writeText(text);
-    $("pair-status").textContent = done;
+    await navigator.clipboard.writeText(phoneLink);
+    $("pair-status").textContent = "Link copied. Open it on your iPhone, then clear your clipboard.";
   } catch {
     $("pair-status").textContent = "Copying failed. Try again.";
   }
-}
-$("copy-link").onclick = () => phoneLink && copyPrivate(phoneLink, "Private link copied. Open it on your iPhone, then clear it from your clipboard.");
+};
 function verifyStep(id, state, text) {
   $(id).dataset.state = state;
   $(id).querySelector(".verify-result").textContent = text;
 }
+// Moves past the QR code once the phone opens its setup page.
+async function watchScan(attempt) {
+  const live = () => attempt === pairAttempt && $("pair-dialog").open;
+  while (live() && !$("pair-qr").closest(".pair-step").hidden) {
+    try {
+      const { opened } = await request("pair-opened", { token: phoneToken });
+      if (opened && live()) {
+        $("pair-status").textContent = "Setup page opened.";
+        showStep(2, true);
+        return;
+      }
+    } catch {
+      if (!live()) return;
+    }
+    await pause(3000);
+  }
+}
 // Watches the archive while the pairing dialog is open and confirms each setup step.
 async function watchPairing(attempt, raw) {
   const live = () => attempt === pairAttempt && $("pair-dialog").open;
-  const pause = () => new Promise((done) => setTimeout(done, 4000));
   let cipher, seen = null, ran = false;
   try {
     cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(raw), "AES-GCM", false, ["decrypt"]);
@@ -408,28 +416,27 @@ async function watchPairing(attempt, raw) {
       const text = opened.some((m) => m.sender !== SETUP_SENDER);
       if (setup || text) ran = true;
       if (ran) {
-        verifyStep("verify-run", "done", "Shortcut connected. Your upload credential and key work.");
+        verifyStep("verify-run", "done", "Connected.");
         if (text) {
-          verifyStep("verify-text", "done", "Text received. Your phone is set up.");
-          $("pair-status").textContent = "Setup complete.";
+          verifyStep("verify-text", "done", "Text received. You're all set.");
           void load();
           return;
         }
         verifyStep("verify-text", "waiting", "Waiting for a text…");
       } else if (fresh.length > opened.length) {
-        verifyStep("verify-run", "problem", "A message arrived, but this pairing's key cannot open it. Remove older pSMS shortcuts on the phone and install the one you just downloaded.");
+        verifyStep("verify-run", "problem", "A message arrived that this key can't open. Delete older pSMS shortcuts on the iPhone and scan again.");
       }
     } catch {
       if (!live()) return;
     }
-    await pause();
+    await pause(4000);
   }
 }
 function openPairing() {
   clearFiles();
-  $("make").disabled = false;
   $("pair-status").textContent = "";
   $("pair-dialog").showModal();
+  void createPairing();
 }
 $("pair").onclick = $("setup-phone").onclick = openPairing;
 $("check-delivery").onclick = async () => {
@@ -438,14 +445,16 @@ $("check-delivery").onclick = async () => {
 };
 $("close").onclick = () => $("pair-dialog").close();
 $("pair-dialog").addEventListener("close", clearFiles);
-$("make").onclick = async () => {
-  const attempt = ++pairAttempt;
-  $("make").disabled = true;
-  $("pair-status").textContent = "Creating private pairing files…";
+async function createPairing() {
+  const attempt = pairAttempt;
+  $("pair-status").textContent = "Preparing your code…";
   try {
     if (!subject) throw Error();
     const known = sessionRecovery || await recall(subject).catch(() => null);
-    if (!known && total > 0) { $("pair-status").textContent = "Unlock your existing archive before connecting another phone."; $("make").disabled = false; return; }
+    if (!known && total > 0) {
+      $("pair-status").textContent = "Unlock your archive first, then connect another phone.";
+      return;
+    }
     const grant = await request("phone-pair", {subject});
     if (attempt !== pairAttempt || !$("pair-dialog").open) return;
     if (!/^[0-9a-f]{64}$/.test(grant.token)) throw Error();
@@ -453,33 +462,36 @@ $("make").onclick = async () => {
       crypto.getRandomValues(new Uint8Array(16)),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
-    if (attempt !== pairAttempt) return;
     const {recoveryPdf,recoveryWords} = await import("./recovery-kit.js");
     const kit = await recoveryPdf(recovery, grant.username);
     if (attempt !== pairAttempt) return;
-    privateConfig = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
-    const packed = btoa(privateConfig).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-    phoneLink = location.origin + "/sms/pair#s=" + packed;
+    const setup = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
+    phoneLink = location.origin + "/sms/pair#s=" + btoa(setup).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    phoneToken = grant.token;
+    pairRecovery = recovery;
     $("open-phone").href = phoneLink;
+    $("open-mac").href = phoneLink;
+    $("mac-here").hidden = !onMac;
+    $("scan-hint").hidden = onMac;
     $("phone-here").hidden = !onIPhone;
     $("phone-elsewhere").hidden = onIPhone;
+    const svg = new DOMParser().parseFromString(renderSVG(phoneLink, { border: 2 }), "image/svg+xml").documentElement;
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", "QR code that opens pSMS setup on your iPhone");
+    $("pair-qr").replaceChildren(svg);
     const kitUrl = URL.createObjectURL(new Blob([kit], { type: "application/pdf" }));
     urls.push(kitUrl);
     $("recovery").href = kitUrl;
     $("paper-key").textContent = recoveryWords(recovery)?.map((w,i) => (i+1)+". "+w).join("   ") || recovery;
     sessionRecovery = recovery;
+    $("pair-status").textContent = "";
+    void watchScan(attempt);
     void watchPairing(attempt, recovery);
-    $("pair-status").textContent = "Pairing created. Keep these files private.";
-    showStep(2, true);
-    if ($("trust-create").checked) await remember(subject, recovery).catch(() => { $("pair-status").textContent = "Browser storage unavailable. Write down or download your key."; });
-
   } catch {
     if (attempt !== pairAttempt) return;
-    $("make").disabled = false;
-    $("pair-status").textContent =
-      "Could not create the pairing files. Try again.";
+    $("pair-status").textContent = "Could not prepare the code. Close and try again.";
   }
-};
+}
 drawThread();
 void load();
 

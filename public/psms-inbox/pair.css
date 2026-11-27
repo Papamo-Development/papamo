@@ -42,3 +42,5 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline
 .server { display: block; font-weight: 650; margin-bottom: .3rem; }
 select { font: inherit; min-height: 44px; width: 100%; max-width: 20rem; padding: .4rem .6rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--page); color: var(--text); }
 #region-note { font-size: .9rem; margin-top: .4rem; }
+body[data-device="mac"] .phone-only, body:not([data-device="mac"]) .mac-only { display: none; }
+.shot { display: block; width: 100%; max-width: 18rem; height: auto; margin-top: .8rem; border: 1px solid var(--line); border-radius: 1rem; }
