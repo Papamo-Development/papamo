@@ -10,7 +10,7 @@ Webhooks never contain message text or sender names. Only the message ID.
 There are two kinds:
 
 - **Self-hosted webhooks**, sent by pSMS on your computer. Free and unlimited.
-- **Managed webhooks on papamo.dev**, sent by Papamo for hosted and connected archives, with a delivery log and replay. Included in Pro and Enterprise.
+- **Managed webhooks on papamo.dev**, sent by Papamo for hosted and connected archives, with a delivery log and replay. Included in Plus and Enterprise.
 
 ## What your service receives
 
@@ -128,7 +128,7 @@ Use a computer token from your papamo.dev account against `https://na.sms.papamo
 | `GET /webhooks/deliveries` | The latest 100 deliveries |
 | `POST /webhooks/deliveries/{id}/replay` | Send a delivery again |
 
-Without Pro, adding a destination returns **402**.
+Without Plus, adding a destination returns **402**.
 
 ## Webhooks or sync?
 

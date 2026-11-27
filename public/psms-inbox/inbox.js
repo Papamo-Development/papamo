@@ -1479,7 +1479,7 @@ async function loadHooks() {
   try {
     const data = await request("webhooks");
     $("hook-form").hidden = !data.available;
-    if (!data.available) $("hook-note").textContent = "Webhooks are part of Pro. See papamo.dev/sms#plans.";
+    if (!data.available) $("hook-note").textContent = "Webhooks are part of Plus. See papamo.dev/sms#plans.";
     $("hook-list").replaceChildren(...data.webhooks.map((w) => row(w.url, "Remove", async () => {
       await request("webhook-remove", { id: w.id }).catch((e) => ($("hook-note").textContent = e.message));
       void loadHooks();

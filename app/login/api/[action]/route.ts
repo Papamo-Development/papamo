@@ -280,7 +280,7 @@ export async function POST(
         const result = action === "team-add"
           ? await call(archive + "/team", token, { account_id: data.id })
           : await call(archive + "/team/" + data.id, token, undefined, "DELETE");
-        if (result.status === 402) return reply({ error: "Team inboxes are part of Pro. See papamo.dev/sms#plans." }, 402);
+        if (result.status === 402) return reply({ error: "Team inboxes are part of Plus. See papamo.dev/sms#plans." }, 402);
         if (result.status === 404) return reply({ error: "No account has that number." }, 404);
         if (!result.ok) return reply({ error: "Could not change your team." }, 503);
         out = reply({ ok: true });
@@ -293,7 +293,7 @@ export async function POST(
       if (action === "webhook-add") {
         if (typeof data.url !== "string" || data.url.length > 500) return reply({ error: "Enter an HTTPS URL." }, 400);
         const result = await call(archive + "/webhooks", token, { url: data.url });
-        if (result.status === 402) return reply({ error: "Managed webhooks are part of Pro. See papamo.dev/sms#plans." }, 402);
+        if (result.status === 402) return reply({ error: "Managed webhooks are part of Plus. See papamo.dev/sms#plans." }, 402);
         if (result.status === 422) return reply({ error: "Use an HTTPS URL without a password." }, 422);
         if (result.status === 409) return reply({ error: "That destination is already added." }, 409);
         if (result.status === 429) return reply({ error: "You can add up to 10 destinations." }, 429);
