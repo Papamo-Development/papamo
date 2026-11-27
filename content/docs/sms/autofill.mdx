@@ -9,8 +9,8 @@ Download the [Chrome or Firefox ZIP](/sms). In Chrome, unzip it, open `chrome://
 
 ## Connect it
 
-- **papamo.dev inbox:** choose **Sign in with Papamo**. The inbox connects the extension on this browser profile.
-- **Self-hosted:** choose **Local or custom server**. pSMS is found on the default local port, or enter your server's API address. Enter a **Browser autofill** token from pSMS Settings and your recovery key. Both stay in session storage until you lock the extension or restart the browser.
+- **papamo.dev inbox:** choose **Sign in with Papamo**, sign in, then choose your recovery kit PDF (or type your 12 words) when the inbox asks. It confirms when the extension is connected. If this browser already remembers your archive, it connects straight away.
+- **Self-hosted (no Papamo account needed):** choose **Use my own pSMS server**. pSMS is found on the default local port, or enter your server's API address. Enter a **Browser autofill** token from pSMS Settings and your recovery key. Both stay in session storage until you lock the extension or restart the browser.
 
 Turn on autofill separately for each site you sign in to.
 
@@ -20,4 +20,4 @@ Click into the verification code field. A recent text ending with a line like `@
 
 The extension decrypts on your device, only fills on the exact site named in the text, and ignores texts older than five minutes or not bound to a site. The sender name comes from the text itself and isn't verified.
 
-Revoke the extension's access in **Settings → Browser autofill**.
+To disconnect, choose **Disconnect** in the extension. To cut off every browser at once, use **Settings → Browser autofill → Disconnect every browser** in the inbox.
