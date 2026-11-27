@@ -67,3 +67,7 @@ body[data-device="mac"] .phone-only, body:not([data-device="mac"]) .mac-only { d
 @keyframes pop { from { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } to { transform: scale(1); opacity: 1; } }
 @keyframes rise { from { transform: translateY(.6rem); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { #congrats *, .tick, .tick * { animation: none !important; stroke-dashoffset: 0 !important; } }
+.shot.wide { width: 100%; max-width: 520px; height: auto; border-radius: 10px; border: 1px solid rgba(127,127,127,.25); display: block; margin: .6rem 0; }
+#steps details { margin: .6rem 0; }
+#steps details summary { cursor: pointer; font-weight: 600; }
+.shot.wide.small { max-width: 270px; }

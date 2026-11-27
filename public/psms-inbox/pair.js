@@ -74,12 +74,16 @@ $("copy").onclick = async () => {
   try {
     const chosen = { ...JSON.parse(setup), endpoint: endpoint($("region").value) };
     await navigator.clipboard.writeText(JSON.stringify(chosen));
+    $("copy").closest("li").classList.add("done");
     $("copied").textContent = "Copied. Now add the pSMS shortcut.";
     $("add").focus();
   } catch {
     $("copied").textContent = "Copying failed. Tap Copy setup again.";
   }
 };
+// Steps whose button was used tick themselves, like Copy setup above.
+for (const link of document.querySelectorAll('#steps a.button'))
+  link.addEventListener("click", () => link.closest("li")?.classList.add("done"));
 window.addEventListener("pagehide", () => {
   setup = null;
 });
