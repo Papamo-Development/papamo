@@ -581,7 +581,9 @@ aside[aria-labelledby="inbox-title"] { padding: .75rem .5rem; }
 /* Starring */
 .search-row { display: flex; gap: .4rem; align-items: center; margin-bottom: .5rem; }
 .search-row #search { margin-bottom: 0; flex: 1; min-width: 0; }
-#starred-only { flex: none; border: 0; background: var(--soft); border-radius: .6rem; min-height: 2.1rem; width: 2.1rem; color: var(--muted); }
+#starred-only, #new-message { flex: none; border: 0; background: var(--soft); border-radius: .6rem; min-height: 2.1rem; width: 2.1rem; color: var(--muted); }
+#subject:has(#to) { display: flex; align-items: center; gap: .5rem; width: 100%; }
+#subject #to { flex: 1; min-width: 0; font: inherit; font-weight: 400; padding: .45rem .7rem; border: 1px solid var(--line, #c8ccd2); border-radius: .6rem; background: transparent; color: inherit; }
 #starred-only[aria-pressed="true"] { color: #f5a623; }
 #lines li { grid-template-columns: auto auto; justify-content: start; align-items: center; column-gap: .3rem; }
 #lines li time { grid-column: 1 / -1; }

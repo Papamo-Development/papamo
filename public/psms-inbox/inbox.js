@@ -165,19 +165,41 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener(
 );
 function drawThread(focus = false) {
   const rows = groups.get(selected) || [];
-  $("thread").hidden = !rows.length;
+  const waiting = pending.some((r) => r.to === selected && r.status !== "sent");
+  $("thread").hidden = !rows.length && !draft && !waiting;
+  $("new-message").hidden = !key;
   const firstRun = total === 0 && !records.length && !restoringEmpty;
   $("first-run").hidden = !firstRun;
   $("locked").hidden = !!key || firstRun || total === null;
   $("lock").hidden = !key;
   $("lock-already").hidden = !!key;
-  $("empty").hidden = !key || !!rows.length;
+  $("empty").hidden = !key || !!rows.length || draft || waiting;
   $("empty").textContent = groups.size
     ? "Choose a conversation."
     : total
       ? "No messages on this page could be opened with this key."
       : "Messages will appear here after your phone sends its first encrypted message.";
-  if (selected && !firstRun && rows.length) {
+  if (draft) {
+    // A new conversation: who to text, then the usual composer below.
+    const to = document.createElement("input");
+    to.id = "to";
+    to.type = "tel";
+    to.autocomplete = "tel";
+    to.placeholder = "Phone number or email";
+    to.setAttribute("aria-label", "To");
+    to.value = draftTo;
+    to.oninput = () => (draftTo = to.value);
+    to.onkeydown = (event) => {
+      if (event.key === "Enter") {
+        event.preventDefault();
+        $("reply").focus();
+      }
+    };
+    const label = document.createElement("span");
+    label.textContent = "To:";
+    $("subject").replaceChildren(label, to);
+    closeCard();
+  } else if (selected && !firstRun && rows.length) {
     const open = document.createElement("button");
     open.type = "button";
     open.className = "contact-open";
@@ -249,7 +271,7 @@ function drawThread(focus = false) {
     lastShown = shownKey;
     requestAnimationFrame(() => { $("reader").scrollTop = $("reader").scrollHeight; });
   }
-  $("composer").hidden = !key || !replyable(selected);
+  $("composer").hidden = !key || !(draft || replyable(selected));
   $("reply-hint").hidden = $("composer").hidden || hasComputer !== false;
   if (rows.length && !frameOpen) {
     frameOpen = true;
@@ -257,11 +279,50 @@ function drawThread(focus = false) {
   }
   frameMessage();
   layout();
-  if (focus) $("subject").focus();
+  if (focus) (draft ? $("to") : $("subject")).focus();
   markSeen(rows);
 }
 // Replies: sealed in this browser and queued for pSMS for Mac, which sends them through Messages.
 let lastShown = "";
+// A new conversation being written, and where it went until the Mac stores the sent copy.
+let draft = false, draftTo = "", sentTo = null;
+$("new-message").onclick = () => {
+  draft = true;
+  draftTo = "";
+  selected = null;
+  document.body.dataset.pane = "detail";
+  $("back").hidden = false;
+  drawList();
+  drawThread(true);
+};
+// Notifications for texts that arrive while this tab is in the background.
+let newestSeen = null;
+const notifyOn = () => {
+  try {
+    return localStorage.getItem("psms-notify") === "on" && "Notification" in window && Notification.permission === "granted";
+  } catch {
+    return false;
+  }
+};
+function announce(list) {
+  const incoming = list.filter((m) => !m.outgoing);
+  const newest = Math.max(0, ...incoming.map((m) => m.time || 0));
+  if (newestSeen !== null && notifyOn() && !(document.visibilityState === "visible" && document.hasFocus())) {
+    for (const m of incoming.filter((m) => m.time > newestSeen).slice(0, 5)) {
+      const alert = new Notification(cardFor(m.sender)?.fn || m.sender, { body: m.body.slice(0, 180), tag: m.id, icon: "/sms/icon.svg" });
+      alert.onclick = () => {
+        window.focus();
+        selected = m.sender;
+        draft = false;
+        document.body.dataset.pane = "detail";
+        drawList();
+        drawThread();
+        alert.close();
+      };
+    }
+  }
+  newestSeen = Math.max(newestSeen ?? 0, newest);
+}
 let pending = [], hasComputer = null, computerSeen = null;
 const ago = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
 function sinceText(at) {
@@ -305,11 +366,22 @@ async function loadOutbox() {
 $("composer").onsubmit = async (event) => {
   event.preventDefault();
   const body = $("reply").value.trim();
-  if (!body || !selected || !sessionRecovery) return;
+  const to = draft ? draftTo.trim() : selected;
+  if (!body || !to || !sessionRecovery) return;
+  if (draft && !replyable(to)) {
+    note("Enter a phone number or email address to text.");
+    $("to")?.focus();
+    return;
+  }
   $("reply-send").disabled = true;
   try {
-    await request("outbox-send", { envelope: await seal({ to: selected, body }) });
+    await request("outbox-send", { envelope: await seal({ to, body }) });
     $("reply").value = "";
+    if (draft) {
+      draft = false;
+      draftTo = "";
+      selected = sentTo = to;
+    }
     await loadOutbox();
   } catch (e) {
     note(e.message);
@@ -621,6 +693,7 @@ function drawList() {
     nav.append(li);
     b.onclick = () => {
       selected = name;
+      draft = false;
       document.body.dataset.pane = "detail";
       $("back").hidden = false;
       drawList();
@@ -638,8 +711,10 @@ async function regroup(cipher, ticket) {
     if (!groups.has(m.sender)) groups.set(m.sender, []);
     groups.get(m.sender).push(m);
   }
-  if (!groups.has(selected)) selected = null;
-  if (!selected && !matchMedia("(max-width:650px)").matches)
+  if (groups.has(sentTo)) sentTo = null;
+  if (!groups.has(selected) && selected !== sentTo) selected = null;
+  announce(list);
+  if (!selected && !draft && !matchMedia("(max-width:650px)").matches)
     selected = groups.keys().next().value ?? null;
   $("search").disabled = false;
   drawList();
@@ -710,7 +785,10 @@ function lock() {
   key = sessionRecovery = null;
   pending = [];
   groups.clear();
-  selected = null;
+  selected = sentTo = null;
+  draft = false;
+  draftTo = "";
+  newestSeen = null;
   currentLines = [];
   $("key").value = $("search").value = "";
   $("search").disabled = true;
@@ -823,6 +901,8 @@ async function loadPhones() {
 $("settings").onclick = async () => {
   $("account").open = false;
   for (const radio of document.querySelectorAll('input[name="theme"]')) radio.checked = radio.value === savedTheme();
+  $("notify-texts").checked = notifyOn();
+  $("notify-texts").disabled = !("Notification" in window);
   $("recovery-locked").hidden = !!sessionRecovery;
   $("recovery-open").hidden = !sessionRecovery;
   $("phrase-box").open = false;
@@ -833,6 +913,20 @@ $("settings").onclick = async () => {
   void loadHooks();
 };
 $("settings-close").onclick = () => $("settings-dialog").close();
+$("notify-texts").onchange = async () => {
+  const box = $("notify-texts");
+  let on = box.checked;
+  if (on && Notification.permission !== "granted") on = (await Notification.requestPermission()) === "granted";
+  try {
+    localStorage.setItem("psms-notify", on ? "on" : "off");
+  } catch {
+    // Applies until this page closes.
+  }
+  box.checked = on && notifyOn();
+  $("notify-note").textContent = box.checked || !on
+    ? "Works while this tab is open and the inbox is unlocked, even in the background."
+    : "Your browser blocked notifications for papamo.dev. Allow them in the site settings, then try again.";
+};
 $("settings-dialog").addEventListener("close", () => {
   $("phrase-again").textContent = "";
 });
@@ -888,7 +982,7 @@ $("kit-file").onchange = async () => {
 };
 // New messages appear without a refresh button: check the stored count while the tab is visible.
 async function checkForNew() {
-  if (loading || document.visibilityState !== "visible" || total === null) return;
+  if (loading || total === null || (document.visibilityState !== "visible" && !notifyOn())) return;
   try {
     const { used } = await request("archive");
     if (typeof used === "number" && used !== total) await load(false, true);
