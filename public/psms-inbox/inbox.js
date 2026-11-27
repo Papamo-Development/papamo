@@ -277,9 +277,11 @@ function showCard() {
   $("card-name").textContent = card.fn || selected || "";
   $("card-org").textContent = [card.title, card.org].filter(Boolean).join(" · ");
   const fields = [];
-  const numbers = Array.isArray(card.tel) && card.tel.length ? card.tel : selected && /^[+\d][\d\s()-]+$/.test(selected) ? [selected] : [];
-  for (const tel of numbers) fields.push(["phone", String(tel), "tel:" + String(tel).replace(/[^+\d]/g, "")]);
-  for (const email of Array.isArray(card.email) ? card.email : []) fields.push(["email", String(email), "mailto:" + String(email)]);
+  const phones = labeled(card.tel, "mobile");
+  const numbers = phones.length ? phones : selected && /^[+\d][\d\s()-]+$/.test(selected) ? [{ label: "phone", value: selected }] : [];
+  const emails = labeled(card.email, "email");
+  for (const tel of numbers) fields.push([tel.label, tel.value, "tel:" + tel.value.replace(/[^+\d]/g, "")]);
+  for (const email of emails) fields.push([email.label, email.value, "mailto:" + email.value]);
   $("card-fields").replaceChildren(...fields.map(([kind, value, href]) => {
     const li = document.createElement("li"), small = document.createElement("small"), a = document.createElement("a");
     small.textContent = kind;
@@ -289,8 +291,8 @@ function showCard() {
     return li;
   }));
   const actions = [];
-  if (numbers.length) actions.push(["Call", "tel:" + String(numbers[0]).replace(/[^+\d]/g, ""), "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z"]);
-  if (Array.isArray(card.email) && card.email.length) actions.push(["Email", "mailto:" + card.email[0], "M3 6h18v12H3zM3 6l9 7 9-7"]);
+  if (numbers.length) actions.push(["Call", "tel:" + numbers[0].value.replace(/[^+\d]/g, ""), "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z"]);
+  if (emails.length) actions.push(["Email", "mailto:" + emails[0].value, "M3 6h18v12H3zM3 6l9 7 9-7"]);
   $("card-actions").replaceChildren(...actions.map(([label, href, path]) => {
     const a = document.createElement("a");
     a.href = href;
@@ -324,6 +326,42 @@ $("card-close").onclick = () => {
   closeCard();
   $("subject").querySelector(".contact-open")?.focus();
 };
+// Phone numbers and emails are [{label, value}]; earlier cards stored plain strings.
+function labeled(list, fallback) {
+  return (Array.isArray(list) ? list : [])
+    .map((item) => (typeof item === "string" ? { label: fallback, value: item } : { label: String(item?.label || fallback), value: String(item?.value || "") }))
+    .map((item) => ({ label: item.label.trim() || fallback, value: item.value.trim() }))
+    .filter((item) => item.value);
+}
+function addRow(list, item, labelHint, valueHint) {
+  if ($(list).children.length >= 10) return;
+  const li = document.createElement("li"), label = document.createElement("input"), value = document.createElement("input"), remove = document.createElement("button");
+  label.className = "row-label";
+  label.value = item.label;
+  label.placeholder = labelHint;
+  label.setAttribute("aria-label", "Label");
+  label.maxLength = 40;
+  value.value = item.value;
+  value.placeholder = valueHint;
+  value.setAttribute("aria-label", list === "card-tels" ? "Phone number" : "Email");
+  value.maxLength = 120;
+  remove.type = "button";
+  remove.className = "icon";
+  remove.textContent = "✕";
+  remove.setAttribute("aria-label", "Remove");
+  remove.onclick = () => li.remove();
+  li.append(label, value, remove);
+  $(list).append(li);
+  return value;
+}
+function readRows(list, fallback) {
+  return [...$(list).children]
+    .map((li) => ({ label: li.children[0].value.trim() || fallback, value: li.children[1].value.trim() }))
+    .filter((item) => item.value)
+    .slice(0, 10);
+}
+$("card-add-tel").onclick = () => addRow("card-tels", { label: "mobile", value: "" }, "mobile", "+1 555 0100")?.focus();
+$("card-add-email").onclick = () => addRow("card-emails", { label: "home", value: "" }, "home", "name@example.com")?.focus();
 let draftPhoto = null;
 function editCard() {
   const entry = cards.get(contactOf(selected)), card = entry?.card || {};
@@ -331,8 +369,11 @@ function editCard() {
   $("card-fn").value = card.fn || "";
   $("card-org-input").value = card.org || "";
   $("card-title").value = card.title || "";
-  $("card-tel").value = (Array.isArray(card.tel) && card.tel.length ? card.tel : [selected]).join("\n");
-  $("card-email").value = (Array.isArray(card.email) ? card.email : []).join("\n");
+  $("card-tels").replaceChildren();
+  $("card-emails").replaceChildren();
+  const phones = labeled(card.tel, "mobile");
+  for (const tel of phones.length ? phones : [{ label: "mobile", value: selected }]) addRow("card-tels", tel, "mobile", "+1 555 0100");
+  for (const email of labeled(card.email, "email")) addRow("card-emails", email, "home", "name@example.com");
   $("card-note-input").value = card.note || "";
   $("card-reset").hidden = !(entry?.manual && entry?.phone);
   $("card-status").textContent = "";
@@ -385,8 +426,7 @@ async function saveCard(card) {
 }
 $("card-form").onsubmit = async (event) => {
   event.preventDefault();
-  const lines = (id) => $(id).value.split("\n").map((v) => v.trim()).filter(Boolean).slice(0, 10);
-  const card = { version: 1, fn: $("card-fn").value.trim(), org: $("card-org-input").value.trim(), title: $("card-title").value.trim(), tel: lines("card-tel"), email: lines("card-email"), note: $("card-note-input").value.trim() };
+  const card = { version: 1, fn: $("card-fn").value.trim(), org: $("card-org-input").value.trim(), title: $("card-title").value.trim(), tel: readRows("card-tels", "mobile"), email: readRows("card-emails", "email"), note: $("card-note-input").value.trim() };
   if (draftPhoto) card.photo = draftPhoto;
   $("card-save").disabled = true;
   try {
