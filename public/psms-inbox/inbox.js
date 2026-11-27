@@ -1,4 +1,5 @@
 import { remember, recall, forget } from "./device-key.js";
+import { renderSVG } from "./qr.js";
 const $ = (id) => document.getElementById(id);
 const note = (text) => {
   $("status").textContent = text;
@@ -322,15 +323,17 @@ window.addEventListener("pagehide", () => {
   lock();
   clearFiles();
 });
-let pairAttempt = 0, privateConfig = "";
+let pairAttempt = 0, privateConfig = "", phoneLink = "";
+const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 function clearFiles() {
   pairAttempt++;
-  privateConfig = "";
+  privateConfig = phoneLink = "";
+  hideQr();
   for (const url of urls) URL.revokeObjectURL(url);
   urls = [];
   $("paper-key").textContent = "";
   $("paper").open = false;
-  for (const id of ["shortcut", "recovery", "mobile-config"]) $(id).removeAttribute("href");
+  $("recovery").removeAttribute("href");
   $("kit-saved").checked = false;
   $("to-confirm").disabled = true;
   verifyStep("verify-run", "waiting", "Waiting for the setup check…");
@@ -353,14 +356,33 @@ for (const button of document.querySelectorAll("#pair-dialog [data-go]"))
 $("kit-saved").onchange = () => {
   $("to-confirm").disabled = !$("kit-saved").checked;
 };
-$("copy-command").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("sign-command").textContent);
-    $("pair-status").textContent = "Command copied. Paste it into Terminal on your Mac.";
-  } catch {
-    $("pair-status").textContent = "Clipboard unavailable. Select the command and copy it.";
-  }
+function hideQr() {
+  $("pair-qr").replaceChildren();
+  $("pair-qr").hidden = true;
+  $("show-qr").textContent = "Show QR code";
+  $("show-qr").setAttribute("aria-expanded", "false");
+}
+$("show-qr").onclick = () => {
+  if (!phoneLink) return;
+  if (!$("pair-qr").hidden) return hideQr();
+  const svg = new DOMParser().parseFromString(renderSVG(phoneLink, { border: 2 }), "image/svg+xml").documentElement;
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "QR code that opens pSMS setup on your iPhone");
+  $("pair-qr").replaceChildren(svg);
+  $("pair-qr").hidden = false;
+  $("show-qr").textContent = "Hide QR code";
+  $("show-qr").setAttribute("aria-expanded", "true");
 };
+async function copyPrivate(text, done) {
+  try {
+    await navigator.clipboard.writeText(text);
+    $("pair-status").textContent = done;
+  } catch {
+    $("pair-status").textContent = "Copying failed. Try again.";
+  }
+}
+$("copy-setup").onclick = () => privateConfig && copyPrivate(privateConfig, "Setup copied. Now add the pSMS shortcut.");
+$("copy-link").onclick = () => phoneLink && copyPrivate(phoneLink, "Private link copied. Open it on your iPhone, then clear it from your clipboard.");
 function verifyStep(id, state, text) {
   $(id).dataset.state = state;
   $(id).querySelector(".verify-result").textContent = text;
@@ -416,30 +438,11 @@ $("check-delivery").onclick = async () => {
 };
 $("close").onclick = () => $("pair-dialog").close();
 $("pair-dialog").addEventListener("close", clearFiles);
-function replaceField(bytes, marker, value) {
-  const encoder = new TextEncoder();
-  const target = encoder.encode(marker.padEnd(value.length, "_"));
-  let match = -1;
-  for (let i = bytes.indexOf(target[0]); i >= 0; i = bytes.indexOf(target[0], i + 1)) {
-    if (target.every((byte, offset) => bytes[i + offset] === byte)) {
-      if (match !== -1) throw Error("Duplicate pairing field");
-      match = i;
-    }
-  }
-  if (match === -1) throw Error("Missing pairing field");
-  bytes.set(encoder.encode(value), match);
-}
 $("make").onclick = async () => {
   const attempt = ++pairAttempt;
   $("make").disabled = true;
   $("pair-status").textContent = "Creating private pairing files…";
   try {
-    const template = await fetch("/psms-inbox/workflow.plist", {
-      credentials: "omit",
-    });
-    if (!template.ok) throw Error();
-    const bytes = new Uint8Array(await template.arrayBuffer());
-    if (attempt !== pairAttempt) return;
     if (!subject) throw Error();
     const known = sessionRecovery || await recall(subject).catch(() => null);
     if (!known && total > 0) { $("pair-status").textContent = "Unlock your existing archive before connecting another phone."; $("make").disabled = false; return; }
@@ -451,25 +454,17 @@ $("make").onclick = async () => {
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
     if (attempt !== pairAttempt) return;
-    replaceField(bytes, "PSMS_UPLOAD_", grant.token);
-    replaceField(bytes, "PSMS_KEY_", recovery);
     const {recoveryPdf,recoveryWords} = await import("./recovery-kit.js");
     const kit = await recoveryPdf(recovery, grant.username);
     if (attempt !== pairAttempt) return;
     privateConfig = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
-    // Shortcuts names an imported shortcut after its signed file, so include the account.
-    const label = "pSMS_" + (String(grant.username || "").replace(/[^A-Za-z0-9._-]+/g, "_").replace(/^[._]+/, "").slice(0, 32) || "Ready");
-    $("shortcut").download = label + "_Encrypted.shortcut";
-    $("sign-command").textContent = `cd ~/Downloads && shortcuts sign --mode anyone --input ${label}_Encrypted.shortcut --output ${label}.shortcut && open ${label}.shortcut`;
-    for (const [id, body, type] of [
-      ["shortcut", bytes, "application/x-apple-shortcut"],
-      ["mobile-config", privateConfig, "application/json"],
-      ["recovery", kit, "application/pdf"],
-    ]) {
-      const url = URL.createObjectURL(new Blob([body], { type }));
-      urls.push(url);
-      $(id).href = url;
-    }
+    const packed = btoa(privateConfig).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    phoneLink = location.origin + "/sms/pair#s=" + packed;
+    $("phone-here").hidden = !onIPhone;
+    $("phone-elsewhere").hidden = onIPhone;
+    const kitUrl = URL.createObjectURL(new Blob([kit], { type: "application/pdf" }));
+    urls.push(kitUrl);
+    $("recovery").href = kitUrl;
     $("paper-key").textContent = recoveryWords(recovery)?.map((w,i) => (i+1)+". "+w).join("   ") || recovery;
     sessionRecovery = recovery;
     void watchPairing(attempt, recovery);
@@ -611,10 +606,4 @@ $("restore-empty").onclick = () => {
   $("key").focus();
 };
 
-$("mobile-copy").onclick = async () => {
-  if (!privateConfig) return;
-  try {
-    await navigator.clipboard.writeText(privateConfig);
-    $("pair-status").textContent = "Private setup copied. Paste it into your own shortcut.";
-  } catch { $("pair-status").textContent = "Clipboard unavailable. Save the phone configuration and copy its contents from Files."; }
-};
+
