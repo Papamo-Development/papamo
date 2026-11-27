@@ -610,9 +610,9 @@ aside[aria-labelledby="inbox-title"] { padding: .75rem .5rem; }
 #lines li[data-out="true"] { grid-template-columns: auto minmax(0, 36rem); }
 #lines li[data-pending] { grid-template-columns: minmax(0, 36rem); }
 #reply-hint p { margin: .3rem 0 .5rem; }
-.hint-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
-.hint-actions a.button { display: inline-flex; align-items: center; min-height: 36px; padding: .35rem .85rem; border-radius: .5rem; text-decoration: none; border: 1px solid var(--line); color: inherit; font-size: .9rem; }
-.hint-actions a.button.primary { border-color: transparent; color: var(--page); }
+.inbox-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.inbox-actions a.button { display: inline-flex; align-items: center; min-height: 36px; padding: .35rem .85rem; border-radius: .5rem; text-decoration: none; border: 1px solid var(--line); color: inherit; font-size: .9rem; }
+.inbox-actions a.button.primary { border-color: transparent; color: var(--page); }
 #account-plan { color: var(--muted); font-size: .85rem; }
 #account-upgrade { font-size: .85rem; font-weight: 650; color: var(--accent); }
 #account-upgrade[hidden] { display: none; }
