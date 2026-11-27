@@ -243,6 +243,12 @@ function drawThread(focus = false) {
     $("lines").append(li);
     currentLines.push({ time: "", body: r.body, outgoing: true, status: statusText(r) });
   }
+  // Keep the newest message in view when a conversation opens or a message is added.
+  const shownKey = selected + "|" + $("lines").children.length + "|" + ($("lines").lastElementChild?.textContent || "");
+  if (shownKey !== lastShown) {
+    lastShown = shownKey;
+    requestAnimationFrame(() => { $("reader").scrollTop = $("reader").scrollHeight; });
+  }
   $("composer").hidden = !key || !replyable(selected);
   $("reply-hint").hidden = $("composer").hidden || hasComputer !== false;
   if (rows.length && !frameOpen) {
@@ -255,6 +261,7 @@ function drawThread(focus = false) {
   markSeen(rows);
 }
 // Replies: sealed in this browser and queued for pSMS for Mac, which sends them through Messages.
+let lastShown = "";
 let pending = [], hasComputer = null, computerSeen = null;
 const ago = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
 function sinceText(at) {
