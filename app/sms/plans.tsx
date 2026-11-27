@@ -17,7 +17,7 @@ export async function loadPlans(): Promise<Plan[]> {
     return fallbackPlans;
   }
 }
-const contact = "mailto:16competitive@protonmail.com?subject=";
+const contact = "mailto:info@papamo.dev?subject=";
 function price(plan: Plan) {
   const amount = plan.monthly_price_cents ? "$" + (plan.monthly_price_cents / 100).toLocaleString("en-US", { minimumFractionDigits: plan.monthly_price_cents % 100 ? 2 : 0 }) + "/month" : "$0";
   if (plan.id === "free") return amount;

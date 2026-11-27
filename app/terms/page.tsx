@@ -51,7 +51,7 @@ export default function TermsPage() {
           <section><h2>9. Termination</h2><p>You may stop using the services at any time. We may suspend or terminate access for violations of these terms, fraud, abuse, security threats, legal requirements, or other conduct that materially harms the service or its users. Provisions that by their nature should survive termination will continue to apply.</p></section>
           <section id="liability"><h2>10. Disclaimers and limitation of liability</h2><p>To the maximum extent permitted by law, the services are provided on an &quot;as is&quot; and &quot;as available&quot; basis without warranties that they will always be uninterrupted, secure, error-free, or suitable for every purpose. To the maximum extent permitted by law, Papamo Software will not be liable for indirect, incidental, special, consequential, or punitive damages, or for loss of data, profits, goodwill, or access arising from use of the services.</p></section>
           <section><h2>11. Changes to these terms</h2><p>We may update these terms as the services evolve. The effective date at the top of this page identifies the current version. Continued use after updated terms take effect means you accept the revised terms to the extent permitted by law.</p></section>
-          <section id="contact"><h2>12. Contact</h2><p>Questions about these terms can be sent to <a href="mailto:16competitive@protonmail.com">16competitive@protonmail.com</a>.</p></section>
+          <section id="contact"><h2>12. Contact</h2><p>Questions about these terms can be sent to <a href="mailto:info@papamo.dev">info@papamo.dev</a>.</p></section>
         </article>
       </div>
       <SiteFooter />
