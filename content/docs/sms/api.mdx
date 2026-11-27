@@ -55,13 +55,28 @@ A new message returns **201**, an identical retry **200**, the same ID with diff
 
 A contact ID is `sha256("psms-contact-v1\n" + sender + "\n" + archive key)` in hex, so it identifies a sender without revealing them. `psms contact-id --key-file KEY` computes one.
 
+## Chats, reactions and files
+
+pSMS for Mac stores [group chats, tapbacks and files](/docs/sms/mac-messages) sealed with the archive key, like messages. The server links them only by opaque IDs.
+
+| Request | Token | Purpose |
+| --- | --- | --- |
+| `PUT /v1/chats/{id}` | Upload, owner | `{"envelope": "…"}`: a chat's sealed title, members and Messages identifier. `id` is 32 lowercase hex characters. |
+| `GET /v1/chats` | Owner | Every chat's `id`, `envelope` and `updated_at` |
+| `PUT /v1/messages/{id}/reactions/{reaction}` | Upload, owner | `{"envelope": "…"}`: a sealed tapback on a message (up to 100 per message) |
+| `DELETE /v1/messages/{id}/reactions/{reaction}` | Upload, owner | Removes a tapback |
+| `PUT /v1/messages/{id}/attachments/{n}` | Upload, owner | `{"envelope": "…"}`: file `n` (0–9) of a message, sealed, up to 2 MB of base64 |
+| `GET /v1/messages/{id}/attachments/{n}` | Owner | The sealed file |
+
+`POST /v1/messages` also takes a `chat_id`. Message listings include `chat_id`, `reactions` (`[{"id", "envelope"}]`) and `attachments` (a count) when a message has them, and `GET /v1/messages?chat=ID` lists one chat. Deleting a message deletes its reactions and files.
+
 ## Outbox
 
 Queue texts for a sending device, such as [pSMS for Mac](/docs/sms/replies).
 
 | Request | Token | Purpose |
 | --- | --- | --- |
-| `POST /v1/outbox` | Owner, send | `{"to": "+15550100", "body": "On my way"}`. Returns **202** with an `id`. |
+| `POST /v1/outbox` | Owner, send | `{"to": "+15550100", "body": "On my way"}`, optionally `"send_at"` (Unix time, up to a year ahead) to send later. Returns **202** with an `id`. |
 | `GET /v1/outbox/{id}` | Owner, send | `queued`, `sending`, `sent` or `failed`, with an `error` if it failed |
 | `POST /v1/outbox/claim` | Owner | For sending devices: take up to 10 queued texts |
 | `POST /v1/outbox/{id}/result` | Owner | For sending devices: `{"status": "sent"}` or `{"status": "failed", "error": "…"}` |

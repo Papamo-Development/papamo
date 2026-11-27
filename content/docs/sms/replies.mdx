@@ -23,6 +23,12 @@ If your Mac is off or asleep, the reply waits safely. The inbox says when the Ma
 
 On papamo.dev the reply is encrypted in your browser before it is queued, so Papamo never sees who it's to or what it says.
 
+## Send later
+
+Next to Send, choose **🕘** on the web or **Later** in the desktop app, then **In 1 hour**, **Tonight, 8 PM** or **Tomorrow, 9 AM**. The text waits in the outbox, shows when it's scheduled, and your Mac sends it when it's due. You can cancel it until then.
+
+From the CLI, add `--at +2h` (or `+30m`, `+1d`, or a Unix time). In MCP, pass `send_at` or `delay_minutes` to `send_message`.
+
 ## From the CLI, MCP or your own code
 
 - CLI: `psms manage outbox send +15550100 "On my way"`, then `psms manage outbox status ID`.
