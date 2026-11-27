@@ -61,6 +61,9 @@ export async function POST(
         "inbox",
         "phone-pair",
         "pair-opened",
+        "phones",
+        "phone-remove",
+        "mark-read",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -178,6 +181,30 @@ export async function POST(
             503,
           );
         out = reply({ token: (await result.json()).token, username: player.username });
+      }
+      if (action === "mark-read") {
+        const ids = data.ids;
+        if (
+          !Array.isArray(ids) || !ids.length || ids.length > 500 ||
+          !ids.every((id: unknown) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id))
+        )
+          return reply({ error: "Invalid messages." }, 400);
+        const result = await remote(archive + "/messages/read", token, { ids });
+        if (!result.ok) return reply({ error: "Could not update read status." }, 503);
+        out = reply({ ok: true });
+      }
+      if (action === "phones") {
+        const result = await remote(archive + "/phones", token);
+        if (!result.ok) return reply({ error: "Could not load your phones." }, 503);
+        out = reply({ phones: (await result.json()).phones });
+      }
+      if (action === "phone-remove") {
+        if (typeof data.id !== "string" || !/^[0-9a-f]{16}$/.test(data.id))
+          return reply({ error: "Invalid phone." }, 400);
+        const result = await remote(archive + "/phones/" + data.id, token, undefined, "DELETE");
+        if (!result.ok && result.status !== 404)
+          return reply({ error: "Could not disconnect that phone." }, 503);
+        out = reply({ ok: true });
       }
       if (action === "pair-opened") {
         if (typeof data.token !== "string" || !/^[0-9a-f]{64}$/.test(data.token))

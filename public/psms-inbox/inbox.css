@@ -14,8 +14,9 @@
   color: var(--text);
   background: var(--page);
 }
+/* Follows the system unless Settings chose light or dark for this browser. */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --page: #191b20;
     --rail: #22262b;
     --text: #f3f4f7;
@@ -24,8 +25,21 @@
     --accent: #bcea9a;
     --active: #284334;
     --focus: #8db8ff;
+    color-scheme: dark;
   }
 }
+:root[data-theme="dark"] {
+  --page: #191b20;
+  --rail: #22262b;
+  --text: #f3f4f7;
+  --muted: #bdc9c6;
+  --line: #515b5f;
+  --accent: #bcea9a;
+  --active: #284334;
+  --focus: #8db8ff;
+  color-scheme: dark;
+}
+:root[data-theme="light"] { color-scheme: light; }
 * {
   box-sizing: border-box;
 }
@@ -434,5 +448,32 @@ button.icon[aria-pressed="true"] { background: var(--active); }
 /* Locking forgets the key on this browser, so keep it out of the way and clearly destructive. */
 .account-panel .danger { color: #c42b1c; margin-top: .5rem; border-top: 1px solid var(--line); border-radius: 0; padding-top: .7rem; }
 .danger-fill { background: #c42b1c; color: #fff; border: 0; font-weight: 650; }
-@media (prefers-color-scheme: dark) { .account-panel .danger { color: #ff8a80; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .account-panel .danger { color: #ff8a80; } }
+:root[data-theme="dark"] .account-panel .danger { color: #ff8a80; }
 #unlock .file-label { margin-top: .6rem; }
+/* Settings */
+#settings-dialog { width: min(34rem, 92vw); }
+#settings-dialog section { padding: .9rem 0; border-top: 1px solid var(--line); }
+#settings-dialog h3 { margin: 0 0 .5rem; font-size: 1rem; }
+#settings-dialog section p { margin: 0 0 .6rem; font-size: .92rem; }
+.segmented { display: inline-flex; border: 1px solid var(--line); border-radius: .6rem; overflow: hidden; }
+.segmented label { display: flex; align-items: center; gap: .35rem; padding: .5rem .9rem; cursor: pointer; min-height: 44px; }
+.segmented label + label { border-inline-start: 1px solid var(--line); }
+.segmented input { accent-color: var(--accent); }
+.segmented label:has(input:checked) { background: var(--active); font-weight: 650; }
+#phone-list { list-style: none; padding: 0; margin: 0 0 .6rem; display: grid; gap: .4rem; }
+#phone-list li { display: flex; align-items: center; gap: .8rem; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: .6rem; }
+#phone-list li div { display: grid; flex: 1; min-width: 0; }
+#phone-list small { color: var(--muted); }
+#phones-note:empty { display: none; }
+#phrase-again { margin-top: .5rem; }
+.danger-zone h3 { color: #c42b1c; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .danger-zone h3 { color: #ff8a80; } }
+:root[data-theme="dark"] .danger-zone h3 { color: #ff8a80; }
+#pair-dialog:has(.pair-step[data-step="3"]:not([hidden])) #pair-steps li { cursor: default; }
+/* Unread conversations: bold name and an accent count on the right. */
+#conversations button { display: grid; grid-template-columns: 1fr auto; column-gap: .5rem; align-items: center; }
+#conversations button small { grid-column: 1 / -1; }
+#conversations button[data-unread="true"] .who { font-weight: 750; }
+#conversations button[data-unread="true"] small { color: var(--text); }
+#conversations .unread { min-width: 1.4rem; padding: 0 .4rem; border-radius: 999px; background: var(--accent); color: var(--page); font-size: .75rem; font-weight: 750; line-height: 1.4rem; text-align: center; }

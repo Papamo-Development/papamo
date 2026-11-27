@@ -1,6 +1,24 @@
 import { remember, recall, forget } from "./device-key.js";
 import { renderSVG } from "./qr.js";
 const $ = (id) => document.getElementById(id);
+// Appearance is a per-browser preference: "system", "light" or "dark".
+const darkQuery = matchMedia("(prefers-color-scheme: dark)");
+function savedTheme() {
+  try {
+    return localStorage.getItem("psms-theme") || "system";
+  } catch {
+    return "system";
+  }
+}
+function applyTheme(theme) {
+  if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+}
+const isDark = () => {
+  const theme = savedTheme();
+  return theme === "dark" || (theme === "system" && darkQuery.matches);
+};
+applyTheme(savedTheme());
 const note = (text) => {
   $("status").textContent = text;
 };
@@ -68,6 +86,7 @@ async function decode(rows, cipher) {
           body: m.body,
           id: row.id,
           time: row.received_at,
+          read: row.read === true,
         };
       } catch {
         return null;
@@ -82,7 +101,7 @@ function frameMessage() {
       {
         type: "transcript",
         messages: currentLines,
-        dark: matchMedia("(prefers-color-scheme: dark)").matches,
+        dark: isDark(),
       },
       location.origin,
     );
@@ -122,6 +141,7 @@ function drawThread(focus = false) {
   $("first-run").hidden = !firstRun;
   $("locked").hidden = !!key || firstRun || total === null;
   $("lock").hidden = !key;
+  $("lock-already").hidden = !!key;
   $("empty").hidden = !key || !!rows.length;
   $("empty").textContent = groups.size
     ? "Choose a conversation."
@@ -149,6 +169,25 @@ function drawThread(focus = false) {
   frameMessage();
   layout();
   if (focus) $("subject").focus();
+  markSeen(rows);
+}
+// Opening a conversation marks it read for every signed-in browser.
+const markedRead = new Set();
+function markSeen(rows) {
+  if (document.visibilityState !== "visible" || $("thread").hidden) return;
+  const ids = rows.filter((m) => !m.read && !markedRead.has(m.id)).map((m) => m.id);
+  if (!ids.length) return;
+  for (const m of rows) m.read = true;
+  for (const id of ids) markedRead.add(id);
+  drawList();
+  request("mark-read", { ids: ids.slice(0, 500) }).catch(() => {
+    for (const id of ids) markedRead.delete(id);
+  });
+}
+function showUnread() {
+  let unread = 0;
+  for (const items of groups.values()) unread += items.filter((m) => !m.read && !markedRead.has(m.id)).length;
+  document.title = (unread ? "(" + unread + ") " : "") + "Inbox · pSMS";
 }
 function drawList() {
   const nav = $("conversations");
@@ -160,9 +199,20 @@ function drawList() {
       b = document.createElement("button"),
       preview = document.createElement("small");
     b.type = "button";
-    b.textContent = name;
+    const unread = items.filter((m) => !m.read && !markedRead.has(m.id)).length;
+    const title = document.createElement("span");
+    title.className = "who";
+    title.textContent = name;
+    b.append(title);
+    if (unread) {
+      const badge = document.createElement("span");
+      badge.className = "unread";
+      badge.textContent = unread > 99 ? "99+" : String(unread);
+      b.append(badge);
+    }
+    b.dataset.unread = String(unread > 0);
     b.setAttribute("aria-current", String(name === selected));
-    b.setAttribute("aria-label", name);
+    b.setAttribute("aria-label", unread ? name + ", " + unread + " unread" : name);
     preview.textContent = items[0].body.slice(0, 100);
     b.append(preview);
     li.append(b);
@@ -175,6 +225,7 @@ function drawList() {
       drawThread(true);
     };
   }
+  showUnread();
 }
 async function regroup(cipher, ticket) {
   const list = await decode(records, cipher);
@@ -229,6 +280,7 @@ async function load(append = false, quiet = false) {
     }
     if (!key) drawThread();
     if (!quiet) note(total === 0 ? "Waiting for your first message." : append ? "Older messages loaded." : "");
+    listen();
   } catch (e) {
     note(e.message);
   } finally {
@@ -309,8 +361,86 @@ $("back").onclick = () => {
   target.focus();
 };
 $("lock").onclick = () => {
-  $("account").open = false;
+  $("settings-dialog").close();
   $("lock-dialog").showModal();
+};
+// Settings: appearance, phones, recovery, browser autofill and locking.
+const when = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+async function loadPhones() {
+  $("phones-note").textContent = "Loading…";
+  try {
+    const { phones } = await request("phones");
+    $("phone-list").replaceChildren(...phones.map((phone) => {
+      const li = document.createElement("li"), info = document.createElement("div"),
+        title = document.createElement("strong"), meta = document.createElement("small"),
+        remove = document.createElement("button");
+      title.textContent = "Phone connected " + when.format(new Date(phone.connected_at * 1000));
+      meta.textContent = phone.last_message_at
+        ? "Last message " + when.format(new Date(phone.last_message_at * 1000))
+        : "No messages yet";
+      remove.textContent = "Disconnect";
+      remove.onclick = async () => {
+        if (!confirm("Disconnect this phone? It stops sending messages until you connect it again.")) return;
+        remove.disabled = true;
+        try {
+          await request("phone-remove", { id: phone.id });
+          await loadPhones();
+        } catch (error) {
+          $("phones-note").textContent = error.message;
+          remove.disabled = false;
+        }
+      };
+      info.append(title, meta);
+      li.append(info, remove);
+      return li;
+    }));
+    $("phones-note").textContent = phones.length ? "" : "No phones connected yet.";
+  } catch (error) {
+    $("phones-note").textContent = error.message;
+  }
+}
+$("settings").onclick = async () => {
+  $("account").open = false;
+  for (const radio of document.querySelectorAll('input[name="theme"]')) radio.checked = radio.value === savedTheme();
+  $("recovery-locked").hidden = !!sessionRecovery;
+  $("recovery-open").hidden = !sessionRecovery;
+  $("phrase-box").open = false;
+  $("phrase-again").textContent = "";
+  $("settings-dialog").showModal();
+  void loadPhones();
+};
+$("settings-close").onclick = () => $("settings-dialog").close();
+$("settings-dialog").addEventListener("close", () => {
+  $("phrase-again").textContent = "";
+});
+for (const radio of document.querySelectorAll('input[name="theme"]'))
+  radio.onchange = () => {
+    try {
+      localStorage.setItem("psms-theme", radio.value);
+    } catch {
+      // The choice still applies until this page closes.
+    }
+    applyTheme(radio.value);
+    frameMessage();
+  };
+$("settings-pair").onclick = () => {
+  $("settings-dialog").close();
+  openPairing();
+};
+$("phrase-box").addEventListener("toggle", async () => {
+  if (!$("phrase-box").open || !sessionRecovery) return;
+  const { recoveryWords } = await import("./recovery-kit.js");
+  $("phrase-again").textContent = recoveryWords(sessionRecovery)?.map((w, i) => i + 1 + ". " + w).join("   ") || sessionRecovery;
+});
+$("kit-again").onclick = async () => {
+  if (!sessionRecovery) return;
+  const { recoveryPdf } = await import("./recovery-kit.js");
+  const url = URL.createObjectURL(new Blob([await recoveryPdf(sessionRecovery, $("account-name").textContent)], { type: "application/pdf" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "pSMS-Recovery-Kit.pdf";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
 };
 $("lock-cancel").onclick = () => $("lock-dialog").close();
 $("lock-confirm").onclick = async () => {
@@ -343,8 +473,20 @@ async function checkForNew() {
     // Try again on the next check.
   }
 }
-setInterval(checkForNew, 10000);
-document.addEventListener("visibilitychange", checkForNew);
+setInterval(checkForNew, 30000);
+document.addEventListener("visibilitychange", () => {
+  checkForNew();
+  if (document.visibilityState === "visible" && selected) markSeen(groups.get(selected) || []);
+});
+window.addEventListener("focus", checkForNew);
+// Pushed arrivals from the archive; the 30-second check above is the fallback.
+let feed = null;
+function listen() {
+  if (feed || typeof EventSource === "undefined") return;
+  feed = new EventSource("/sms/inbox/events");
+  feed.addEventListener("arrival", () => void load(false, true));
+  feed.addEventListener("ready", checkForNew);
+}
 $("search").oninput = drawList;
 $("older").onclick = () => load(true);
 $("view").onclick = () => {
@@ -356,6 +498,7 @@ window.addEventListener("pagehide", () => {
   clearFiles();
 });
 let pairAttempt = 0, phoneLink = "", phoneToken = "", pairRecovery = "";
+let kitDownloaded = false;
 const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
 const onMac = !onIPhone && navigator.platform === "MacIntel";
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -372,6 +515,7 @@ function clearFiles() {
   $("paper").open = false;
   $("recovery").removeAttribute("href");
   $("kit-saved").checked = false;
+  kitDownloaded = false;
   $("to-confirm").disabled = true;
   verifyStep("verify-text", "waiting", "Waiting for pSMS…");
   showStep(1, "reset");
@@ -392,6 +536,7 @@ function showStep(step, focus = false) {
 // Finished steps in the progress bar act as links back, for example to show the QR code again.
 $("pair-steps").addEventListener("click", (event) => {
   const item = event.target.closest("li");
+  if (!document.querySelector('.pair-step[data-step="3"]').hidden) return;
   if (item?.dataset.state === "done" || item?.dataset.state === "reached") showStep(Number(item.dataset.step), true);
 });
 function hideQrAgain() {
@@ -409,9 +554,19 @@ $("qr-again-toggle").onclick = () => {
   $("qr-again-toggle").textContent = "Hide QR code";
   $("qr-again-toggle").setAttribute("aria-expanded", "true");
 };
-$("kit-saved").onchange = () => {
-  $("to-confirm").disabled = !$("kit-saved").checked;
+// The recovery kit is the only way back into the archive, so the last step can't be skipped:
+// Done unlocks after downloading the kit or confirming the words were written down.
+const updateDone = () => {
+  $("to-confirm").disabled = !(kitDownloaded || $("kit-saved").checked);
 };
+$("recovery").addEventListener("click", () => {
+  kitDownloaded = true;
+  updateDone();
+});
+$("pair-dialog").addEventListener("cancel", (event) => {
+  if (!document.querySelector('.pair-step[data-step="3"]').hidden) event.preventDefault();
+});
+$("kit-saved").onchange = updateDone;
 $("to-confirm").addEventListener("click", async () => {
   if ($("trust-create").checked && subject && pairRecovery) {
     const kept = await remember(subject, pairRecovery).then(() => true, () => false);
