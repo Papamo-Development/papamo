@@ -135,6 +135,7 @@
 .sms-plans > ul > li {border:2px solid #101d22;box-shadow:4px 4px #101d22;padding:22px;display:flex;flex-direction:column;gap:10px;background:#fffdf3;}
 .sms-plans h3 {font-size:24px;margin:0;}
 .sms-price {font-size:20px;font-weight:700;margin:0;}
-.sms-plans li ul {padding-inline-start:1.1rem;margin:0;flex:1;line-height:1.4;}
+.sms-plans li ul {list-style:disc outside;padding-inline-start:1.25rem;margin:0;flex:1;line-height:1.4;display:flex;flex-direction:column;gap:6px;}
+.sms-plans li ul li::marker {color:#101d22;}
 .sms-plans li > a {align-self:flex-start;font-weight:700;text-underline-offset:4px;}
 .sms-plans li > a.sms-primary {padding:10px 16px;color:#101d22;background:#b9f241;border:2px solid #101d22;box-shadow:3px 3px #101d22;text-decoration:none;}
