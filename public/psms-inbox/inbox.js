@@ -423,6 +423,39 @@ async function loadOutbox() {
   }
   drawThread();
 }
+// Is the phone still sending? iOS sometimes turns automations off without saying so. The same
+// rules as pSMS for Mac, from most to least certain.
+const FIX = "On your iPhone, open Shortcuts → Automation, turn pSMS Capture back on and set it to Run Immediately.";
+function healthWarning(h, now) {
+  const phones = Array.isArray(h.phones) ? h.phones : [];
+  const texts = phones.map((p) => p.last_message_at).filter(Number.isFinite);
+  const newest = texts.length ? Math.max(...texts) : null;
+  if (Number.isFinite(h.missed_at) && (newest === null || newest < h.missed_at))
+    return ["Your iPhone stopped sending texts to pSMS", "A text reached your Mac but not pSMS. " + FIX];
+  const late = phones.map((p) => p.checked_in_at).filter((t) => Number.isFinite(t) && now - t > 26 * 3600);
+  if (late.length)
+    return ["Your iPhone hasn't checked in for " + Math.floor((now - Math.max(...late)) / 3600) + " hours", "iOS may have turned its automations off. " + FIX];
+  if (newest !== null && (h.recent_messages_7d || 0) >= 14 && now - newest > 36 * 3600)
+    return ["No texts from your iPhone in " + Math.floor((now - newest) / 3600) + " hours", "That's unusual for you. If you've had texts since, check the automation. " + FIX];
+  return null;
+}
+let healthClosed = false, healthAt = 0;
+async function loadHealth() {
+  if (!key || Date.now() - healthAt < 60000) return;
+  healthAt = Date.now();
+  try {
+    const warning = healthWarning(await request("health"), Date.now() / 1000);
+    $("health").hidden = !warning || healthClosed;
+    if (warning) [$("health-title").textContent, $("health-detail").textContent] = warning;
+  } catch {
+    // Checked again in ten minutes.
+  }
+}
+$("health-close").onclick = () => {
+  healthClosed = true;
+  $("health").hidden = true;
+};
+setInterval(loadHealth, 600000);
 // Send later, like BlueBubbles' scheduled messages: the Mac sends it when it's due.
 let sendAt = null;
 function laterTime(choice) {
@@ -879,6 +912,8 @@ async function regroup(cipher, ticket) {
   groups = new Map();
   for (const m of list) {
     if (starredOnly && !m.starred) continue;
+    // Setup checks prove the Shortcut works; they count toward phone health, not as a chat.
+    if (m.sender === SETUP_SENDER || m.sender === "pSMS probe") continue;
     const name = m.thread ? "chat:" + m.thread : m.sender;
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(m);
@@ -893,6 +928,7 @@ async function regroup(cipher, ticket) {
   drawThread();
   void loadCards(cipher, ticket);
   void loadOutbox();
+  void loadHealth();
   return list.length;
 }
 async function load(append = false, quiet = false) {
@@ -1049,9 +1085,10 @@ async function loadPhones() {
       title.textContent = (mac ? "Mac sending replies, added " : "Phone connected ") + when.format(new Date(phone.connected_at * 1000));
       meta.textContent = mac
         ? "Sends the replies you queue through Messages while pSMS is open."
-        : phone.last_message_at
-        ? "Last message " + when.format(new Date(phone.last_message_at * 1000))
-        : "No messages yet";
+        : (phone.last_message_at
+          ? "Last message " + when.format(new Date(phone.last_message_at * 1000))
+          : "No messages yet") +
+          (phone.checked_in_at ? " · checked in " + when.format(new Date(phone.checked_in_at * 1000)) : " · no daily check-in yet");
       remove.textContent = "Disconnect";
       remove.onclick = async () => {
         if (!confirm(mac ? "Disconnect this Mac? Replies wait in the outbox until a Mac is set up again." : "Disconnect this phone? It stops sending messages until you connect it again.")) return;

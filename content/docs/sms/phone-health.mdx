@@ -1,0 +1,37 @@
+---
+title: "Keep your iPhone sending"
+description: "Know when iOS turns your pSMS automation off, and turn it back on."
+---
+
+iOS sometimes turns Shortcuts automations off, or back to asking before they run, without telling you. It can happen after an iOS update, after you reinstall the shortcut, or for no clear reason. Your iPhone then quietly stops sending texts to pSMS.
+
+pSMS watches for this three ways and shows a warning on the web, in pSMS for Mac, and in **Settings → iPhone**:
+
+| Signal | What it needs | What it catches |
+| --- | --- | --- |
+| **Your Mac saw a text the iPhone didn't send** | pSMS for Mac with [Messages on this Mac](/docs/sms/mac-messages) turned on | A text reached your Mac through Messages, but the iPhone hadn't sent it to pSMS 10 minutes later. The most certain sign. |
+| **The daily check-in was missed** | The pSMS Check-in automation below | Your iPhone didn't check in for over 26 hours, so iOS has likely turned automations off. |
+| **Unusually quiet** | Nothing | No texts for 36 hours when you usually get a couple a day. A gentle nudge, since it might just be a quiet day. |
+
+Setup checks (running pSMS Capture by hand) count as a sign of life too, and no longer show up as a **pSMS setup** conversation.
+
+## Turn the automation back on
+
+1. On your iPhone, open **Shortcuts → Automation**.
+2. Tap your **Message** automation. If it's missing, set it up again from **Connect a phone**.
+3. Make sure it runs **pSMS Capture**, and choose **Run Immediately** (not *Run After Confirmation*). Turn off **Notify When Run** if you like.
+4. Send yourself a text, or run pSMS Capture once, to check. The warning goes away once a text arrives.
+
+## Add the daily check-in
+
+1. On your iPhone, open [pSMS Check-in](/downloads/pSMS-Check-in.shortcut) and tap **Add Shortcut**. When it asks, paste the same private phone setup you used for pSMS Capture (in pSMS, **Connect a phone → Copy private phone setup**, or copy the first text box of pSMS Capture).
+2. Open **Shortcuts → Automation → + → Time of Day**. Choose a time you're usually awake, such as 9:00 AM, and **Daily**.
+3. Choose **Run Immediately**, then **pSMS Check-in**.
+
+Each morning the iPhone tells pSMS it's still set up. Nothing is sent to your inbox, and it doesn't count as a message.
+
+## From the CLI and AI clients
+
+- CLI: `psms manage health` shows each phone's last text and check-in, and a warning when something looks wrong.
+- MCP: the `phone_health` tool.
+- API: `GET /v1/health`, `POST /v1/checkin` (with the phone's upload token) and `POST /v1/health/missed`.

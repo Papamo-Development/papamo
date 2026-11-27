@@ -69,6 +69,7 @@ export async function POST(
         "contact-save",
         "chats",
         "attachment",
+        "health",
         "message-update",
         "outbox",
         "outbox-send",
@@ -325,6 +326,12 @@ export async function POST(
       if (action === "chats") {
         const result = await call(archive + "/chats", token);
         out = reply({ chats: result.ok ? (await result.json()).chats : [] });
+      }
+      // Whether the phone is still sending: last text, daily check-in and texts the Mac saw.
+      if (action === "health") {
+        const result = await call(archive + "/health", token);
+        if (!result.ok) return reply({ error: "Could not check your phone." }, 503);
+        out = reply(await result.json());
       }
       if (action === "attachment") {
         const { id, index } = data;

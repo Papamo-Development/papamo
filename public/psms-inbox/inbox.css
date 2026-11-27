@@ -661,3 +661,9 @@ dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
 #later .later-menu button { text-align: left; border: 0; background: transparent; padding: .45rem .6rem; border-radius: .5rem; }
 #later .later-menu button:hover { background: var(--active); }
 #lines p.unsent { font-style: italic; opacity: .7; }
+#health { display: flex; align-items: flex-start; gap: .8rem; margin: 0 0 .8rem; padding: .7rem .9rem; border-radius: .8rem; background: #fff4e0; border: 1px solid #f0c987; color: #4a3410; }
+#health[hidden] { display: none; }
+#health > div { flex: 1; min-width: 0; }
+#health p { margin: .2rem 0 0; font-size: .9rem; }
+#health .button { white-space: nowrap; align-self: center; }
+@media (prefers-color-scheme: dark) { #health { background: #3a2a12; border-color: #6b4b1a; color: #f6e3c4; } }
