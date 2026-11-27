@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { getOgFonts } from "../og-fonts";
 
-export const alt = "pSMS: your encrypted SMS inbox in any browser, on Mac and on your phone";
+export const alt = "pSMS: your encrypted SMS inbox in any browser, on your computer and on your phone";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -18,7 +18,7 @@ export default async function OpenGraphImage() {
       <div style={{ display: "flex", flexDirection: "column", width: 540, padding: "62px 0 52px 74px" }}>
         <img src={logo} alt="pSMS" width={330} height={101} style={{ width: 330, height: 101 }} />
         <div style={{ display: "flex", marginTop: 40, fontSize: 64, fontWeight: 700, lineHeight: 0.95, letterSpacing: "-2px" }}>Your encrypted SMS inbox.</div>
-        <div style={{ display: "flex", marginTop: 22, fontSize: 27, lineHeight: 1.3, color: "#384a4d" }}>Texts from your iPhone, sealed with your key. Read and reply in any browser, on Mac or on your phone.</div>
+        <div style={{ display: "flex", marginTop: 22, fontSize: 27, lineHeight: 1.3, color: "#384a4d" }}>Texts from your iPhone, sealed with your key. Read them in any browser or on your computer. Reply with pSMS for Mac.</div>
         <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ display: "flex", padding: "8px 14px 6px", background: "#b9f241", border: "2px solid #101d22", boxShadow: "3px 3px #101d22", fontSize: 20, fontWeight: 700, letterSpacing: "1px" }}>FREE · OPEN SOURCE</div>
           <div style={{ display: "flex", fontSize: 20, fontWeight: 700, letterSpacing: "2px" }}>PAPAMO.DEV/SMS</div>

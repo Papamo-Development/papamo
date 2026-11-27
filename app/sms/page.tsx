@@ -24,7 +24,7 @@ const shots: [string, number, number, string][] = [
   ["inbox-mac.webp", 1800, 1304, "pSMS for Mac, replying through Messages"],
   ["inbox-phone.webp", 780, 1560, "On your phone"],
 ];
-const description = "Read your iPhone's texts in any browser, on Mac or on your phone. pSMS seals every message with your own key. Free on papamo.dev, or self-host the open-source archive.";
+const description = "Read your iPhone's texts in any browser, in the desktop app for Mac, Windows and Linux, or on your phone, and reply from anywhere with pSMS for Mac. pSMS seals every message with your own key. Free on papamo.dev, or self-host the open-source archive.";
 export const metadata: Metadata = {
   title: "pSMS — Encrypted SMS inbox",
   description,
@@ -84,8 +84,8 @@ export default async function SmsPage() {
       <div className="sms-event-example"><strong>Incoming webhook</strong><pre><code>{JSON.stringify({event:"message.created",message_id:"9c01aafa-3530-49b3-b96a-3970da8a3cbe",delivery_id:42},null,2)}</code></pre><strong>Retrieve the message</strong><pre><code>GET /v1/messages/&#123;message_id&#125;</code></pre></div>
     </section>
     <section className="shell sms-gallery" aria-labelledby="sms-shots">
-      <h2 id="sms-shots">Read and reply from anywhere.</h2>
-      <p>The same encrypted inbox in your browser, on pSMS for Mac and on your phone, with contact names, photos and your replies in one thread.</p>
+      <h2 id="sms-shots">Your texts, wherever you are.</h2>
+      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add pSMS for Mac to reply from any of them: your Mac sends each reply through Messages.</p>
       <div className="sms-shots">
         {shots.map(([file, width, height, caption]) => <figure key={file} className={"sms-shot-" + file.slice(6, -5)}>
           <a className="sms-preview" href={"/images/psms/" + file}><Image src={"/images/psms/" + file} width={width} height={height} alt={caption} unoptimized /></a>
