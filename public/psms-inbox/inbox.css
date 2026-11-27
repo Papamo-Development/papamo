@@ -423,11 +423,11 @@ dialog a.button { display: inline-flex; align-items: center; min-height: 44px; p
 #verify > ol { list-style: none; padding: 0; margin: .4rem 0 .8rem; }
 #pair-steps li[data-state="done"], #pair-steps li[data-state="reached"] { cursor: pointer; }
 #pair-steps li[data-state="done"]:hover { color: var(--text); }
-#pair-dialog .celebrate { display: flex; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: .7rem; background: var(--active); margin-bottom: .8rem; animation: rise .45s .3s both ease-out; }
-#pair-dialog .celebrate p { margin: .1rem 0 0; color: var(--muted); }
-#pair-dialog .tick { flex: none; width: 2.6rem; height: 2.6rem; fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; animation: pop .45s ease-out both; }
-#pair-dialog .tick circle { stroke: var(--accent); fill: var(--accent); fill-opacity: .15; stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw .5s ease-out forwards; }
-#pair-dialog .tick path { stroke: var(--accent); stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .35s .4s ease-out forwards; }
+#pair-dialog .celebrate, #autofill-dialog .celebrate { display: flex; gap: .9rem; align-items: center; padding: .9rem 1rem; border-radius: .7rem; background: var(--active); margin-bottom: .8rem; animation: rise .45s .3s both ease-out; }
+#pair-dialog .celebrate p, #autofill-dialog .celebrate p { margin: .1rem 0 0; color: var(--muted); }
+#pair-dialog .tick, #autofill-dialog .tick { flex: none; width: 2.6rem; height: 2.6rem; fill: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; animation: pop .45s ease-out both; }
+#pair-dialog .tick circle, #autofill-dialog .tick circle { stroke: var(--accent); fill: var(--accent); fill-opacity: .15; stroke-dasharray: 151; stroke-dashoffset: 151; animation: draw .5s ease-out forwards; }
+#pair-dialog .tick path, #autofill-dialog .tick path { stroke: var(--accent); stroke-dasharray: 40; stroke-dashoffset: 40; animation: draw .35s .4s ease-out forwards; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes pop { from { transform: scale(.6); opacity: 0; } 70% { transform: scale(1.08); } to { transform: scale(1); opacity: 1; } }
 @keyframes rise { from { transform: translateY(.5rem); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -667,3 +667,8 @@ dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
 #health p { margin: .2rem 0 0; font-size: .9rem; }
 #health .button { white-space: nowrap; align-self: center; }
 @media (prefers-color-scheme: dark) { #health { background: #3a2a12; border-color: #6b4b1a; color: #f6e3c4; } }
+#autofill-dialog .file-button { display: inline-flex; align-items: center; min-height: 44px; padding: .45rem 1rem; border-radius: .5rem; cursor: pointer; margin: .4rem 0 .8rem; font-weight: 600; background: var(--accent); color: #fff; }
+#autofill-dialog .file-button:focus-within, #autofill-kit:focus-visible + * { outline: 2px solid var(--focus); outline-offset: 2px; }
+#autofill-dialog form { display: flex; gap: .5rem; margin-top: .5rem; }
+#autofill-dialog form input { flex: 1; min-width: 0; }
+#browser-dialog .steps { padding-left: 1.2rem; display: grid; gap: .4rem; }

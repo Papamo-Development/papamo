@@ -1487,12 +1487,7 @@ $("reader").addEventListener("focus", () => {
 });
 const browserDialog = $("browser-dialog");
 let accessAttempt = 0;
-function clearAccess() {
-  $("browser-token").value = "";
-  $("browser-secret").hidden = true;
-}
 function openAccess() {
-  clearAccess();
   $("browser-status").textContent = "";
   browserDialog.showModal();
 }
@@ -1500,44 +1495,18 @@ $("browser-access").onclick = openAccess;
 $("browser-close").onclick = () => browserDialog.close();
 browserDialog.addEventListener("close", () => {
   accessAttempt++;
-  clearAccess();
-  $("browser-create").disabled = $("browser-revoke").disabled = false;
+  $("browser-revoke").disabled = false;
 });
-async function changeAccess(create) {
+$("browser-revoke").onclick = async () => {
   const attempt = ++accessAttempt;
-  clearAccess();
-  $("browser-create").disabled = $("browser-revoke").disabled = true;
+  $("browser-revoke").disabled = true;
   try {
-    const data = await request(create ? "autofill-create" : "autofill-revoke");
-    if (attempt !== accessAttempt) return;
-    if (create) {
-      $("browser-token").value = data.token;
-      $("browser-secret").hidden = false;
-      $("browser-token").focus();
-      $("browser-token").select();
-    }
-    $("browser-status").textContent = create
-      ? "Paste this token into the extension."
-      : "Browser access revoked.";
+    await request("autofill-revoke");
+    if (attempt === accessAttempt) $("browser-status").textContent = "Every browser is disconnected. Sign in from the extension to connect again.";
   } catch (e) {
     if (attempt === accessAttempt) $("browser-status").textContent = e.message;
   } finally {
-    if (attempt === accessAttempt)
-      $("browser-create").disabled = $("browser-revoke").disabled = false;
-  }
-}
-$("browser-create").onclick = () => changeAccess(true);
-$("browser-revoke").onclick = () => changeAccess(false);
-$("browser-copy").onclick = async () => {
-  try {
-    await navigator.clipboard.writeText($("browser-token").value);
-    clearAccess();
-    $("browser-status").textContent = "Token copied.";
-    $("browser-close").focus();
-  } catch {
-    $("browser-token").select();
-    $("browser-status").textContent =
-      "Copy the selected token using your browser.";
+    if (attempt === accessAttempt) $("browser-revoke").disabled = false;
   }
 };
 if (location.hash === "#autofill") openAccess();
@@ -1576,14 +1545,55 @@ for (const id of ["game", "sign-out"]) {
   };
 }
 
-// Called by the extension in its dedicated, user-opened Papamo tab.
+// pSMS Autofill opens this page after "Sign in with Papamo" and calls this until it connects.
+// If the archive isn't unlocked on this browser yet, a focused dialog asks for the recovery
+// kit PDF (or the 12 words); nothing else is needed.
+const autofillDialog = $("autofill-dialog");
+function askForKit() {
+  if (autofillDialog.open) return;
+  $("autofill-unlock").hidden = false;
+  $("autofill-done").hidden = true;
+  $("autofill-status").textContent = "";
+  autofillDialog.showModal();
+}
+async function autofillUnlock(getKey) {
+  $("autofill-status").textContent = "Opening your archive…";
+  try {
+    await unlockArchive(await getKey(), true);
+    $("autofill-status").textContent = sessionRecovery ? "Connecting the extension…" : "That didn't open this archive. Check the file or words.";
+  } catch {
+    $("autofill-status").textContent = "That didn't open this archive. Check the file or words.";
+  }
+}
+$("autofill-kit").onchange = () => {
+  const file = $("autofill-kit").files[0];
+  $("autofill-kit").value = "";
+  if (file) void autofillUnlock(async () => (await import("./recovery-kit.js")).keyFromKit(await file.arrayBuffer()));
+};
+$("autofill-words").onsubmit = (event) => {
+  event.preventDefault();
+  const words = $("autofill-phrase").value;
+  $("autofill-phrase").value = "";
+  void autofillUnlock(async () => (await import("./recovery-kit.js")).restoreKey(words));
+};
+$("autofill-close").onclick = () => autofillDialog.close();
 window.connectPapamoAutofill = async () => {
   if (!subject) return {state:"loading"};
   const account = subject;
   const raw = sessionRecovery || await recall(account).catch(() => null);
-  if (!raw) return {state:"needs-key"};
+  if (!raw) {
+    askForKit();
+    return {state:"needs-key"};
+  }
   const grant = await request("autofill-create", {subject:account});
   return {state:"connected",key:raw,token:grant.token,username:grant.username};
+};
+// The extension saved the connection.
+window.papamoAutofillConnected = (username) => {
+  $("autofill-unlock").hidden = true;
+  $("autofill-done").hidden = false;
+  $("autofill-who").textContent = username ? "Signed in as " + username + "." : "";
+  if (!autofillDialog.open) autofillDialog.showModal();
 };
 
 $("restore-empty").onclick = () => {
