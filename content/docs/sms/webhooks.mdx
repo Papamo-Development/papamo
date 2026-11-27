@@ -3,14 +3,16 @@ title: "Webhooks"
 description: "Get an HTTPS request in your own service whenever a text arrives, is starred or is deleted."
 ---
 
-A webhook tells your service that something happened in your archive, so it doesn't have to keep asking. pSMS sends a small JSON request to your URL; your service then fetches the message through the [API](/docs/sms/api) and decrypts it with the archive key.
+A webhook tells your service that something happened in your archive, so it doesn't have to keep asking. pSMS sends a small JSON request to your URL; your service then fetches the message through the [API](/docs/sms/api) and [decrypts it](/docs/sms/decrypt) with the archive key.
 
 Webhooks never contain message text or sender names. Only the message ID.
 
 There are two kinds:
 
-- **Self-hosted webhooks**, sent by pSMS on your computer. Free and unlimited.
-- **Managed webhooks on papamo.dev**, sent by Papamo for hosted and connected archives, with a delivery log and replay. Included in Plus and Enterprise.
+- **Self-hosted webhooks**, sent by pSMS on your computer. Free and unlimited, but only sent while that computer is on and pSMS is running.
+- **Managed webhooks on papamo.dev**, sent by Papamo for hosted and connected archives, with a delivery log and replay. They don't need your computer. Included in Plus and Enterprise.
+
+For one-time codes, where a late delivery is useless, use managed webhooks.
 
 ## What your service receives
 
@@ -29,7 +31,7 @@ Content-Type: application/json
 | --- | --- |
 | `delivery_id` | Unique for this delivery. Retries of the same delivery reuse it. |
 | `event` | What happened (below) |
-| `message_id` | The message it's about. Fetch it with `GET /v1/messages/{id}`. |
+| `message_id` | The message it's about. Fetch it with `GET /v1/messages/{id}`, or on papamo.dev find it in `GET /messages`. |
 
 ### Events
 
@@ -44,34 +46,74 @@ Content-Type: application/json
 1. **Check the secret.** Compare the `Authorization` header with your webhook's secret in constant time, and reject anything else with 401.
 2. **Answer quickly.** Return any **2xx** within 8 seconds (10 for managed webhooks). Do slow work afterwards, for example in a queue.
 3. **Expect repeats.** The same delivery can arrive more than once. Use `delivery_id` (or `message_id` and `event`) to skip ones you've handled.
-4. **Fetch the message** with your owner or API token, then decrypt it on your own system.
+4. **Fetch the message** with your owner or API token, then [decrypt it](/docs/sms/decrypt) on your own system. Don't act on the request body alone: it only names a message, and the message is what you trust.
 
-A minimal handler in Node.js:
+A handler in Node.js that reads one-time codes as they arrive and deletes each text once it's used. It needs [`psms-decrypt.mjs`](/docs/sms/decrypt#nodejs) next to it:
 
 ```js
 import express from "express";
 import { timingSafeEqual } from "node:crypto";
+import { archiveKey, openEnvelope, findCode } from "./psms-decrypt.mjs";
 
 const app = express();
 const secret = Buffer.from("Bearer " + process.env.PSMS_WEBHOOK_SECRET);
+const key = archiveKey(process.env.PSMS_RECOVERY_WORDS);
+const api = process.env.PSMS_API; // your archive's /v1, or https://na.sms.papamo.dev/free/v1
 const seen = new Set();
+
+// Your own logic, for example handing the code to a login script.
+async function useCode(sender, code) {
+  console.log(`Code from ${sender}: ${code}`);
+}
+
+async function call(path, init = {}) {
+  const res = await fetch(api + path, {
+    ...init,
+    headers: { authorization: `Bearer ${process.env.PSMS_TOKEN}` },
+  });
+  if (!res.ok) throw new Error(`${init.method || "GET"} ${path}: ${res.status}`);
+  return res.status === 204 ? null : res.json();
+}
+
+async function fetchMessage(id) {
+  if (new URL(api).hostname.endsWith(".sms.papamo.dev")) {
+    // papamo.dev has no single-message request: look through the newest messages.
+    const { messages } = await call("/messages?limit=20");
+    return messages.find((m) => m.id === id);
+  }
+  return call(`/messages/${id}`);
+}
 
 app.post("/psms", express.json(), async (req, res) => {
   const given = Buffer.from(req.get("authorization") || "");
   if (given.length !== secret.length || !timingSafeEqual(given, secret)) return res.sendStatus(401);
   res.sendStatus(204); // answer first
   const { delivery_id, event, message_id } = req.body;
-  if (seen.has(delivery_id)) return;
+  if (event !== "message.created" || seen.has(delivery_id)) return;
   seen.add(delivery_id);
-  if (event === "message.created") {
-    const message = await fetch(`${process.env.PSMS_API}/messages/${message_id}`, {
-      headers: { authorization: `Bearer ${process.env.PSMS_TOKEN}` },
-    }).then((r) => r.json());
-    // message.body is sealed: decrypt it with the archive key here.
+  try {
+    const message = await fetchMessage(message_id);
+    if (message?.sender !== "papamo:encrypted:v1") return; // gone, or an OpenPGP message
+    const { sender, body } = openEnvelope(key, message.body);
+    const code = findCode(body);
+    if (!code) return;
+    await useCode(sender, code);
+    await call(`/messages/${message_id}`, { method: "DELETE" }); // don't keep used codes
+  } catch (error) {
+    console.error(`delivery ${delivery_id}:`, error.message);
   }
 });
 app.listen(8080);
 ```
+
+`seen` lives in memory, so a restart forgets it. Keep handled IDs in your database if repeats would cause harm.
+
+## Keep it safe
+
+- **The secret is the only check.** Each delivery carries just the bearer secret: there's no signature or timestamp. Anyone with the secret can send your URL fake deliveries, so keep it out of source code and logs, and replace it if it leaks: `psms manage webhook rotate ID` on your computer, or remove the destination and add it again on papamo.dev.
+- **Trust the API, not the request.** A forged delivery can only name a message ID. Because your handler fetches the message with your token and decrypts it with your key, it can't be fed a fake code.
+- **Delete codes you've used.** One-time codes are worthless after a few minutes but stay in the archive until deleted. Delete each with `DELETE /v1/messages/{id}` (`DELETE /messages/{id}` on papamo.dev) once you've used it, as the handler above does, or clear old ones from the inbox.
+- **Give the handler its own token**: `psms manage access create api` on your computer, or a computer token on papamo.dev. Revoke it when you retire the handler. The handler also holds your recovery words, which open every message, so run it only on systems you control.
 
 ## Retries
 

@@ -3,7 +3,7 @@ title: "REST API"
 description: "Read and write a pSMS archive from your own code: messages, contacts, contact cards, the outbox and tokens."
 ---
 
-Every pSMS archive has a JSON API under `/v1`. Self-hosted archives listen on the address `psms status` shows. Messages stay encrypted: the API returns sealed envelopes, and your code opens them with the archive key. See [Encryption](/docs/sms/security).
+Every pSMS archive has a JSON API under `/v1`. Self-hosted archives listen on the address `psms status` shows. Messages stay encrypted: the API returns sealed envelopes, and your code opens them with the archive key. See [Decrypt a message](/docs/sms/decrypt) for code, and [Encryption](/docs/sms/security).
 
 ## Authentication
 
@@ -81,7 +81,7 @@ On papamo.dev the outbox stores `{"envelope": "…"}` instead: `{"to", "body"}` 
 
 The hosted API lives at `https://na.sms.papamo.dev/free/v1` (also `sg`, `ws` and `sa`). Use a computer token from your account. It has:
 
-- `GET /messages?limit=100&offset=0` (pages by `next_offset`), `POST /messages`, `PATCH` and `DELETE /messages/{id}`, `POST /messages/read`
+- `GET /messages?limit=100&offset=0` (pages by `next_offset`), `POST /messages`, `PATCH` and `DELETE /messages/{id}`, `POST /messages/read`. There's no request for a single message: find it by `id` in the list.
 - `GET /contacts/cards` and `PUT /contacts/{id}/card`
 - `/outbox` with sealed envelopes, and [managed webhooks](/docs/sms/webhooks#managed-webhooks-on-papamodev)
 - `GET /me` for your usage and plan, and the public `GET /plans`
