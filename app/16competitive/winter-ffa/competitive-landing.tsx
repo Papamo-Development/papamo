@@ -507,7 +507,7 @@ export default async function CompetitivePage({
       `}</style>
 
       <section className="product-hero">
-        <Image src="/images/16competitive/winter-ffa/glacier.jpg" alt="" fill priority sizes="100vw" className="product-hero__bg" />
+        <Image src="https://www.papamo.dev/images/16competitive/winter-ffa/glacier.jpg" alt="" unoptimized fill priority sizes="100vw" className="product-hero__bg" />
 
         <div className="product-hero__overlay" />
         <SiteHeader githubUrl={null}

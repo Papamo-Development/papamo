@@ -17,8 +17,8 @@ export function WinterReel() {
   return (
     <figure className={styles.reel}>
       <video controls loop playsInline preload="none" width={720} height={1280}
-        poster="/images/16competitive/winter-ffa/poster.jpg" aria-label="Winter FFA — Glacier Crossfire">
-        <source src="/images/16competitive/winter-ffa/winter-ffa.mp4" type="video/mp4" />
+        poster="https://www.papamo.dev/images/16competitive/winter-ffa/poster.jpg" aria-label="Winter FFA — Glacier Crossfire">
+        <source src="https://www.papamo.dev/images/16competitive/winter-ffa/winter-ffa.mp4" type="video/mp4" />
       </video>
       <figcaption>♫ <a href="https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1100368">Deck the Halls B · Kevin MacLeod</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> (edit)</figcaption>
     </figure>
