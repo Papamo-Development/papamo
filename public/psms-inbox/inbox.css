@@ -653,3 +653,10 @@ dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
 #lines li .body { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; }
 #lines li[data-out="true"] .body { grid-column: 2; align-items: flex-end; }
 #lines li[data-out="true"] .star { grid-column: 1; grid-row: 2; }
+#later { position: relative; align-self: center; }
+#later summary { list-style: none; cursor: pointer; width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 999px; }
+#later summary::-webkit-details-marker { display: none; }
+#later[open] summary { background: var(--active); }
+#later .later-menu { position: absolute; bottom: 2.8rem; right: 0; display: grid; gap: .2rem; padding: .4rem; min-width: 11rem; background: var(--page); border: 1px solid var(--line); border-radius: .8rem; box-shadow: 0 6px 24px rgb(0 0 0 / .15); z-index: 5; }
+#later .later-menu button { text-align: left; border: 0; background: transparent; padding: .45rem .6rem; border-radius: .5rem; }
+#later .later-menu button:hover { background: var(--active); }

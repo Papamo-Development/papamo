@@ -376,6 +376,8 @@ function sinceText(at) {
 const replyable = (name) =>
   chatOf(name) ? !!targetOf(name) : !!name && name !== SETUP_SENDER && /^[+\d][\d\s().-]{2,}$|@/.test(name);
 function statusText(r) {
+  if (r.status === "queued" && r.sendAt && r.sendAt > Date.now() / 1000)
+    return "Scheduled for " + new Date(r.sendAt * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
   if (r.status === "failed") return "Not sent: " + (r.error || "pSMS for Mac could not send it.");
   if (r.status === "sending") return "Sending from your Mac…";
   if (hasComputer === false) return "Waiting for pSMS for Mac";
@@ -397,7 +399,7 @@ async function loadOutbox() {
     const opened = await Promise.all(messages.map(async (m) => {
       const value = m.envelope ? await openEnvelope(m.envelope, key) : null;
       return value && typeof value.to === "string" && typeof value.body === "string"
-        ? { id: m.id, status: m.status, error: m.error, to: value.to, body: value.body }
+        ? { id: m.id, status: m.status, error: m.error, to: value.to, body: value.body, sendAt: m.send_at ?? null }
         : null;
     }));
     pending = opened.filter(Boolean);
@@ -406,6 +408,21 @@ async function loadOutbox() {
   }
   drawThread();
 }
+// Send later, like BlueBubbles' scheduled messages: the Mac sends it when it's due.
+let sendAt = null;
+function laterTime(choice) {
+  const at = new Date();
+  if (choice === "hour") return Math.floor(at.getTime() / 1000) + 3600;
+  if (choice === "tonight") at.setHours(at.getHours() >= 20 ? 44 : 20, 0, 0, 0);
+  if (choice === "morning") at.setDate(at.getDate() + 1), at.setHours(9, 0, 0, 0);
+  return Math.floor(at.getTime() / 1000);
+}
+for (const b of document.querySelectorAll("[data-later]"))
+  b.onclick = () => {
+    sendAt = laterTime(b.dataset.later);
+    $("later").open = false;
+    $("composer").requestSubmit();
+  };
 $("composer").onsubmit = async (event) => {
   event.preventDefault();
   const body = $("reply").value.trim();
@@ -418,7 +435,10 @@ $("composer").onsubmit = async (event) => {
   }
   $("reply-send").disabled = true;
   try {
-    await request("outbox-send", { envelope: await seal({ to, body }) });
+    const when = sendAt;
+    sendAt = null;
+    await request("outbox-send", { envelope: await seal({ to, body }), ...(when ? { send_at: when } : {}) });
+    if (when) note("Scheduled for " + new Date(when * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }) + ".");
     $("reply").value = "";
     if (draft) {
       draft = false;

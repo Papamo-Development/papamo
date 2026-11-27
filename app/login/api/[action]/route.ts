@@ -232,7 +232,9 @@ export async function POST(
         const envelope = data.envelope;
         if (typeof envelope !== "string" || !envelope.length || envelope.length > 16000)
           return reply({ error: "Invalid reply." }, 400);
-        const result = await call(archive + "/outbox", token, { envelope });
+        // A scheduled text waits until send_at (Unix seconds); only the time is visible.
+        const sendAt = Number.isSafeInteger(data.send_at) ? data.send_at : undefined;
+        const result = await call(archive + "/outbox", token, { envelope, send_at: sendAt });
         if (result.status === 402) return reply({ error: "Replies are not included in your plan. See papamo.dev/sms#plans." }, 402);
         if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pSMS on your Mac." }, 429);
         if (!result.ok) return reply({ error: "Could not queue this reply." }, 503);
