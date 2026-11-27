@@ -34,7 +34,6 @@ const names = { na: "North America", sg: "Singapore", ws: "Warsaw", sa: "South A
 const endpoint = (region) => `https://${region}.sms.papamo.dev/free/v1/messages`;
 function pickRegion(region) {
   $("region").value = region;
-  $("run-host").textContent = region + ".sms.papamo.dev";
 }
 async function probe(region) {
   const start = performance.now();

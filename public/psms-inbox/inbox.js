@@ -340,8 +340,7 @@ function clearFiles() {
   $("recovery").removeAttribute("href");
   $("kit-saved").checked = false;
   $("to-confirm").disabled = true;
-  verifyStep("verify-run", "waiting", "Waiting…");
-  verifyStep("verify-text", "pending", "Waiting…");
+  verifyStep("verify-text", "waiting", "Waiting for a text…");
   showStep(1);
 }
 function showStep(step, focus = false) {
@@ -399,7 +398,7 @@ async function watchScan(attempt) {
 // Watches the archive while the pairing dialog is open and confirms each setup step.
 async function watchPairing(attempt, raw) {
   const live = () => attempt === pairAttempt && $("pair-dialog").open;
-  let cipher, seen = null, ran = false;
+  let cipher, seen = null;
   try {
     cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(raw), "AES-GCM", false, ["decrypt"]);
   } catch { return; }
@@ -412,20 +411,13 @@ async function watchPairing(attempt, raw) {
       const fresh = rows.filter((r) => !seen.has(r.id));
       const opened = await decode(fresh, cipher);
       if (!live()) return;
-      const setup = opened.some((m) => m.sender === SETUP_SENDER);
-      const text = opened.some((m) => m.sender !== SETUP_SENDER);
-      if (setup || text) ran = true;
-      if (ran) {
-        verifyStep("verify-run", "done", "Connected.");
-        if (text) {
-          verifyStep("verify-text", "done", "Text received. You're all set.");
-          void load();
-          return;
-        }
-        verifyStep("verify-text", "waiting", "Waiting for a text…");
-      } else if (fresh.length > opened.length) {
-        verifyStep("verify-run", "problem", "A message arrived that this key can't open. Delete older pSMS shortcuts on the iPhone and scan again.");
+      if (opened.length) {
+        verifyStep("verify-text", "done", "Text received. You're all set.");
+        void load();
+        return;
       }
+      if (fresh.length)
+        verifyStep("verify-text", "problem", "A message arrived that this key can't open. Delete older pSMS shortcuts on the iPhone and scan again.");
     } catch {
       if (!live()) return;
     }
