@@ -588,3 +588,22 @@ aside[aria-labelledby="inbox-title"] { padding: .75rem .5rem; }
 #lines .star { border: 0; background: transparent; min-height: 2rem; width: 2rem; padding: 0; color: var(--muted); opacity: 0; font-size: 1rem; }
 #lines li:hover .star, #lines .star:focus-visible, #lines li[data-starred="true"] .star { opacity: 1; }
 #lines li[data-starred="true"] .star { color: #f5a623; }
+/* Replies: blue on the right like Messages, faded while they wait in the outbox. */
+#lines li[data-out="true"] { justify-content: end; }
+#lines li[data-out="true"] p { justify-self: end; background: #0a84ff; color: #fff; grid-column: 2; }
+#lines li[data-out="true"] .star { grid-column: 1; grid-row: 2; }
+#lines li[data-pending] { grid-template-columns: auto; justify-items: end; row-gap: .15rem; }
+#lines li[data-pending] p { grid-column: 1; opacity: .65; }
+#lines li[data-pending] small { font-size: .75rem; color: var(--muted); }
+#lines li[data-pending="failed"] small { color: #d93025; }
+#lines li[data-pending] .link { border: 0; background: none; color: var(--muted); text-decoration: underline; font-size: .75rem; padding: 0; min-height: 0; }
+#composer { display: flex; gap: .5rem; align-items: end; padding: .6rem 0 .2rem; border-top: 1px solid var(--line, rgba(127,127,127,.25)); }
+#composer[hidden], #reply-hint[hidden] { display: none; }
+#reply { flex: 1; resize: none; max-height: 9rem; field-sizing: content; border: 1px solid var(--line, rgba(127,127,127,.35)); border-radius: 1.2rem; padding: .5rem .9rem; font: inherit; background: transparent; color: inherit; }
+#reply-send { border-radius: 50%; width: 2.2rem; height: 2.2rem; min-height: 0; padding: 0; font-weight: 700; }
+#reply-hint { margin: .3rem 0 0; }
+/* A bubble takes its text's width up to 36rem; the star sits beside it. */
+#lines li { grid-template-columns: minmax(0, 36rem) auto; }
+#lines li p { max-width: 100%; width: max-content; }
+#lines li[data-out="true"] { grid-template-columns: auto minmax(0, 36rem); }
+#lines li[data-pending] { grid-template-columns: minmax(0, 36rem); }

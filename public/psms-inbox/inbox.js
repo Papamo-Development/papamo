@@ -102,6 +102,7 @@ async function decode(rows, cipher) {
           read: row.read === true,
           starred: row.starred === true,
           contact: row.contact_id || null,
+          outgoing: m.direction === "out",
         };
       } catch {
         return null;
@@ -206,11 +207,36 @@ function drawThread(focus = false) {
     star.setAttribute("aria-label", m.starred ? "Unstar message" : "Star message");
     star.onclick = () => toggleStar(m);
     li.dataset.starred = String(m.starred);
+    li.dataset.out = String(m.outgoing);
     li.append(t, p, star);
     $("lines").append(li);
-    return { time: gap ? t.textContent : "", body: m.body, starred: m.starred };
+    return { time: gap ? t.textContent : "", body: m.body, starred: m.starred, outgoing: m.outgoing };
   });
   shownRows = [...rows].reverse();
+  // Replies still in the outbox follow the conversation until the Mac reports them sent.
+  for (const r of pending.filter((r) => r.to === selected && r.status !== "sent").reverse()) {
+    const li = document.createElement("li"), p = document.createElement("p"), s = document.createElement("small");
+    li.dataset.out = "true";
+    li.dataset.pending = r.status;
+    p.textContent = r.body;
+    s.textContent = statusText(r);
+    li.append(p, s);
+    if (r.status === "failed" || r.status === "queued") {
+      const drop = document.createElement("button");
+      drop.type = "button";
+      drop.className = "link";
+      drop.textContent = r.status === "failed" ? "Remove" : "Cancel";
+      drop.onclick = async () => {
+        try { await request("outbox-cancel", { id: r.id }); } catch (e) { note(e.message); }
+        await loadOutbox();
+      };
+      li.append(drop);
+    }
+    $("lines").append(li);
+    currentLines.push({ time: "", body: r.body, outgoing: true, status: statusText(r) });
+  }
+  $("composer").hidden = !key || !replyable(selected);
+  $("reply-hint").hidden = $("composer").hidden || hasComputer !== false;
   if (rows.length && !frameOpen) {
     frameOpen = true;
     $("canvas").src = "/psms-inbox/canvas.html";
@@ -220,6 +246,56 @@ function drawThread(focus = false) {
   if (focus) $("subject").focus();
   markSeen(rows);
 }
+// Replies: sealed in this browser and queued for pSMS for Mac, which sends them through Messages.
+let pending = [], hasComputer = null;
+const replyable = (name) => !!name && name !== SETUP_SENDER && /^[+\d][\d\s().-]{2,}$|@/.test(name);
+function statusText(r) {
+  if (r.status === "failed") return "Not sent: " + (r.error || "pSMS for Mac could not send it.");
+  if (r.status === "sending") return "Sending from your Mac…";
+  return hasComputer === false ? "Waiting for pSMS for Mac" : "Waiting for your Mac…";
+}
+async function loadOutbox() {
+  if (!key || !sessionRecovery) return;
+  try {
+    const [{ messages }, phones] = await Promise.all([
+      request("outbox"),
+      hasComputer === null ? request("phones").catch(() => null) : null,
+    ]);
+    if (phones) hasComputer = phones.phones.some((p) => p.kind === "computer");
+    const opened = await Promise.all(messages.map(async (m) => {
+      const value = m.envelope ? await openEnvelope(m.envelope, key) : null;
+      return value && typeof value.to === "string" && typeof value.body === "string"
+        ? { id: m.id, status: m.status, error: m.error, to: value.to, body: value.body }
+        : null;
+    }));
+    pending = opened.filter(Boolean);
+  } catch {
+    // Shown again on the next arrival.
+  }
+  drawThread();
+}
+$("composer").onsubmit = async (event) => {
+  event.preventDefault();
+  const body = $("reply").value.trim();
+  if (!body || !selected || !sessionRecovery) return;
+  $("reply-send").disabled = true;
+  try {
+    await request("outbox-send", { envelope: await seal({ to: selected, body }) });
+    $("reply").value = "";
+    await loadOutbox();
+  } catch (e) {
+    note(e.message);
+  } finally {
+    $("reply-send").disabled = false;
+    $("reply").focus();
+  }
+};
+$("reply").onkeydown = (event) => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    $("composer").requestSubmit();
+  }
+};
 // Opening a conversation marks it read for every signed-in browser.
 const markedRead = new Set();
 function markSeen(rows) {
@@ -440,21 +516,22 @@ $("card-photo-remove").onclick = () => {
   draftPhoto = null;
   $("form-avatar").replaceWith(Object.assign(avatar({ fn: $("card-fn").value }, selected, true), { id: "form-avatar" }));
 };
+// Seals a value with the archive key, in the same envelope as messages and cards.
+async function seal(value) {
+  const cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(sessionRecovery), "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cipher, new TextEncoder().encode(JSON.stringify(value))));
+  const bytes = new Uint8Array(12 + sealed.length);
+  bytes.set(iv);
+  bytes.set(sealed, 12);
+  let binary = "";
+  for (const b of bytes) binary += String.fromCharCode(b);
+  return btoa(binary);
+}
 async function saveCard(card) {
   const id = contactOf(selected);
   if (!id || !sessionRecovery) throw Error("Unlock your archive to edit contacts.");
-  let envelope = null;
-  if (card) {
-    const cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(sessionRecovery), "AES-GCM", false, ["encrypt"]);
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cipher, new TextEncoder().encode(JSON.stringify(card))));
-    const bytes = new Uint8Array(12 + sealed.length);
-    bytes.set(iv);
-    bytes.set(sealed, 12);
-    let binary = "";
-    for (const b of bytes) binary += String.fromCharCode(b);
-    envelope = btoa(binary);
-  }
+  const envelope = card ? await seal(card) : null;
   await request("contact-save", { contact_id: id, envelope });
   await loadCards(key, generation);
 }
@@ -540,6 +617,7 @@ async function regroup(cipher, ticket) {
   drawList();
   drawThread();
   void loadCards(cipher, ticket);
+  void loadOutbox();
   return list.length;
 }
 async function load(append = false, quiet = false) {
@@ -592,6 +670,7 @@ function lock() {
   cards = new Map();
   closeCard();
   key = sessionRecovery = null;
+  pending = [];
   groups.clear();
   selected = null;
   currentLines = [];
@@ -675,13 +754,16 @@ async function loadPhones() {
       const li = document.createElement("li"), info = document.createElement("div"),
         title = document.createElement("strong"), meta = document.createElement("small"),
         remove = document.createElement("button");
-      title.textContent = "Phone connected " + when.format(new Date(phone.connected_at * 1000));
-      meta.textContent = phone.last_message_at
+      const mac = phone.kind === "computer";
+      title.textContent = (mac ? "Mac sending replies, added " : "Phone connected ") + when.format(new Date(phone.connected_at * 1000));
+      meta.textContent = mac
+        ? "Sends the replies you queue through Messages while pSMS is open."
+        : phone.last_message_at
         ? "Last message " + when.format(new Date(phone.last_message_at * 1000))
         : "No messages yet";
       remove.textContent = "Disconnect";
       remove.onclick = async () => {
-        if (!confirm("Disconnect this phone? It stops sending messages until you connect it again.")) return;
+        if (!confirm(mac ? "Disconnect this Mac? Replies wait in the outbox until a Mac is set up again." : "Disconnect this phone? It stops sending messages until you connect it again.")) return;
         remove.disabled = true;
         try {
           await request("phone-remove", { id: phone.id });

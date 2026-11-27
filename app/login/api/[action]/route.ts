@@ -67,6 +67,9 @@ export async function POST(
         "contact-cards",
         "contact-save",
         "message-update",
+        "outbox",
+        "outbox-send",
+        "outbox-cancel",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -196,6 +199,28 @@ export async function POST(
           return reply({ error: "Invalid message change." }, 400);
         const result = await remote(archive + "/messages/" + id, token, { starred, read }, "PATCH");
         if (!result.ok) return reply({ error: "Could not update this message." }, 503);
+        out = reply({ ok: true });
+      }
+      if (action === "outbox") {
+        const result = await remote(archive + "/outbox", token);
+        if (!result.ok) return reply({ error: "Could not load your outbox." }, 503);
+        out = reply({ messages: (await result.json()).messages });
+      }
+      if (action === "outbox-send") {
+        // Sealed with the archive key in the browser; the server never sees who or what.
+        const envelope = data.envelope;
+        if (typeof envelope !== "string" || !envelope.length || envelope.length > 16000)
+          return reply({ error: "Invalid reply." }, 400);
+        const result = await remote(archive + "/outbox", token, { envelope });
+        if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pSMS on your Mac." }, 429);
+        if (!result.ok) return reply({ error: "Could not queue this reply." }, 503);
+        out = reply(await result.json());
+      }
+      if (action === "outbox-cancel") {
+        if (typeof data.id !== "string" || !/^[0-9a-f-]{36}$/i.test(data.id))
+          return reply({ error: "Invalid reply." }, 400);
+        const result = await remote(archive + "/outbox/" + data.id, token, undefined, "DELETE");
+        if (!result.ok) return reply({ error: "That reply is already being sent." }, 409);
         out = reply({ ok: true });
       }
       if (action === "contact-cards") {
