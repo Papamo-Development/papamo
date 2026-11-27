@@ -682,6 +682,11 @@ async function load(append = false, quiet = false) {
       if (saved && !key) await unlockArchive(saved, false);
     }
     if (!key) drawThread();
+    // pSMS for Mac opens the inbox with #connect to pair a phone here, with this account's key.
+    if (location.hash === "#connect") {
+      history.replaceState(null, "", location.pathname);
+      openPairing();
+    }
     if (!quiet) note(total === 0 ? "Waiting for your first message." : append ? "Older messages loaded." : "");
     listen();
   } catch (e) {
