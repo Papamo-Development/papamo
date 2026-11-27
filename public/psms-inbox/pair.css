@@ -39,3 +39,6 @@ button, .button { font: inherit; display: inline-flex; align-items: center; just
 button:focus-visible, a:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 #copied { margin-top: .5rem; color: var(--accent); font-weight: 600; }
 #copied:empty { display: none; }
+.server { display: block; font-weight: 650; margin-bottom: .3rem; }
+select { font: inherit; min-height: 44px; width: 100%; max-width: 20rem; padding: .4rem .6rem; border-radius: .6rem; border: 1px solid var(--line); background: var(--page); color: var(--text); }
+#region-note { font-size: .9rem; margin-top: .4rem; }

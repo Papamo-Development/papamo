@@ -328,6 +328,7 @@ const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.plat
 function clearFiles() {
   pairAttempt++;
   privateConfig = phoneLink = "";
+  $("open-phone").removeAttribute("href");
   hideQr();
   for (const url of urls) URL.revokeObjectURL(url);
   urls = [];
@@ -381,7 +382,6 @@ async function copyPrivate(text, done) {
     $("pair-status").textContent = "Copying failed. Try again.";
   }
 }
-$("copy-setup").onclick = () => privateConfig && copyPrivate(privateConfig, "Setup copied. Now add the pSMS shortcut.");
 $("copy-link").onclick = () => phoneLink && copyPrivate(phoneLink, "Private link copied. Open it on your iPhone, then clear it from your clipboard.");
 function verifyStep(id, state, text) {
   $(id).dataset.state = state;
@@ -460,6 +460,7 @@ $("make").onclick = async () => {
     privateConfig = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
     const packed = btoa(privateConfig).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     phoneLink = location.origin + "/sms/pair#s=" + packed;
+    $("open-phone").href = phoneLink;
     $("phone-here").hidden = !onIPhone;
     $("phone-elsewhere").hidden = onIPhone;
     const kitUrl = URL.createObjectURL(new Blob([kit], { type: "application/pdf" }));

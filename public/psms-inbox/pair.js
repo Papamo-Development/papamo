@@ -11,7 +11,7 @@ function readSetup() {
     );
     const setup = JSON.parse(text);
     const valid =
-      /^https:\/\/[a-z0-9.-]+\.papamo\.dev\/free\/v1\/messages$/.test(setup.endpoint) &&
+      /^https:\/\/(na|sg|ws|sa)\.sms\.papamo\.dev\/free\/v1\/messages$/.test(setup.endpoint) &&
       /^[0-9a-f]{64}$/.test(setup.token) &&
       /^[\x21-\x7e]{32}$/.test(setup.key);
     return valid ? JSON.stringify({ endpoint: setup.endpoint, token: setup.token, key: setup.key }) : null;
@@ -24,10 +24,48 @@ let setup = readSetup();
 history.replaceState(null, "", location.pathname);
 $("missing").hidden = !!setup;
 $("steps").hidden = !setup;
+
+// Every region stores into the same archive, so pick the one this phone reaches fastest.
+// Some networks block North America but reach the others.
+const names = { na: "North America", sg: "Singapore", ws: "Warsaw", sa: "South America" };
+const endpoint = (region) => `https://${region}.sms.papamo.dev/free/v1/messages`;
+function pickRegion(region) {
+  $("region").value = region;
+  $("run-host").textContent = region + ".sms.papamo.dev";
+}
+async function probe(region) {
+  const start = performance.now();
+  const timeout = AbortSignal.timeout(5000);
+  await fetch(`https://${region}.sms.papamo.dev/free/v1/readyz`, { mode: "no-cors", cache: "no-store", signal: timeout });
+  return performance.now() - start;
+}
+async function chooseRegion() {
+  const results = await Promise.all(
+    Object.keys(names).map((region) => probe(region).then((ms) => [region, ms], () => [region, Infinity])),
+  );
+  const reachable = results.filter(([, ms]) => ms < Infinity).sort((a, b) => a[1] - b[1]);
+  if (!reachable.length) {
+    $("region-note").textContent = "No server answered. Check this iPhone's connection, or choose one and try anyway.";
+    return;
+  }
+  pickRegion(reachable[0][0]);
+  const blocked = results.filter(([, ms]) => ms === Infinity).map(([region]) => names[region]);
+  $("region-note").textContent = `${names[reachable[0][0]]} is the fastest from this iPhone.` +
+    (blocked.length ? ` Not reachable: ${blocked.join(", ")}.` : "");
+}
+if (setup) {
+  pickRegion(new URL(JSON.parse(setup).endpoint).hostname.split(".")[0]);
+  void chooseRegion();
+}
+$("region").onchange = () => {
+  pickRegion($("region").value);
+  $("region-note").textContent = `Uploads go to ${names[$("region").value]}.`;
+};
 $("copy").onclick = async () => {
   if (!setup) return;
   try {
-    await navigator.clipboard.writeText(setup);
+    const chosen = { ...JSON.parse(setup), endpoint: endpoint($("region").value) };
+    await navigator.clipboard.writeText(JSON.stringify(chosen));
     $("copied").textContent = "Copied. Now add the pSMS shortcut.";
     $("add").focus();
   } catch {
