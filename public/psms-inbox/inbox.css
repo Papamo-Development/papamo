@@ -611,3 +611,23 @@ aside[aria-labelledby="inbox-title"] { padding: .75rem .5rem; }
 .hint-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .hint-actions a.button { display: inline-flex; align-items: center; min-height: 36px; padding: .35rem .85rem; border-radius: .5rem; text-decoration: none; border: 1px solid var(--line); color: inherit; font-size: .9rem; }
 .hint-actions a.button.primary { border-color: transparent; color: var(--page); }
+#account-plan { color: var(--muted); font-size: .85rem; }
+#account-upgrade { font-size: .85rem; font-weight: 650; color: var(--accent); }
+#account-upgrade[hidden] { display: none; }
+#admin-plans { font-size: .85rem; }
+#admin-plans[hidden] { display: none; }
+#plans-dialog { width: min(760px, calc(100vw - 32px)); }
+#plans-editor { display: grid; gap: 1rem; max-height: 65vh; overflow: auto; }
+.plan-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: .5rem .9rem; padding: 1rem; border: 1px solid var(--line); border-radius: .6rem; }
+.plan-form h3, .plan-form label:has(textarea), .plan-form button { grid-column: 1 / -1; margin: 0; }
+.plan-form label { display: grid; gap: .25rem; font-size: .85rem; }
+.plan-form label.check { display: flex; align-items: center; gap: .4rem; }
+.plan-form input[type=text], .plan-form input[type=number], .plan-form textarea { font: inherit; padding: .4rem .55rem; border: 1px solid var(--line); border-radius: .4rem; background: transparent; color: inherit; }
+.plan-form button { justify-self: start; }
+dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
+#accounts-admin { margin-top: 1rem; }
+#accounts-admin h3 { margin: 0 0 .3rem; }
+#accounts-search { width: 100%; font: inherit; padding: .45rem .6rem; border: 1px solid var(--line); border-radius: .4rem; background: transparent; color: inherit; }
+#accounts-list { list-style: none; padding: 0; margin: .5rem 0 0; display: grid; gap: .35rem; max-height: 14rem; overflow: auto; }
+#accounts-list li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; font-size: .9rem; }
+#accounts-list select { font: inherit; padding: .25rem .4rem; border-radius: .4rem; }

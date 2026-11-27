@@ -1,5 +1,6 @@
 import { desktopReturn } from "../../desktop-return";
 import { NextRequest, NextResponse } from "next/server";
+import { revalidatePath } from "next/cache";
 import {
   identity,
   archive,
@@ -70,6 +71,10 @@ export async function POST(
         "outbox",
         "outbox-send",
         "outbox-cancel",
+        "admin-plans",
+        "admin-plan-save",
+        "admin-accounts",
+        "admin-account-plan",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -177,6 +182,8 @@ export async function POST(
           next_offset,
           used: usage.used,
           limit: usage.limit,
+          plan: usage.plan ?? null,
+          admin: usage.admin === true,
         });
       }
       if (action === "phone-pair") {
@@ -212,9 +219,43 @@ export async function POST(
         if (typeof envelope !== "string" || !envelope.length || envelope.length > 16000)
           return reply({ error: "Invalid reply." }, 400);
         const result = await remote(archive + "/outbox", token, { envelope });
+        if (result.status === 402) return reply({ error: "Replies are not included in your plan. See papamo.dev/sms#plans." }, 402);
         if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pSMS on your Mac." }, 429);
         if (!result.ok) return reply({ error: "Could not queue this reply." }, 503);
         out = reply(await result.json());
+      }
+      if (action === "admin-plans") {
+        const result = await remote(archive + "/admin/plans", token);
+        if (result.status === 403) return reply({ error: "Only admins can edit plans." }, 403);
+        if (!result.ok) return reply({ error: "Could not load plans." }, 503);
+        out = reply(await result.json());
+      }
+      if (action === "admin-plan-save") {
+        const { id, plan } = data;
+        if (typeof id !== "string" || !/^[a-z]+$/.test(id) || !plan || typeof plan !== "object")
+          return reply({ error: "Invalid plan." }, 400);
+        const result = await remote(archive + "/admin/plans/" + id, token, plan, "PUT");
+        if (result.status === 403) return reply({ error: "Only admins can edit plans." }, 403);
+        if (result.status === 422) return reply({ error: "Check the plan's name, limits, price and perks." }, 422);
+        if (!result.ok) return reply({ error: "Could not save this plan." }, 503);
+        revalidatePath("/sms");
+        out = reply(await result.json());
+      }
+      if (action === "admin-accounts") {
+        const q = typeof data.q === "string" ? data.q.slice(0, 80) : "";
+        const result = await remote(archive + "/admin/accounts?q=" + encodeURIComponent(q), token);
+        if (result.status === 403) return reply({ error: "Only admins can manage accounts." }, 403);
+        if (!result.ok) return reply({ error: "Could not load accounts." }, 503);
+        out = reply(await result.json());
+      }
+      if (action === "admin-account-plan") {
+        const { id, plan } = data;
+        if (!Number.isSafeInteger(id) || typeof plan !== "string" || !/^[a-z]+$/.test(plan))
+          return reply({ error: "Invalid change." }, 400);
+        const result = await remote(archive + "/admin/accounts/" + id + "/plan", token, { plan }, "PUT");
+        if (result.status === 403) return reply({ error: "Only admins can manage accounts." }, 403);
+        if (!result.ok) return reply({ error: "Could not change this account's plan." }, 503);
+        out = reply({ ok: true });
       }
       if (action === "outbox-cancel") {
         if (typeof data.id !== "string" || !/^[0-9a-f-]{36}$/i.test(data.id))

@@ -100,6 +100,8 @@
 .sms-install p {max-width:34ch;line-height:1.4;}
 .sms-install summary {cursor:pointer;text-decoration:underline;text-underline-offset:4px;font-size:18px;min-height:44px;}
 .sms-install pre {color:#b9f241;font-size:20px;}
+.sms-install .sms-primary {display:inline-flex;align-items:center;gap:10px;margin:18px 0 14px;padding:12px 18px;font-size:18px;font-weight:700;color:#101d22;background:#b9f241;border:2px solid #f4f2e5;box-shadow:3px 3px #f4f2e5;text-decoration:none;}
+.sms-install details {margin-top:4px;}
 .sms-downloads ul {margin:0;border-color:#76807c;}
 .sms-downloads li a {display:grid;grid-template-columns:1fr 1fr auto;gap:14px;padding:14px 10px;border-color:#53605f;}
 .sms-downloads li a strong {font-size:24px;line-height:1.1;}
@@ -126,3 +128,13 @@
 .sms-event-example strong{font-size:1.05rem;color:#b9f241}
 .sms-event-example pre{margin:.6rem 0 1.5rem;white-space:pre-wrap;overflow-wrap:anywhere}
 .sms-event-example pre:last-child{margin-bottom:0}
+
+.sms-plans {padding-block:clamp(35px,5vw,80px);}
+.sms-plans h2 {font-size:clamp(32px,3.5vw,52px);letter-spacing:-.035em;}
+.sms-plans > ul {list-style:none;padding:0;margin:24px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;}
+.sms-plans > ul > li {border:2px solid #101d22;box-shadow:4px 4px #101d22;padding:22px;display:flex;flex-direction:column;gap:10px;background:#fffdf3;}
+.sms-plans h3 {font-size:24px;margin:0;}
+.sms-price {font-size:20px;font-weight:700;margin:0;}
+.sms-plans li ul {padding-inline-start:1.1rem;margin:0;flex:1;line-height:1.4;}
+.sms-plans li > a {align-self:flex-start;font-weight:700;text-underline-offset:4px;}
+.sms-plans li > a.sms-primary {padding:10px 16px;color:#101d22;background:#b9f241;border:2px solid #101d22;box-shadow:3px 3px #101d22;text-decoration:none;}

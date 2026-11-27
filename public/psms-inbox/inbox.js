@@ -70,8 +70,10 @@ async function request(action, data = {}) {
     location.replace("/login?product=psms");
     throw Error("Sign in to continue.");
   }
-  if (!res.ok)
-    throw Error("Papamo could not complete the request. Please try again.");
+  if (!res.ok) {
+    const failure = await res.json().catch(() => null);
+    throw Error(failure?.error || "Papamo could not complete the request. Please try again.");
+  }
   return res.json();
 }
 async function decode(rows, cipher) {
@@ -645,6 +647,11 @@ async function load(append = false, quiet = false) {
     }
     $("usage-meter").hidden = false;
     $("account-usage").textContent = $("usage").textContent;
+    // Plan shown in the account menu, with a way to lift the free limits.
+    const plan = data.plan?.name || "Free";
+    $("account-plan").textContent = plan + " plan";
+    $("account-upgrade").hidden = data.limit === null;
+    $("admin-plans").hidden = data.admin !== true;
     $("account-name").textContent = data.username || "Signed in";
     if (key) {
       await regroup(key, ++generation);
@@ -1232,4 +1239,122 @@ $("starred-only").onclick = () => {
   $("starred-only").setAttribute("aria-pressed", String(starredOnly));
   $("starred-only").textContent = starredOnly ? "★" : "☆";
   if (key) void regroup(key, ++generation);
+};
+
+// Admins edit plan pricing, limits, feature gates and the perks shown on the pricing page.
+const planFields = [
+  ["name", "Name", "text"], ["price_label", "Price label (e.g. Coming soon)", "text"],
+  ["monthly_price_cents", "Monthly price (USD)", "money"], ["message_limit", "Messages kept", "limit"],
+  ["api_calls_per_30_min", "API calls per 30 minutes", "limit"], ["max_phones", "Phones", "limit"],
+  ["available", "Open for sign-up", "flag"], ["replies", "Reply from anywhere", "flag"],
+  ["autofill", "Browser autofill", "flag"], ["webhooks", "Webhooks", "flag"],
+];
+function planForm(plan) {
+  const form = document.createElement("form");
+  form.className = "plan-form";
+  const title = document.createElement("h3");
+  title.textContent = plan.name + " (" + plan.id + ")";
+  form.append(title);
+  for (const [key, label, kind] of planFields) {
+    const wrap = document.createElement("label"), input = document.createElement("input");
+    input.name = key;
+    if (kind === "flag") {
+      input.type = "checkbox";
+      input.checked = plan[key] === true;
+      wrap.className = "check";
+      wrap.append(input, " " + label);
+    } else {
+      input.type = kind === "text" ? "text" : "number";
+      if (kind === "money") { input.step = "0.01"; input.min = "0"; input.value = (plan[key] / 100).toFixed(2); }
+      else if (kind === "limit") { input.min = "1"; input.step = "1"; input.placeholder = "Unlimited"; input.value = plan[key] ?? ""; }
+      else input.value = plan[key] ?? "";
+      wrap.append(label, input);
+    }
+    form.append(wrap);
+  }
+  const perks = document.createElement("label"), area = document.createElement("textarea");
+  area.name = "perks";
+  area.rows = 5;
+  area.value = (plan.perks || []).join("\n");
+  perks.append("Perks on the pricing page, one per line", area);
+  const save = document.createElement("button");
+  save.className = "primary";
+  save.textContent = "Save " + plan.name;
+  form.append(perks, save);
+  form.onsubmit = async (event) => {
+    event.preventDefault();
+    const f = form.elements, limit = (v) => (v.trim() === "" ? null : Number(v));
+    const edit = {
+      name: f.name.value.trim(), price_label: f.price_label.value.trim() || null,
+      monthly_price_cents: Math.round(Number(f.monthly_price_cents.value || 0) * 100),
+      message_limit: limit(f.message_limit.value), api_calls_per_30_min: limit(f.api_calls_per_30_min.value),
+      max_phones: limit(f.max_phones.value), available: f.available.checked, replies: f.replies.checked,
+      autofill: f.autofill.checked, webhooks: f.webhooks.checked,
+      perks: f.perks.value.split("\n").map((p) => p.trim()).filter(Boolean),
+    };
+    save.disabled = true;
+    try {
+      const saved = await request("admin-plan-save", { id: plan.id, plan: edit });
+      title.textContent = saved.name + " (" + saved.id + ")";
+      $("plans-status").textContent = saved.name + " saved.";
+    } catch (error) {
+      $("plans-status").textContent = error.message;
+    } finally {
+      save.disabled = false;
+    }
+  };
+  return form;
+}
+$("admin-plans").onclick = async () => {
+  $("account").open = false;
+  $("plans-status").textContent = "Loading…";
+  $("plans-editor").replaceChildren();
+  $("plans-dialog").showModal();
+  try {
+    const { plans } = await request("admin-plans");
+    planIds = plans.map((p) => [p.id, p.name]);
+    $("plans-editor").replaceChildren(...plans.map(planForm));
+    void searchAccounts();
+    $("plans-status").textContent = "";
+  } catch (error) {
+    $("plans-status").textContent = error.message;
+  }
+};
+$("plans-close").onclick = () => $("plans-dialog").close();
+let planIds = [], accountSearch = 0;
+async function searchAccounts() {
+  const ticket = ++accountSearch;
+  try {
+    const { accounts } = await request("admin-accounts", { q: $("accounts-search").value.trim() });
+    if (ticket !== accountSearch) return;
+    $("accounts-list").replaceChildren(...accounts.map((account) => {
+      const li = document.createElement("li"), who = document.createElement("span"), pick = document.createElement("select");
+      who.textContent = account.name + " · #" + account.id + " · " + account.messages.toLocaleString() + " messages" + (account.admin ? " · admin" : "");
+      for (const [id, name] of planIds) pick.append(new Option(name, id, false, id === account.plan));
+      pick.setAttribute("aria-label", "Plan for " + account.name);
+      pick.onchange = async () => {
+        pick.disabled = true;
+        try {
+          await request("admin-account-plan", { id: account.id, plan: pick.value });
+          $("plans-status").textContent = account.name + " is now on " + pick.selectedOptions[0].text + ".";
+          account.plan = pick.value;
+        } catch (error) {
+          pick.value = account.plan;
+          $("plans-status").textContent = error.message;
+        } finally {
+          pick.disabled = false;
+        }
+      };
+      li.append(who, pick);
+      return li;
+    }));
+    if (!accounts.length) $("accounts-list").replaceChildren(Object.assign(document.createElement("li"), { textContent: "No accounts match." }));
+  } catch (error) {
+    $("plans-status").textContent = error.message;
+  }
+}
+let searchTimer = 0;
+$("accounts-search").oninput = () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(searchAccounts, 250);
 };
