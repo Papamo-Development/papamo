@@ -23,6 +23,23 @@ const note = (text) => {
   $("status").textContent = text;
 };
 const SETUP_SENDER = "pSMS setup";
+let starredOnly = false, shownRows = [];
+// Starring syncs to every inbox and to the desktop and CLI through the archive API.
+async function toggleStar(m) {
+  const next = !m.starred;
+  m.starred = next;
+  for (const r of records) if (r.id === m.id) r.starred = next;
+  drawThread();
+  try {
+    await request("message-update", { id: m.id, starred: next });
+    note(next ? "Starred." : "Unstarred.");
+  } catch (error) {
+    m.starred = !next;
+    for (const r of records) if (r.id === m.id) r.starred = !next;
+    drawThread();
+    note(error.message);
+  }
+}
 let restoringEmpty = false;
 let subject = null, sessionRecovery = null, autoRestore = true;
 let key = null,
@@ -83,6 +100,7 @@ async function decode(rows, cipher) {
           id: row.id,
           time: row.received_at,
           read: row.read === true,
+          starred: row.starred === true,
           contact: row.contact_id || null,
         };
       } catch {
@@ -117,6 +135,11 @@ window.addEventListener("message", (e) => {
     !frameOpen
   )
     return;
+  // The canvas reports a click on a bubble by its position in the transcript.
+  if (e.data?.type === "star" && Number.isInteger(e.data.index) && shownRows[e.data.index]) {
+    void toggleStar(shownRows[e.data.index]);
+    return;
+  }
   if (e.data === "psms-ready") {
     graphic = true;
     frameMessage();
@@ -175,10 +198,19 @@ function drawThread(focus = false) {
     t.textContent = gapLabel(at);
     t.hidden = !gap;
     p.textContent = m.body;
-    li.append(t, p);
+    const star = document.createElement("button");
+    star.type = "button";
+    star.className = "star";
+    star.textContent = m.starred ? "★" : "☆";
+    star.setAttribute("aria-pressed", String(m.starred));
+    star.setAttribute("aria-label", m.starred ? "Unstar message" : "Star message");
+    star.onclick = () => toggleStar(m);
+    li.dataset.starred = String(m.starred);
+    li.append(t, p, star);
     $("lines").append(li);
-    return { time: gap ? t.textContent : "", body: m.body };
+    return { time: gap ? t.textContent : "", body: m.body, starred: m.starred };
   });
+  shownRows = [...rows].reverse();
   if (rows.length && !frameOpen) {
     frameOpen = true;
     $("canvas").src = "/psms-inbox/canvas.html";
@@ -497,6 +529,7 @@ async function regroup(cipher, ticket) {
   if (ticket !== generation) return;
   groups = new Map();
   for (const m of list) {
+    if (starredOnly && !m.starred) continue;
     if (!groups.has(m.sender)) groups.set(m.sender, []);
     groups.get(m.sender).push(m);
   }
@@ -1111,3 +1144,10 @@ $("restore-empty").onclick = () => {
 };
 
 
+
+$("starred-only").onclick = () => {
+  starredOnly = !starredOnly;
+  $("starred-only").setAttribute("aria-pressed", String(starredOnly));
+  $("starred-only").textContent = starredOnly ? "★" : "☆";
+  if (key) void regroup(key, ++generation);
+};

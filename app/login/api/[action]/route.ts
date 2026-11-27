@@ -66,6 +66,7 @@ export async function POST(
         "mark-read",
         "contact-cards",
         "contact-save",
+        "message-update",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -183,6 +184,19 @@ export async function POST(
             503,
           );
         out = reply({ token: (await result.json()).token, username: player.username });
+      }
+      if (action === "message-update") {
+        const { id, starred, read } = data;
+        if (
+          typeof id !== "string" || !/^[0-9a-f-]{36}$/i.test(id) ||
+          (starred !== undefined && typeof starred !== "boolean") ||
+          (read !== undefined && typeof read !== "boolean") ||
+          (starred === undefined && read === undefined)
+        )
+          return reply({ error: "Invalid message change." }, 400);
+        const result = await remote(archive + "/messages/" + id, token, { starred, read }, "PATCH");
+        if (!result.ok) return reply({ error: "Could not update this message." }, 503);
+        out = reply({ ok: true });
       }
       if (action === "contact-cards") {
         const result = await remote(archive + "/contacts/cards", token);

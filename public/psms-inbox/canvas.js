@@ -1,4 +1,6 @@
 const report = (value) => parent.postMessage(value, location.origin);
+// The renderer calls this when a message bubble is clicked, to star or unstar it.
+window.psmsStar = (index) => report({ type: "star", index });
 try {
   const wasm = await import("./wasm/psms_web_inbox.js");
   await wasm.default();
