@@ -211,7 +211,8 @@ export async function POST(
       if (action === "outbox") {
         const result = await remote(archive + "/outbox", token);
         if (!result.ok) return reply({ error: "Could not load your outbox." }, 503);
-        out = reply({ messages: (await result.json()).messages });
+        const outbox = await result.json();
+        out = reply({ messages: outbox.messages, computer_seen_at: outbox.computer_seen_at ?? null });
       }
       if (action === "outbox-send") {
         // Sealed with the archive key in the browser; the server never sees who or what.

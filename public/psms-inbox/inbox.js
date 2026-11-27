@@ -249,21 +249,34 @@ function drawThread(focus = false) {
   markSeen(rows);
 }
 // Replies: sealed in this browser and queued for pSMS for Mac, which sends them through Messages.
-let pending = [], hasComputer = null;
+let pending = [], hasComputer = null, computerSeen = null;
+const ago = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+function sinceText(at) {
+  const minutes = Math.round((Date.now() / 1000 - at) / 60);
+  if (minutes < 60) return ago.format(-minutes, "minute");
+  if (minutes < 48 * 60) return ago.format(-Math.round(minutes / 60), "hour");
+  return ago.format(-Math.round(minutes / 1440), "day");
+}
 const replyable = (name) => !!name && name !== SETUP_SENDER && /^[+\d][\d\s().-]{2,}$|@/.test(name);
 function statusText(r) {
   if (r.status === "failed") return "Not sent: " + (r.error || "pSMS for Mac could not send it.");
   if (r.status === "sending") return "Sending from your Mac…";
-  return hasComputer === false ? "Waiting for pSMS for Mac" : "Waiting for your Mac…";
+  if (hasComputer === false) return "Waiting for pSMS for Mac";
+  // The Mac checks in every few seconds while pSMS is open; queued texts wait for it safely.
+  if (computerSeen && Date.now() / 1000 - computerSeen > 120)
+    return "Queued. Your Mac was last online " + sinceText(computerSeen) + "; it sends this when pSMS is back.";
+  return "Waiting for your Mac…";
 }
 async function loadOutbox() {
   if (!key || !sessionRecovery) return;
   try {
-    const [{ messages }, phones] = await Promise.all([
+    const [{ messages, computer_seen_at }, phones] = await Promise.all([
       request("outbox"),
       hasComputer === null ? request("phones").catch(() => null) : null,
     ]);
     if (phones) hasComputer = phones.phones.some((p) => p.kind === "computer");
+    computerSeen = computer_seen_at ?? null;
+    if (computerSeen) hasComputer = true;
     const opened = await Promise.all(messages.map(async (m) => {
       const value = m.envelope ? await openEnvelope(m.envelope, key) : null;
       return value && typeof value.to === "string" && typeof value.body === "string"
