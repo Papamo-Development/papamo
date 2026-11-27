@@ -138,4 +138,3 @@
 .sms-plans li ul {padding-inline-start:1.1rem;margin:0;flex:1;line-height:1.4;}
 .sms-plans li > a {align-self:flex-start;font-weight:700;text-underline-offset:4px;}
 .sms-plans li > a.sms-primary {padding:10px 16px;color:#101d22;background:#b9f241;border:2px solid #101d22;box-shadow:3px 3px #101d22;text-decoration:none;}
-.home-plans {background:#ebe8db;border-bottom:5px solid #0b1518;color:#0b1518;}

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "./site-chrome";
 import { ArrowUpRight } from "lucide-react";
 import { SITE_URL } from "./site-url";
-import { PlansSection, loadPlans } from "./sms/plans";
 
 const Arrow = () => <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2.4} />;
 
@@ -28,9 +27,7 @@ const structuredData = {
   ],
 };
 
-export const revalidate = 300;
-export default async function Home() {
-  const plans = await loadPlans();
+export default function Home() {
   return (
     <main className="neo-home">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
@@ -64,8 +61,6 @@ export default async function Home() {
           </Link>
         </div>
       </section>
-
-      <div className="home-plans"><PlansSection plans={plans} heading="pSMS plans" /></div>
 
       <section className="releases" id="releases">
         <div className="shell section-heading">
