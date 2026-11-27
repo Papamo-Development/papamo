@@ -333,6 +333,7 @@ function clearFiles() {
   $("open-phone").removeAttribute("href");
   $("open-mac").removeAttribute("href");
   $("pair-qr").replaceChildren();
+  hideQrAgain();
   for (const url of urls) URL.revokeObjectURL(url);
   urls = [];
   $("paper-key").textContent = "";
@@ -340,7 +341,7 @@ function clearFiles() {
   $("recovery").removeAttribute("href");
   $("kit-saved").checked = false;
   $("to-confirm").disabled = true;
-  verifyStep("verify-text", "waiting", "Waiting for a text…");
+  verifyStep("verify-text", "waiting", "Waiting for pSMS…");
   showStep(1);
 }
 function showStep(step, focus = false) {
@@ -356,14 +357,34 @@ function showStep(step, focus = false) {
 }
 for (const button of document.querySelectorAll("#pair-dialog [data-go]"))
   button.onclick = () => showStep(Number(button.dataset.go), true);
+function hideQrAgain() {
+  $("qr-again").replaceChildren();
+  $("qr-again").hidden = true;
+  $("qr-again-toggle").textContent = "Show QR code again";
+  $("qr-again-toggle").setAttribute("aria-expanded", "false");
+}
+$("qr-again-toggle").onclick = () => {
+  if (!$("qr-again").hidden) return hideQrAgain();
+  const code = $("pair-qr").querySelector("svg");
+  if (!code) return;
+  $("qr-again").replaceChildren(code.cloneNode(true));
+  $("qr-again").hidden = false;
+  $("qr-again-toggle").textContent = "Hide QR code";
+  $("qr-again-toggle").setAttribute("aria-expanded", "true");
+};
 $("kit-saved").onchange = () => {
   $("to-confirm").disabled = !$("kit-saved").checked;
 };
 $("to-confirm").addEventListener("click", async () => {
-  if ($("trust-create").checked && subject && pairRecovery)
-    await remember(subject, pairRecovery).catch(() => {
+  if ($("trust-create").checked && subject && pairRecovery) {
+    const kept = await remember(subject, pairRecovery).then(() => true, () => false);
+    if (!kept) {
       $("pair-status").textContent = "This browser could not remember the archive. Keep your recovery kit.";
-    });
+      return;
+    }
+  }
+  $("pair-dialog").close();
+  note("Phone connected.");
 });
 $("copy-link").onclick = async () => {
   if (!phoneLink) return;
@@ -428,7 +449,9 @@ async function watchPairing(attempt, raw) {
       const opened = await decode(fresh, cipher);
       if (!live()) return;
       if (opened.length) {
-        verifyStep("verify-text", "done", "Text received. You're all set.");
+        verifyStep("verify-text", "done", "pSMS works.");
+        $("pair-status").textContent = "pSMS works. Save your recovery kit to finish.";
+        showStep(3, true);
         void load();
         return;
       }

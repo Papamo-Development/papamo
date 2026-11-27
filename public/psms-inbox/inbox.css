@@ -400,3 +400,10 @@ dialog a.button { display: inline-flex; align-items: center; min-height: 44px; p
 #phone-here .button { margin-inline-end: .4rem; }
 #mac-here .or { margin-top: 1rem; }
 #pair-status:not(:empty) { margin: 0 0 .8rem; }
+#pair-dialog .waiting { display: flex; gap: .9rem; align-items: flex-start; padding: 1rem; border-radius: .7rem; background: var(--rail); margin-bottom: .6rem; }
+#pair-dialog .waiting p { margin: .2rem 0 0; color: var(--muted); }
+.spinner { flex: none; width: 1.6rem; height: 1.6rem; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--accent); animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+#qr-again svg { display: block; width: min(15rem, 100%); height: auto; margin-top: .8rem; background: #fff; border-radius: .5rem; }
+#verify > ol { list-style: none; padding: 0; margin: .4rem 0 .8rem; }

@@ -83,3 +83,42 @@ $("copy").onclick = async () => {
 window.addEventListener("pagehide", () => {
   setup = null;
 });
+
+// Once pSMS stores its first message, tick off the finished steps and leave the automation open.
+function finish() {
+  const items = [...document.querySelectorAll("#steps > li")];
+  for (const item of items.slice(0, -1)) item.classList.add("done");
+  $("done").hidden = false;
+  $("run-status").textContent = "Setup check received.";
+  $("done").scrollIntoView({ block: "start" });
+}
+async function waitForFirstRun() {
+  const token = setup && JSON.parse(setup).token;
+  let finished = false;
+  const check = async () => {
+    if (finished || !token) return;
+    try {
+      const res = await fetch("/sms/pair/status", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ token }),
+        cache: "no-store",
+      });
+      if (res.ok && (await res.json()).used && !finished) {
+        finished = true;
+        finish();
+      }
+    } catch {
+      // Try again on the next check.
+    }
+  };
+  // Returning from Shortcuts makes this page visible again, so check straight away.
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") void check();
+  });
+  while (!finished && setup) {
+    await check();
+    await new Promise((done) => setTimeout(done, 3000));
+  }
+}
+if (setup) void waitForFirstRun();
