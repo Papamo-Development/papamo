@@ -64,6 +64,8 @@ export async function POST(
         "phones",
         "phone-remove",
         "mark-read",
+        "contact-cards",
+        "contact-save",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -181,6 +183,22 @@ export async function POST(
             503,
           );
         out = reply({ token: (await result.json()).token, username: player.username });
+      }
+      if (action === "contact-cards") {
+        const result = await remote(archive + "/contacts/cards", token);
+        if (!result.ok) return reply({ error: "Could not load contacts." }, 503);
+        out = reply({ cards: (await result.json()).cards });
+      }
+      if (action === "contact-save") {
+        const id = data.contact_id, envelope = data.envelope;
+        if (
+          typeof id !== "string" || !/^[0-9a-f]{64}$/.test(id) ||
+          (envelope !== null && (typeof envelope !== "string" || envelope.length > 400000))
+        )
+          return reply({ error: "Invalid contact." }, 400);
+        const result = await remote(archive + "/contacts/" + id + "/card", token, { envelope }, "PUT");
+        if (!result.ok) return reply({ error: "Could not save this contact." }, 503);
+        out = reply({ ok: true });
       }
       if (action === "mark-read") {
         const ids = data.ids;

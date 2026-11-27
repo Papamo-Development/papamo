@@ -22,10 +22,6 @@ applyTheme(savedTheme());
 const note = (text) => {
   $("status").textContent = text;
 };
-const date = new Intl.DateTimeFormat(undefined, {
-  dateStyle: "medium",
-  timeStyle: "short",
-});
 const SETUP_SENDER = "pSMS setup";
 let restoringEmpty = false;
 let subject = null, sessionRecovery = null, autoRestore = true;
@@ -87,6 +83,7 @@ async function decode(rows, cipher) {
           id: row.id,
           time: row.received_at,
           read: row.read === true,
+          contact: row.contact_id || null,
         };
       } catch {
         return null;
@@ -148,19 +145,39 @@ function drawThread(focus = false) {
     : total
       ? "No messages on this page could be opened with this key."
       : "Messages will appear here after your phone sends its first encrypted message.";
-  $("subject").textContent = firstRun ? "Set up your hosted inbox" : selected || "Your archive";
+  if (selected && !firstRun && rows.length) {
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "contact-open";
+    open.setAttribute("aria-expanded", String(!$("contact-panel").hidden));
+    open.setAttribute("aria-controls", "contact-panel");
+    const name = document.createElement("span");
+    name.textContent = cardFor(selected)?.fn || selected;
+    open.append(avatar(cardFor(selected), selected), name);
+    open.onclick = () => ($("contact-panel").hidden ? openCard() : closeCard());
+    $("subject").replaceChildren(open);
+  } else {
+    $("subject").textContent = firstRun ? "Set up your hosted inbox" : selected || "Your archive";
+    closeCard();
+  }
+  if (!$("contact-panel").hidden) showCard();
   $("lines").replaceChildren();
+  // Like Messages, show a centred time only where the conversation picks up after a gap.
+  let previous = 0;
   currentLines = [...rows].reverse().map((m) => {
     const li = document.createElement("li"),
       t = document.createElement("time"),
       p = document.createElement("p");
     const at = new Date(m.time * 1000);
+    const gap = m.time - previous > 3600;
+    previous = m.time;
     t.dateTime = at.toISOString();
-    t.textContent = date.format(at);
+    t.textContent = gapLabel(at);
+    t.hidden = !gap;
     p.textContent = m.body;
     li.append(t, p);
     $("lines").append(li);
-    return { time: t.textContent, body: m.body };
+    return { time: gap ? t.textContent : "", body: m.body };
   });
   if (rows.length && !frameOpen) {
     frameOpen = true;
@@ -189,30 +206,236 @@ function showUnread() {
   for (const items of groups.values()) unread += items.filter((m) => !m.read && !markedRead.has(m.id)).length;
   document.title = (unread ? "(" + unread + ") " : "") + "Inbox · pSMS";
 }
+// Times in the Messages style: "9:54 AM", "Yesterday", "Sunday", then a short date.
+const clock = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
+const weekday = new Intl.DateTimeFormat(undefined, { weekday: "long" });
+const shortDate = new Intl.DateTimeFormat(undefined, { dateStyle: "short" });
+function dayDiff(at) {
+  const start = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  return Math.round((start(new Date()) - start(at)) / 86400000);
+}
+function rowLabel(at) {
+  const days = dayDiff(at);
+  return days === 0 ? clock.format(at) : days === 1 ? "Yesterday" : days < 7 ? weekday.format(at) : shortDate.format(at);
+}
+function gapLabel(at) {
+  const days = dayDiff(at);
+  const day = days === 0 ? "Today" : days === 1 ? "Yesterday" : days < 7 ? weekday.format(at) : shortDate.format(at);
+  return day + " " + clock.format(at);
+}
+// Contact cards: sealed with the archive key; manual edits win over the phone's copy.
+let cards = new Map();
+async function openEnvelope(envelope, cipher) {
+  if (!envelope) return null;
+  try {
+    const bytes = Uint8Array.from(atob(envelope), (c) => c.charCodeAt(0));
+    const clear = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes.subarray(0, 12) }, cipher, bytes.subarray(12));
+    const card = JSON.parse(new TextDecoder().decode(clear));
+    return card && typeof card === "object" ? card : null;
+  } catch {
+    return null;
+  }
+}
+async function loadCards(cipher, ticket) {
+  try {
+    const data = await request("contact-cards");
+    const next = new Map();
+    for (const row of data.cards) {
+      const phone = await openEnvelope(row.phone_card, cipher);
+      const manual = await openEnvelope(row.manual_card, cipher);
+      if (phone || manual) next.set(row.contact_id, { phone, manual, card: manual || phone, phoneAt: row.phone_updated_at, manualAt: row.manual_updated_at });
+    }
+    if (ticket !== generation) return;
+    cards = next;
+    drawList();
+    drawThread();
+  } catch {
+    // Names fall back to the sender until the next load.
+  }
+}
+const contactOf = (name) => (groups.get(name) || []).find((m) => m.contact)?.contact || null;
+const cardFor = (name) => cards.get(contactOf(name))?.card || null;
+function avatar(card, name, big = false) {
+  const el = document.createElement("span");
+  el.className = "avatar" + (big ? " big" : "");
+  el.setAttribute("aria-hidden", "true");
+  if (card?.photo?.data && /^image\/(jpeg|png|webp)$/.test(card.photo.type)) {
+    const img = document.createElement("img");
+    img.alt = "";
+    img.src = "data:" + card.photo.type + ";base64," + card.photo.data;
+    el.append(img);
+  } else {
+    const letters = (card?.fn || "").trim().split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+    el.textContent = letters || "#";
+    if (!letters) el.classList.add("unknown");
+  }
+  return el;
+}
+function showCard() {
+  const id = contactOf(selected), entry = cards.get(id), card = entry?.card || {};
+  $("card-avatar").replaceWith(Object.assign(avatar(entry?.card, selected, true), { id: "card-avatar" }));
+  $("card-name").textContent = card.fn || selected || "";
+  $("card-org").textContent = [card.title, card.org].filter(Boolean).join(" · ");
+  const fields = [];
+  const numbers = Array.isArray(card.tel) && card.tel.length ? card.tel : selected && /^[+\d][\d\s()-]+$/.test(selected) ? [selected] : [];
+  for (const tel of numbers) fields.push(["phone", String(tel), "tel:" + String(tel).replace(/[^+\d]/g, "")]);
+  for (const email of Array.isArray(card.email) ? card.email : []) fields.push(["email", String(email), "mailto:" + String(email)]);
+  $("card-fields").replaceChildren(...fields.map(([kind, value, href]) => {
+    const li = document.createElement("li"), small = document.createElement("small"), a = document.createElement("a");
+    small.textContent = kind;
+    a.textContent = value;
+    a.href = href;
+    li.append(small, a);
+    return li;
+  }));
+  const actions = [];
+  if (numbers.length) actions.push(["Call", "tel:" + String(numbers[0]).replace(/[^+\d]/g, ""), "M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z"]);
+  if (Array.isArray(card.email) && card.email.length) actions.push(["Email", "mailto:" + card.email[0], "M3 6h18v12H3zM3 6l9 7 9-7"]);
+  $("card-actions").replaceChildren(...actions.map(([label, href, path]) => {
+    const a = document.createElement("a");
+    a.href = href;
+    a.className = "round-action";
+    a.setAttribute("aria-label", label);
+    a.title = label;
+    a.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="' + path + '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
+    return a;
+  }));
+  $("card-note").textContent = card.note || "";
+  $("card-source").textContent = entry?.manual ? "Edited by you." : entry?.phone ? "From your iPhone's contacts." : "No contact details yet.";
+  $("card-edit").disabled = !id;
+  $("card-edit").title = id ? "" : "This conversation came from an older shortcut, so it can't be edited.";
+}
+function openCard() {
+  $("contact-panel").hidden = false;
+  $("card-form").hidden = true;
+  $("card-view").hidden = false;
+  $("workspace").dataset.contact = "open";
+  showCard();
+  drawThread();
+  $("card-name").focus();
+}
+function closeCard() {
+  if ($("contact-panel").hidden) return;
+  $("contact-panel").hidden = true;
+  delete $("workspace").dataset.contact;
+  $("subject").querySelector(".contact-open")?.setAttribute("aria-expanded", "false");
+}
+$("card-close").onclick = () => {
+  closeCard();
+  $("subject").querySelector(".contact-open")?.focus();
+};
+let draftPhoto = null;
+function editCard() {
+  const entry = cards.get(contactOf(selected)), card = entry?.card || {};
+  draftPhoto = card.photo || null;
+  $("card-fn").value = card.fn || "";
+  $("card-org-input").value = card.org || "";
+  $("card-title").value = card.title || "";
+  $("card-tel").value = (Array.isArray(card.tel) && card.tel.length ? card.tel : [selected]).join("\n");
+  $("card-email").value = (Array.isArray(card.email) ? card.email : []).join("\n");
+  $("card-note-input").value = card.note || "";
+  $("card-reset").hidden = !(entry?.manual && entry?.phone);
+  $("card-status").textContent = "";
+  $("form-avatar").replaceWith(Object.assign(avatar({ fn: card.fn, photo: draftPhoto }, selected, true), { id: "form-avatar" }));
+  $("card-view").hidden = true;
+  $("card-form").hidden = false;
+  $("card-fn").focus();
+}
+$("card-edit").onclick = editCard;
+$("card-cancel").onclick = () => {
+  $("card-form").hidden = true;
+  $("card-view").hidden = false;
+};
+$("card-photo").onchange = async () => {
+  const file = $("card-photo").files[0];
+  $("card-photo").value = "";
+  if (!file) return;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height), canvas = document.createElement("canvas");
+    canvas.width = canvas.height = 256;
+    canvas.getContext("2d").drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, 256, 256);
+    draftPhoto = { type: "image/jpeg", data: canvas.toDataURL("image/jpeg", 0.85).split(",")[1] };
+    $("form-avatar").replaceWith(Object.assign(avatar({ fn: $("card-fn").value, photo: draftPhoto }, selected, true), { id: "form-avatar" }));
+  } catch {
+    $("card-status").textContent = "That image couldn't be read.";
+  }
+};
+$("card-photo-remove").onclick = () => {
+  draftPhoto = null;
+  $("form-avatar").replaceWith(Object.assign(avatar({ fn: $("card-fn").value }, selected, true), { id: "form-avatar" }));
+};
+async function saveCard(card) {
+  const id = contactOf(selected);
+  if (!id || !sessionRecovery) throw Error("Unlock your archive to edit contacts.");
+  let envelope = null;
+  if (card) {
+    const cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(sessionRecovery), "AES-GCM", false, ["encrypt"]);
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cipher, new TextEncoder().encode(JSON.stringify(card))));
+    const bytes = new Uint8Array(12 + sealed.length);
+    bytes.set(iv);
+    bytes.set(sealed, 12);
+    let binary = "";
+    for (const b of bytes) binary += String.fromCharCode(b);
+    envelope = btoa(binary);
+  }
+  await request("contact-save", { contact_id: id, envelope });
+  await loadCards(key, generation);
+}
+$("card-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const lines = (id) => $(id).value.split("\n").map((v) => v.trim()).filter(Boolean).slice(0, 10);
+  const card = { version: 1, fn: $("card-fn").value.trim(), org: $("card-org-input").value.trim(), title: $("card-title").value.trim(), tel: lines("card-tel"), email: lines("card-email"), note: $("card-note-input").value.trim() };
+  if (draftPhoto) card.photo = draftPhoto;
+  $("card-save").disabled = true;
+  try {
+    await saveCard(card);
+    $("card-form").hidden = true;
+    $("card-view").hidden = false;
+    showCard();
+    note("Contact saved.");
+  } catch (error) {
+    $("card-status").textContent = error.message;
+  } finally {
+    $("card-save").disabled = false;
+  }
+};
+$("card-reset").onclick = async () => {
+  try {
+    await saveCard(null);
+    $("card-form").hidden = true;
+    $("card-view").hidden = false;
+    showCard();
+  } catch (error) {
+    $("card-status").textContent = error.message;
+  }
+};
 function drawList() {
   const nav = $("conversations");
   nav.replaceChildren();
   const query = $("search").value.trim().toLocaleLowerCase();
   for (const [name, items] of groups) {
-    if (!name.toLocaleLowerCase().includes(query)) continue;
+    if (!(name + " " + (cardFor(name)?.fn || "")).toLocaleLowerCase().includes(query)) continue;
     const li = document.createElement("li"),
       b = document.createElement("button"),
       preview = document.createElement("small");
     b.type = "button";
     const unread = items.filter((m) => !m.read && !markedRead.has(m.id)).length;
+    const card = cardFor(name);
     const title = document.createElement("span");
     title.className = "who";
-    title.textContent = name;
-    b.append(title);
-    if (unread) {
-      const badge = document.createElement("span");
-      badge.className = "unread";
-      badge.textContent = unread > 99 ? "99+" : String(unread);
-      b.append(badge);
-    }
+    title.textContent = card?.fn || name;
+    b.append(avatar(card, name), title);
+    const when = document.createElement("time");
+    when.className = "when";
+    when.dateTime = new Date(items[0].time * 1000).toISOString();
+    when.textContent = rowLabel(new Date(items[0].time * 1000));
+    b.append(when);
     b.dataset.unread = String(unread > 0);
     b.setAttribute("aria-current", String(name === selected));
-    b.setAttribute("aria-label", unread ? name + ", " + unread + " unread" : name);
+    const label = cardFor(name)?.fn || name;
+    b.setAttribute("aria-label", unread ? label + ", " + unread + " unread" : label);
     preview.textContent = items[0].body.slice(0, 100);
     b.append(preview);
     li.append(b);
@@ -241,6 +464,7 @@ async function regroup(cipher, ticket) {
   $("search").disabled = false;
   drawList();
   drawThread();
+  void loadCards(cipher, ticket);
   return list.length;
 }
 async function load(append = false, quiet = false) {
@@ -290,6 +514,8 @@ async function load(append = false, quiet = false) {
 }
 function lock() {
   generation++;
+  cards = new Map();
+  closeCard();
   key = sessionRecovery = null;
   groups.clear();
   selected = null;
