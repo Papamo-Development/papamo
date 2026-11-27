@@ -120,9 +120,14 @@
 .sms-autofill p{max-width:51ch;font-size:19px;line-height:1.45}
 .sms-preview{display:block;border:1px solid #81928d;overflow:hidden;cursor:zoom-in}
 .sms-preview img{display:block;width:100%;height:auto}
-.sms-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;padding-bottom:48px}
-.sms-gallery figure{margin:0}.sms-gallery figcaption{margin-top:8px;font-size:16px}
-@media(max-width:700px){.sms-autofill{grid-template-columns:1fr}.sms-gallery{grid-template-columns:1fr}}
+.sms-gallery{padding-block:clamp(35px,5vw,80px)}
+.sms-gallery h2{font-size:clamp(32px,3.5vw,52px);letter-spacing:-.035em;margin:0}
+.sms-gallery > p{font-size:20px;line-height:1.45;max-width:62ch;margin:12px 0 0}
+.sms-shots{display:grid;grid-template-columns:1.6fr 1.2fr .52fr;align-items:end;gap:clamp(16px,2vw,28px);margin-top:28px}
+.sms-shots figure{margin:0;min-width:0}.sms-shots figcaption{margin-top:10px;font-size:16px}
+.sms-shots .sms-preview{border:2px solid #101d22;box-shadow:5px 5px #101d22;background:#1b1e24}
+.sms-shot-phone .sms-preview{border-radius:22px}
+@media(max-width:700px){.sms-autofill{grid-template-columns:1fr}.sms-shots{grid-template-columns:1fr}.sms-shot-phone{max-width:300px}}
 
 .sms-event-example{min-width:0;padding:clamp(20px,4vw,42px);background:var(--ink,#101d20);color:var(--paper,#ece9da)}
 .sms-event-example strong{font-size:1.05rem;color:#b9f241}

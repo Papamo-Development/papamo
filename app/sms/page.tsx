@@ -19,17 +19,43 @@ const downloads = [
   ["Linux", "ARM64 · tar.gz", "linux-arm64.tar.gz"],
   ["macOS", "Apple Silicon · tar.gz", "macos-arm64.tar.gz"],
 ];
+const shots: [string, number, number, string][] = [
+  ["inbox-web.webp", 2400, 1520, "Your inbox in any browser at papamo.dev"],
+  ["inbox-mac.webp", 1800, 1304, "pSMS for Mac, replying through Messages"],
+  ["inbox-phone.webp", 780, 1560, "On your phone"],
+];
+const description = "Read your iPhone's texts in any browser, on Mac or on your phone. pSMS seals every message with your own key. Free on papamo.dev, or self-host the open-source archive.";
 export const metadata: Metadata = {
   title: "pSMS — Encrypted SMS inbox",
-  description: "Read encrypted SMS in your browser with a free Papamo account, fill verification codes, or self-host the open-source archive.",
+  description,
+  keywords: ["encrypted SMS", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
   alternates: { canonical: "/sms" },
-  openGraph: { title: "pSMS — Papamo Software", url: "/sms", description: "An open-source encrypted message archive with a REST API and sync webhooks." },
+  openGraph: { type: "website", siteName: "Papamo Software", title: "pSMS — Your encrypted SMS inbox", url: "/sms", description },
+  twitter: { card: "summary_large_image", title: "pSMS — Your encrypted SMS inbox", description },
+  appleWebApp: { title: "pSMS" },
+};
+const structured = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "pSMS",
+  alternateName: "Papamo SMS",
+  applicationCategory: "CommunicationApplication",
+  operatingSystem: "Web, macOS, Windows, Linux, iOS",
+  description,
+  url: "https://www.papamo.dev/sms",
+  image: "https://www.papamo.dev/sms/opengraph-image",
+  screenshot: shots.map(([file]) => "https://www.papamo.dev/images/psms/" + file),
+  downloadUrl: repo + "/releases/latest",
+  license: repo + "/blob/main/LICENSE",
+  offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+  publisher: { "@type": "Organization", name: "Papamo Software", url: "https://www.papamo.dev" },
 };
 
 export const revalidate = 300;
 export default async function SmsPage() {
   const plans = await loadPlans();
   return <main className="sms-page">
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
     <SiteHeader dark githubUrl={repo} />
     <section className="shell sms-intro">
       <h1><Image src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" priority unoptimized /></h1>
@@ -57,8 +83,15 @@ export default async function SmsPage() {
       </div>
       <div className="sms-event-example"><strong>Incoming webhook</strong><pre><code>{JSON.stringify({event:"message.created",message_id:"9c01aafa-3530-49b3-b96a-3970da8a3cbe",delivery_id:42},null,2)}</code></pre><strong>Retrieve the message</strong><pre><code>GET /v1/messages/&#123;message_id&#125;</code></pre></div>
     </section>
-    <section className="shell sms-gallery" aria-label="Hosted inbox screenshots">
-      {[["hosted-setup.png","Connect your iPhone and check for your first message."],["hosted-inbox.png","Read a conversation in your browser after unlocking the archive."]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={960} height={800} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
+    <section className="shell sms-gallery" aria-labelledby="sms-shots">
+      <h2 id="sms-shots">Read and reply from anywhere.</h2>
+      <p>The same encrypted inbox in your browser, on pSMS for Mac and on your phone, with contact names, photos and your replies in one thread.</p>
+      <div className="sms-shots">
+        {shots.map(([file, width, height, caption]) => <figure key={file} className={"sms-shot-" + file.slice(6, -5)}>
+          <a className="sms-preview" href={"/images/psms/" + file}><Image src={"/images/psms/" + file} width={width} height={height} alt={caption} unoptimized /></a>
+          <figcaption>{caption}</figcaption>
+        </figure>)}
+      </div>
     </section>
     <PlansSection plans={plans} />
     <section className="sms-download-band" aria-labelledby="downloads">
