@@ -1,4 +1,5 @@
 import { DownloadButton } from "./download-button";
+import { PlansSection, loadPlans } from "./plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -18,35 +19,6 @@ const downloads = [
   ["Linux", "ARM64 · tar.gz", "linux-arm64.tar.gz"],
   ["macOS", "Apple Silicon · tar.gz", "macos-arm64.tar.gz"],
 ];
-type Plan = { id: string; name: string; monthly_price_cents: number; price_label: string | null; perks: string[]; available: boolean };
-// Plans come from the archive service, cached for five minutes and refreshed when an admin saves.
-const fallbackPlans: Plan[] = [
-  { id: "free", name: "Free", monthly_price_cents: 0, price_label: null, available: true, perks: ["Your latest 100 encrypted messages; the oldest unstarred ones make room for new texts", "Up to 3 phones", "Reply from anywhere with pSMS for Mac", "Contact cards, read status and stars", "Browser autofill for one-time codes", "100 API calls every 30 minutes"] },
-  { id: "plus", name: "Plus", monthly_price_cents: 300, price_label: "Coming soon", available: false, perks: ["Unlimited messages, kept until you delete them", "Unlimited phones and Macs", "Unlimited API calls", "Webhooks when a text arrives", "Everything in Free"] },
-  { id: "enterprise", name: "Enterprise", monthly_price_cents: 0, price_label: "Contact us", available: false, perks: ["Everything in Plus", "Team inboxes for shared numbers", "Custom retention and data residency", "Priority support"] },
-];
-async function loadPlans(): Promise<Plan[]> {
-  try {
-    const res = await fetch("https://na.sms.papamo.dev/free/v1/plans", { next: { revalidate: 300 } });
-    if (!res.ok) return fallbackPlans;
-    const { plans } = await res.json();
-    return Array.isArray(plans) && plans.length ? plans : fallbackPlans;
-  } catch {
-    return fallbackPlans;
-  }
-}
-const contact = "mailto:16competitive@protonmail.com?subject=";
-function price(plan: Plan) {
-  const amount = plan.monthly_price_cents ? "$" + (plan.monthly_price_cents / 100).toLocaleString("en-US", { minimumFractionDigits: plan.monthly_price_cents % 100 ? 2 : 0 }) + "/month" : "$0";
-  if (plan.id === "free") return amount;
-  if (!plan.available) return plan.price_label ? (plan.monthly_price_cents ? amount + " · " + plan.price_label : plan.price_label) : amount;
-  return plan.price_label || amount;
-}
-function planAction(plan: Plan) {
-  if (plan.id === "free") return <Link className="sms-primary" href="/sms/inbox">Open pSMS inbox</Link>;
-  if (plan.id === "enterprise") return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>Contact sales</a>;
-  return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>{plan.available ? "Upgrade" : "Join the waitlist"}</a>;
-}
 export const metadata: Metadata = {
   title: "pSMS — Encrypted SMS inbox",
   description: "Read encrypted SMS in your browser with a free Papamo account, fill verification codes, or self-host the open-source archive.",
@@ -88,15 +60,7 @@ export default async function SmsPage() {
     <section className="shell sms-gallery" aria-label="Hosted inbox screenshots">
       {[["hosted-setup.png","Connect your iPhone and check for your first message."],["hosted-inbox.png","Read a conversation in your browser after unlocking the archive."]].map(([file,caption])=> <figure key={file}><a className="sms-preview" href={"/images/psms/"+file}><Image src={"/images/psms/"+file} width={960} height={800} alt={caption} unoptimized /></a><figcaption>{caption}</figcaption></figure>)}
     </section>
-    <section className="shell sms-plans" aria-labelledby="plans">
-      <h2 id="plans">Plans</h2>
-      <p>Self-hosted pSMS is free and unlimited. Hosted plans:</p>
-      <ul>{plans.map((plan) => <li key={plan.id}>
-        <h3>{plan.name}</h3><p className="sms-price">{price(plan)}</p>
-        <ul>{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
-        {planAction(plan)}
-      </li>)}</ul>
-    </section>
+    <PlansSection plans={plans} />
     <section className="sms-download-band" aria-labelledby="downloads">
       <div className="shell sms-downloads">
         <div className="sms-install">

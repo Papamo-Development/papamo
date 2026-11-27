@@ -15,6 +15,7 @@ export function remote(
   token?: string,
   body?: object,
   method?: string,
+  extra?: Record<string, string>,
 ) {
   return fetch(url, {
     method: method || (body ? "POST" : "GET"),
@@ -24,6 +25,7 @@ export function remote(
     headers: {
       "content-type": "application/json",
       ...(token ? { Authorization: "Bearer " + token } : {}),
+      ...(extra || {}),
     },
     body: body ? JSON.stringify(body) : undefined,
   });

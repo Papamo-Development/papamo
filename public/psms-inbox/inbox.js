@@ -56,7 +56,13 @@ let textOnly = matchMedia("(forced-colors: active)").matches,
 let currentLines = [],
   urls = [];
 document.body.dataset.pane = "detail";
+// A team member can open an inbox shared with them. Saved keys are kept per inbox.
+let activeInbox = null;
+try { activeInbox = Number(localStorage.getItem("psms-inbox")) || null; } catch {}
+const vault = () => subject + (activeInbox ? ":inbox:" + activeInbox : "");
+const ownOnly = /^(team|admin-)/;
 async function request(action, data = {}) {
+  if (activeInbox && !ownOnly.test(action)) data = { ...data, inbox: activeInbox };
   const res = await fetch("/login/api/" + action, {
     method: "POST",
     credentials: "same-origin",
@@ -672,7 +678,7 @@ async function load(append = false, quiet = false) {
     }
     if (!key && autoRestore && subject) {
       autoRestore = false;
-      const saved = await recall(subject).catch(() => null);
+      const saved = await recall(vault()).catch(() => null);
       if (saved && !key) await unlockArchive(saved, false);
     }
     if (!key) drawThread();
@@ -732,7 +738,7 @@ async function unlockArchive(raw, persist) {
     if (ticket !== generation) return;
     if (count || (total === 0 && subject)) {
       sessionRecovery = raw;
-      if (persist && subject) await remember(subject, raw).catch(() => note("Browser storage unavailable. Keep your backup key."));
+      if (persist && subject) await remember(vault(), raw).catch(() => note("Browser storage unavailable. Keep your backup key."));
 
     }
     document.body.dataset.pane = count ? "list" : "detail";
@@ -811,6 +817,8 @@ $("settings").onclick = async () => {
   $("phrase-again").textContent = "";
   $("settings-dialog").showModal();
   void loadPhones();
+  void loadTeam();
+  void loadHooks();
 };
 $("settings-close").onclick = () => $("settings-dialog").close();
 $("settings-dialog").addEventListener("close", () => {
@@ -848,7 +856,7 @@ $("kit-again").onclick = async () => {
 $("lock-cancel").onclick = () => $("lock-dialog").close();
 $("lock-confirm").onclick = async () => {
   $("lock-dialog").close();
-  if (subject) await forget(subject).catch(() => {});
+  if (subject) await forget(vault()).catch(() => {});
   autoRestore = false;
   lock();
   clearFiles();
@@ -1087,7 +1095,7 @@ async function createPairing() {
   $("pair-status").textContent = "Preparing your code…";
   try {
     if (!subject) throw Error();
-    const known = sessionRecovery || await recall(subject).catch(() => null);
+    const known = sessionRecovery || await recall(vault()).catch(() => null);
     if (!known && total > 0) {
       $("pair-status").textContent = "Unlock your archive first, then connect another phone.";
       return;
@@ -1261,6 +1269,7 @@ const planFields = [
   ["api_calls_per_30_min", "API calls per 30 minutes", "limit"], ["max_phones", "Phones", "limit"],
   ["available", "Open for sign-up", "flag"], ["replies", "Reply from anywhere", "flag"],
   ["autofill", "Browser autofill", "flag"], ["webhooks", "Webhooks", "flag"],
+  ["self_host_sync", "Connect self-hosted archives", "flag"], ["teams", "Team inboxes", "flag"],
 ];
 function planForm(plan) {
   const form = document.createElement("form");
@@ -1303,6 +1312,7 @@ function planForm(plan) {
       message_limit: limit(f.message_limit.value), api_calls_per_30_min: limit(f.api_calls_per_30_min.value),
       max_phones: limit(f.max_phones.value), available: f.available.checked, replies: f.replies.checked,
       autofill: f.autofill.checked, webhooks: f.webhooks.checked,
+      self_host_sync: f.self_host_sync.checked, teams: f.teams.checked,
       perks: f.perks.value.split("\n").map((p) => p.trim()).filter(Boolean),
     };
     save.disabled = true;
@@ -1345,20 +1355,30 @@ async function searchAccounts() {
       who.textContent = account.name + " · #" + account.id + " · " + account.messages.toLocaleString() + " messages" + (account.admin ? " · admin" : "");
       for (const [id, name] of planIds) pick.append(new Option(name, id, false, id === account.plan));
       pick.setAttribute("aria-label", "Plan for " + account.name);
-      pick.onchange = async () => {
-        pick.disabled = true;
+      // A custom capacity for this account, such as for Enterprise. Empty uses the plan's.
+      const cap = document.createElement("input");
+      cap.type = "number";
+      cap.min = "1";
+      cap.placeholder = "Plan capacity";
+      cap.value = account.message_limit_override ?? "";
+      cap.setAttribute("aria-label", "Message capacity for " + account.name);
+      cap.title = "Messages kept for this account. Empty uses the plan's.";
+      const apply = async () => {
+        const limit = cap.value.trim() === "" ? null : Number(cap.value);
         try {
-          await request("admin-account-plan", { id: account.id, plan: pick.value });
-          $("plans-status").textContent = account.name + " is now on " + pick.selectedOptions[0].text + ".";
+          await request("admin-account-plan", { id: account.id, plan: pick.value, message_limit: limit });
           account.plan = pick.value;
+          account.message_limit_override = limit;
+          $("plans-status").textContent = account.name + " is now on " + pick.selectedOptions[0].text + (limit ? " with " + limit.toLocaleString() + " messages." : ".");
         } catch (error) {
           pick.value = account.plan;
+          cap.value = account.message_limit_override ?? "";
           $("plans-status").textContent = error.message;
-        } finally {
-          pick.disabled = false;
         }
       };
-      li.append(who, pick);
+      cap.onchange = apply;
+      pick.onchange = apply;
+      li.append(who, pick, cap);
       return li;
     }));
     if (!accounts.length) $("accounts-list").replaceChildren(Object.assign(document.createElement("li"), { textContent: "No accounts match." }));
@@ -1370,4 +1390,95 @@ let searchTimer = 0;
 $("accounts-search").oninput = () => {
   clearTimeout(searchTimer);
   searchTimer = setTimeout(searchAccounts, 250);
+};
+
+// Team inboxes.
+function switchInbox(id) {
+  try { id ? localStorage.setItem("psms-inbox", String(id)) : localStorage.removeItem("psms-inbox"); } catch {}
+  location.reload();
+}
+function row(text, buttonText, action) {
+  const li = document.createElement("li"), span = document.createElement("span"), b = document.createElement("button");
+  span.textContent = text;
+  b.type = "button";
+  b.textContent = buttonText;
+  b.onclick = action;
+  li.append(span, b);
+  return li;
+}
+async function loadTeam() {
+  $("team-note").textContent = "";
+  $("team-home").hidden = !activeInbox;
+  try {
+    const team = await request("team");
+    $("team-me").textContent = "Your account number: " + team.account_id + (activeInbox ? " · You are viewing a shared inbox." : "");
+    $("team-members").replaceChildren(...team.members.map((m) => row(m.name + " · #" + m.id, "Remove", async () => {
+      await request("team-remove", { id: m.id }).catch((e) => ($("team-note").textContent = e.message));
+      void loadTeam();
+    })));
+    $("team-shared").replaceChildren(...team.shared_with_me.map((m) => {
+      const li = row(m.name + " · #" + m.id, activeInbox === m.id ? "Open now" : "Open", () => switchInbox(m.id));
+      const leave = document.createElement("button");
+      leave.type = "button";
+      leave.textContent = "Leave";
+      leave.onclick = async () => {
+        await request("team-remove", { id: m.id }).catch((e) => ($("team-note").textContent = e.message));
+        if (activeInbox === m.id) switchInbox(null); else void loadTeam();
+      };
+      li.append(leave);
+      return li;
+    }));
+    if (!team.shared_with_me.length) $("team-shared").replaceChildren(Object.assign(document.createElement("li"), { textContent: "No inboxes are shared with you." }));
+  } catch (e) {
+    $("team-note").textContent = e.message;
+  }
+}
+$("team-form").onsubmit = async (event) => {
+  event.preventDefault();
+  const id = Number($("team-id").value.trim());
+  try {
+    await request("team-add", { id });
+    $("team-id").value = "";
+    $("team-note").textContent = "Added. They can open this inbox from their Settings.";
+    void loadTeam();
+  } catch (e) {
+    $("team-note").textContent = e.message;
+  }
+};
+$("team-home").onclick = () => switchInbox(null);
+
+// Managed webhooks.
+async function loadHooks() {
+  $("hook-note").textContent = "";
+  try {
+    const data = await request("webhooks");
+    $("hook-form").hidden = !data.available;
+    if (!data.available) $("hook-note").textContent = "Webhooks are part of Pro. See papamo.dev/sms#plans.";
+    $("hook-list").replaceChildren(...data.webhooks.map((w) => row(w.url, "Remove", async () => {
+      await request("webhook-remove", { id: w.id }).catch((e) => ($("hook-note").textContent = e.message));
+      void loadHooks();
+    })));
+    $("hook-log").replaceChildren(...data.deliveries.slice(0, 20).map((d) => {
+      const when = new Date(d.created_at * 1000).toLocaleString();
+      const text = when + " · " + d.status + (d.last_error ? " (" + d.last_error + ")" : d.last_status ? " (HTTP " + d.last_status + ")" : "") + " · " + d.url;
+      return d.status === "delivered" ? Object.assign(document.createElement("li"), { textContent: text }) : row(text, "Retry", async () => {
+        await request("webhook-replay", { id: d.id }).catch((e) => ($("hook-note").textContent = e.message));
+        void loadHooks();
+      });
+    }));
+  } catch (e) {
+    $("hook-note").textContent = e.message;
+  }
+}
+$("hook-form").onsubmit = async (event) => {
+  event.preventDefault();
+  try {
+    const added = await request("webhook-add", { url: $("hook-url").value.trim() });
+    $("hook-url").value = "";
+    $("hook-secret").hidden = false;
+    $("hook-secret").textContent = "Secret for " + added.url + ": " + added.secret + " — sent as a bearer token with each delivery. Copy it now; it is not shown again.";
+    void loadHooks();
+  } catch (e) {
+    $("hook-note").textContent = e.message;
+  }
 };

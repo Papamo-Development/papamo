@@ -75,6 +75,13 @@ export async function POST(
         "admin-plan-save",
         "admin-accounts",
         "admin-account-plan",
+        "team",
+        "team-add",
+        "team-remove",
+        "webhooks",
+        "webhook-add",
+        "webhook-remove",
+        "webhook-replay",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -149,16 +156,20 @@ export async function POST(
         req.cookies.get(productCookie)?.value,
       )?.split(":");
       let token = stored && stored[0] === player.id ? stored[1] : undefined;
-      let me = token ? await remote(archive + "/me", token) : null;
+      // A team member can open an inbox shared with them; the archive checks membership.
+      const inbox = Number.isSafeInteger(data.inbox) && data.inbox > 0 ? String(data.inbox) : null;
+      const call = (url: string, tok?: string, body?: object, method?: string) =>
+        remote(url, tok, body, method, inbox ? { "x-psms-inbox": inbox } : undefined);
+      let me = token ? await call(archive + "/me", token) : null;
       if (!me || me.status === 401) {
-        const r = await remote(archive + "/auth/exchange", key, {
+        const r = await call(archive + "/auth/exchange", key, {
           subject: player.id,
           username: player.username,
         });
         if (!r.ok)
           return reply({ error: "Could not connect your archive." }, 503);
         token = (await r.json()).token;
-        me = await remote(archive + "/me", token);
+        me = await call(archive + "/me", token);
       }
       if (!me.ok || !token)
         return reply({ error: "Could not load your archive." }, 503);
@@ -168,7 +179,7 @@ export async function POST(
         const offset = data.offset ?? 0;
         if (!Number.isSafeInteger(offset) || offset < 0 || offset > 2147483647)
           return reply({ error: "Invalid archive page." }, 400);
-        const page = await remote(
+        const page = await call(
           archive + "/messages?limit=100&offset=" + offset,
           token,
         );
@@ -187,7 +198,7 @@ export async function POST(
         });
       }
       if (action === "phone-pair") {
-        const result = await remote(archive + "/pair", token, {});
+        const result = await call(archive + "/pair", token, {});
         if (!result.ok)
           return reply(
             { error: "Could not create the phone upload token." },
@@ -204,12 +215,12 @@ export async function POST(
           (starred === undefined && read === undefined)
         )
           return reply({ error: "Invalid message change." }, 400);
-        const result = await remote(archive + "/messages/" + id, token, { starred, read }, "PATCH");
+        const result = await call(archive + "/messages/" + id, token, { starred, read }, "PATCH");
         if (!result.ok) return reply({ error: "Could not update this message." }, 503);
         out = reply({ ok: true });
       }
       if (action === "outbox") {
-        const result = await remote(archive + "/outbox", token);
+        const result = await call(archive + "/outbox", token);
         if (!result.ok) return reply({ error: "Could not load your outbox." }, 503);
         const outbox = await result.json();
         out = reply({ messages: outbox.messages, computer_seen_at: outbox.computer_seen_at ?? null });
@@ -219,14 +230,14 @@ export async function POST(
         const envelope = data.envelope;
         if (typeof envelope !== "string" || !envelope.length || envelope.length > 16000)
           return reply({ error: "Invalid reply." }, 400);
-        const result = await remote(archive + "/outbox", token, { envelope });
+        const result = await call(archive + "/outbox", token, { envelope });
         if (result.status === 402) return reply({ error: "Replies are not included in your plan. See papamo.dev/sms#plans." }, 402);
         if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pSMS on your Mac." }, 429);
         if (!result.ok) return reply({ error: "Could not queue this reply." }, 503);
         out = reply(await result.json());
       }
       if (action === "admin-plans") {
-        const result = await remote(archive + "/admin/plans", token);
+        const result = await call(archive + "/admin/plans", token);
         if (result.status === 403) return reply({ error: "Only admins can edit plans." }, 403);
         if (!result.ok) return reply({ error: "Could not load plans." }, 503);
         out = reply(await result.json());
@@ -235,7 +246,7 @@ export async function POST(
         const { id, plan } = data;
         if (typeof id !== "string" || !/^[a-z]+$/.test(id) || !plan || typeof plan !== "object")
           return reply({ error: "Invalid plan." }, 400);
-        const result = await remote(archive + "/admin/plans/" + id, token, plan, "PUT");
+        const result = await call(archive + "/admin/plans/" + id, token, plan, "PUT");
         if (result.status === 403) return reply({ error: "Only admins can edit plans." }, 403);
         if (result.status === 422) return reply({ error: "Check the plan's name, limits, price and perks." }, 422);
         if (!result.ok) return reply({ error: "Could not save this plan." }, 503);
@@ -244,29 +255,70 @@ export async function POST(
       }
       if (action === "admin-accounts") {
         const q = typeof data.q === "string" ? data.q.slice(0, 80) : "";
-        const result = await remote(archive + "/admin/accounts?q=" + encodeURIComponent(q), token);
+        const result = await call(archive + "/admin/accounts?q=" + encodeURIComponent(q), token);
         if (result.status === 403) return reply({ error: "Only admins can manage accounts." }, 403);
         if (!result.ok) return reply({ error: "Could not load accounts." }, 503);
         out = reply(await result.json());
       }
       if (action === "admin-account-plan") {
-        const { id, plan } = data;
-        if (!Number.isSafeInteger(id) || typeof plan !== "string" || !/^[a-z]+$/.test(plan))
+        const { id, plan, message_limit } = data;
+        if (!Number.isSafeInteger(id) || typeof plan !== "string" || !/^[a-z]+$/.test(plan) ||
+          (message_limit !== null && message_limit !== undefined && (!Number.isSafeInteger(message_limit) || message_limit < 1)))
           return reply({ error: "Invalid change." }, 400);
-        const result = await remote(archive + "/admin/accounts/" + id + "/plan", token, { plan }, "PUT");
+        const result = await call(archive + "/admin/accounts/" + id + "/plan", token, { plan, message_limit: message_limit ?? null }, "PUT");
         if (result.status === 403) return reply({ error: "Only admins can manage accounts." }, 403);
         if (!result.ok) return reply({ error: "Could not change this account's plan." }, 503);
+        out = reply({ ok: true });
+      }
+      if (action === "team") {
+        const result = await call(archive + "/team", token);
+        if (!result.ok) return reply({ error: "Could not load your team." }, 503);
+        out = reply(await result.json());
+      }
+      if (action === "team-add" || action === "team-remove") {
+        if (!Number.isSafeInteger(data.id) || data.id < 1) return reply({ error: "Enter an account number." }, 400);
+        const result = action === "team-add"
+          ? await call(archive + "/team", token, { account_id: data.id })
+          : await call(archive + "/team/" + data.id, token, undefined, "DELETE");
+        if (result.status === 402) return reply({ error: "Team inboxes are part of Pro. See papamo.dev/sms#plans." }, 402);
+        if (result.status === 404) return reply({ error: "No account has that number." }, 404);
+        if (!result.ok) return reply({ error: "Could not change your team." }, 503);
+        out = reply({ ok: true });
+      }
+      if (action === "webhooks") {
+        const [list, log] = await Promise.all([call(archive + "/webhooks", token), call(archive + "/webhooks/deliveries", token)]);
+        if (!list.ok || !log.ok) return reply({ error: "Could not load webhooks." }, 503);
+        out = reply({ ...(await list.json()), ...(await log.json()) });
+      }
+      if (action === "webhook-add") {
+        if (typeof data.url !== "string" || data.url.length > 500) return reply({ error: "Enter an HTTPS URL." }, 400);
+        const result = await call(archive + "/webhooks", token, { url: data.url });
+        if (result.status === 402) return reply({ error: "Managed webhooks are part of Pro. See papamo.dev/sms#plans." }, 402);
+        if (result.status === 422) return reply({ error: "Use an HTTPS URL without a password." }, 422);
+        if (result.status === 409) return reply({ error: "That destination is already added." }, 409);
+        if (result.status === 429) return reply({ error: "You can add up to 10 destinations." }, 429);
+        if (!result.ok) return reply({ error: "Could not add this webhook." }, 503);
+        out = reply(await result.json());
+      }
+      if (action === "webhook-remove" || action === "webhook-replay") {
+        const id = data.id;
+        const ok = action === "webhook-remove" ? typeof id === "string" && /^[0-9a-f-]{36}$/.test(id) : Number.isSafeInteger(id);
+        if (!ok) return reply({ error: "Invalid webhook." }, 400);
+        const result = action === "webhook-remove"
+          ? await call(archive + "/webhooks/" + id, token, undefined, "DELETE")
+          : await call(archive + "/webhooks/deliveries/" + id + "/replay", token, {});
+        if (!result.ok) return reply({ error: "Could not update this webhook." }, 503);
         out = reply({ ok: true });
       }
       if (action === "outbox-cancel") {
         if (typeof data.id !== "string" || !/^[0-9a-f-]{36}$/i.test(data.id))
           return reply({ error: "Invalid reply." }, 400);
-        const result = await remote(archive + "/outbox/" + data.id, token, undefined, "DELETE");
+        const result = await call(archive + "/outbox/" + data.id, token, undefined, "DELETE");
         if (!result.ok) return reply({ error: "That reply is already being sent." }, 409);
         out = reply({ ok: true });
       }
       if (action === "contact-cards") {
-        const result = await remote(archive + "/contacts/cards", token);
+        const result = await call(archive + "/contacts/cards", token);
         if (!result.ok) return reply({ error: "Could not load contacts." }, 503);
         out = reply({ cards: (await result.json()).cards });
       }
@@ -277,7 +329,7 @@ export async function POST(
           (envelope !== null && (typeof envelope !== "string" || envelope.length > 400000))
         )
           return reply({ error: "Invalid contact." }, 400);
-        const result = await remote(archive + "/contacts/" + id + "/card", token, { envelope }, "PUT");
+        const result = await call(archive + "/contacts/" + id + "/card", token, { envelope }, "PUT");
         if (!result.ok) return reply({ error: "Could not save this contact." }, 503);
         out = reply({ ok: true });
       }
@@ -288,19 +340,19 @@ export async function POST(
           !ids.every((id: unknown) => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id))
         )
           return reply({ error: "Invalid messages." }, 400);
-        const result = await remote(archive + "/messages/read", token, { ids });
+        const result = await call(archive + "/messages/read", token, { ids });
         if (!result.ok) return reply({ error: "Could not update read status." }, 503);
         out = reply({ ok: true });
       }
       if (action === "phones") {
-        const result = await remote(archive + "/phones", token);
+        const result = await call(archive + "/phones", token);
         if (!result.ok) return reply({ error: "Could not load your phones." }, 503);
         out = reply({ phones: (await result.json()).phones });
       }
       if (action === "phone-remove") {
         if (typeof data.id !== "string" || !/^[0-9a-f]{16}$/.test(data.id))
           return reply({ error: "Invalid phone." }, 400);
-        const result = await remote(archive + "/phones/" + data.id, token, undefined, "DELETE");
+        const result = await call(archive + "/phones/" + data.id, token, undefined, "DELETE");
         if (!result.ok && result.status !== 404)
           return reply({ error: "Could not disconnect that phone." }, 503);
         out = reply({ ok: true });
@@ -308,7 +360,7 @@ export async function POST(
       if (action === "pair-opened") {
         if (typeof data.token !== "string" || !/^[0-9a-f]{64}$/.test(data.token))
           return reply({ error: "Invalid phone token." }, 400);
-        const result = await remote(archive + "/pair/seen", data.token);
+        const result = await call(archive + "/pair/seen", data.token);
         if (!result.ok)
           return reply({ error: "Could not check the phone." }, 503);
         const state = await result.json();
