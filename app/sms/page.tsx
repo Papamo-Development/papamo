@@ -110,7 +110,7 @@ export default async function SmsPage() {
             <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
           </a>
         </li>)}</ul>
-        <div className="sms-links"><Link href="/docs/sms/storage">Database setup</Link><Link href="/docs/sms/mcp">Connect Claude or Codex</Link><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/blob/main/LICENSE"}>MIT license</a><Link href="/docs/sms/api">REST API</Link><Link href="/docs/sms/webhooks">Webhooks</Link><Link href="/docs/sms/sync">Sync two archives</Link></div>
+        <div className="sms-links"><Link href="/docs/sms/storage">Database setup</Link><Link href="/docs/sms/mcp">Connect Claude or Codex</Link><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/blob/main/LICENSE"}>AGPL-3.0 license</a><Link href="/docs/sms/api">REST API</Link><Link href="/docs/sms/webhooks">Webhooks</Link><Link href="/docs/sms/sync">Sync two archives</Link></div>
       </div>
     </section>
     <SiteFooter />
