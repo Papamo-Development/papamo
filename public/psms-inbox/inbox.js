@@ -1013,6 +1013,22 @@ function scanned(message) {
 // Opening the setup page on this device needs no round trip.
 for (const id of ["open-mac", "open-phone"])
   $(id).addEventListener("click", () => setTimeout(() => scanned("Setup page opened."), 300));
+// Setting up from this Mac: the setup page runs in another tab here, not on a phone.
+$("open-mac").addEventListener("click", () => {
+  $("verify-title").textContent = "Continue in the new tab";
+  $("verify-hint").textContent = "Add the shortcut on this Mac and turn on its automation on your iPhone. When pSMS works, choose Next here.";
+});
+// Once the shortcut has stored a message, the person can move on from here too, without
+// waiting for Next on the setup page (which may be on another device or already closed).
+function canFinish() {
+  $("verify-next").hidden = false;
+}
+$("verify-next").onclick = () => {
+  $("pair-status").textContent = "";
+  showStep(3, true);
+  void load();
+  checkScan = () => {};
+};
 let checkScan = () => {};
 // Background tabs pause timers, so check again as soon as this tab is visible.
 document.addEventListener("visibilitychange", () => {
@@ -1032,7 +1048,8 @@ async function watchScan(attempt) {
       }
       if (state.used && !worked) {
         worked = true;
-        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then tap Next there.");
+        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then choose Next.");
+        canFinish();
       }
       if (state.ready) {
         $("pair-status").textContent = "";
@@ -1068,7 +1085,8 @@ async function watchPairing(attempt, raw) {
       const opened = await decode(fresh, cipher);
       if (!live()) return;
       if (opened.length) {
-        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then tap Next there.");
+        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then choose Next.");
+        canFinish();
         void load();
         return;
       }
@@ -1082,6 +1100,9 @@ async function watchPairing(attempt, raw) {
 }
 function openPairing() {
   clearFiles();
+  $("verify-next").hidden = true;
+  $("verify-title").textContent = "Continue on your iPhone";
+  $("verify-hint").textContent = "Follow the setup page there. This moves on when you tap Next at the end.";
   $("pair-status").textContent = "";
   $("pair-dialog").showModal();
   void createPairing();
