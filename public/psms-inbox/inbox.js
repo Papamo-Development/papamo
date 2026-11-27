@@ -443,7 +443,8 @@ $("check-delivery").onclick = async () => {
   await load();
   if (!$("locked").hidden) $("key").focus();
 };
-$("close").onclick = () => $("pair-dialog").close();
+for (const button of document.querySelectorAll("#pair-dialog [data-close]"))
+  button.onclick = () => $("pair-dialog").close();
 $("pair-dialog").addEventListener("close", clearFiles);
 async function createPairing() {
   const attempt = pairAttempt;
