@@ -1,0 +1,54 @@
+---
+title: "Connect a self-hosted archive to papamo.dev"
+description: "Keep your archive at home and add papamo.dev on top: phones that need no tunnel, an encrypted off-site backup, and the web inbox. Included in Pro and Enterprise."
+---
+
+Your archive stays on your computer. Connecting it adds:
+
+- **No tunnel.** Your phone sends to papamo.dev and your computer pulls new messages down. Nothing on your computer is exposed to the internet.
+- **An off-site backup.** Your computer pushes its encrypted messages and contact cards to papamo.dev. Restore them onto a new computer at any time.
+- **The web inbox, replies, teams and managed webhooks** for the same messages, from any browser.
+
+Messages and cards stay encrypted with your archive key in both directions. Papamo stores only the sealed copies.
+
+## Connect
+
+In the desktop app, open **Settings → papamo.dev Pro** and choose **Connect to papamo.dev**. Sign in when your browser opens.
+
+From the CLI, use a computer token from your papamo.dev account:
+
+```sh
+psms manage cloud connect --token-file ./papamo-computer-token
+psms manage cloud status
+```
+
+Then pair your phone with your papamo.dev inbox (**Connect a phone** in the [hosted inbox](/docs/sms/hosted-inbox)) using the same recovery words, so both copies open with one key.
+
+## What syncs
+
+| | Direction |
+| --- | --- |
+| Messages | Both ways, keeping their original times |
+| Contact cards and your edits | Both ways; the newer copy wins |
+| Stars and read status | Not yet |
+
+pSMS syncs every few seconds while it runs, and right after something new arrives. Messages pulled from papamo.dev trigger your [self-hosted webhooks](/docs/sms/webhooks) like any other new message.
+
+## Restore onto a new computer
+
+Install pSMS, connect with your account, then choose **Restore from papamo.dev** (or `psms manage cloud restore`). Everything stored on papamo.dev comes down. Messages already on the computer are kept.
+
+## Disconnect
+
+**Disconnect** (or `psms manage cloud disconnect`) stops syncing. The copy on papamo.dev stays until you delete it there.
+
+## API
+
+| Request | Purpose |
+| --- | --- |
+| `GET /v1/cloud` | Connection status, last sync, counts and any error |
+| `PUT /v1/cloud` | Connect with `{"token": "…"}` |
+| `POST /v1/cloud/restore` | Pull everything from papamo.dev again |
+| `DELETE /v1/cloud` | Disconnect |
+
+These need the owner token. Archives stored in an external SQL database can't connect yet.

@@ -1,12 +1,4 @@
 {
   "title": "Papamo Docs",
-  "pages": [
-    "index",
-    "---1.6 Competitive---",
-    "setup",
-    "papamovgui2",
-    "cosmetics",
-    "---pSMS---",
-    "papamo-sms"
-  ]
+  "pages": ["index", "sms", "16competitive"]
 }

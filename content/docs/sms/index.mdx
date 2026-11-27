@@ -1,0 +1,30 @@
+---
+title: "pSMS"
+description: "An encrypted inbox for the text messages your phone receives, on papamo.dev or on your own computer."
+---
+
+pSMS copies the texts your phone receives into an inbox you can read anywhere. Your phone encrypts each message before it leaves, so the inbox only ever stores sealed copies. Only your recovery words open them.
+
+## Two ways to run it
+
+- **Hosted on papamo.dev.** Sign in, scan a QR code with your iPhone and you're done. Free accounts keep your latest 100 messages. [Use the hosted inbox](/docs/sms/hosted-inbox).
+- **On your own computer.** Download pSMS, run it, and keep everything on your machine with no limits. [Self-host pSMS](/docs/sms/self-host).
+
+You can combine the two: a self-hosted archive on a Pro plan can [connect to papamo.dev](/docs/sms/connect-to-papamo) for a backup and phones that need no tunnel.
+
+## What you can do
+
+| | |
+| --- | --- |
+| Read your texts in a browser, the desktop app, the CLI or an AI client | [Hosted inbox](/docs/sms/hosted-inbox), [MCP](/docs/sms/mcp) |
+| Reply from any computer, sent by your Mac at home | [Reply from anywhere](/docs/sms/replies) |
+| Share a business number's inbox with your team | [Team inboxes](/docs/sms/teams) |
+| Fill one-time codes in your browser | [Browser autofill](/docs/sms/autofill) |
+| Get notified in your own service when a text arrives | [Webhooks](/docs/sms/webhooks) |
+| Read and write messages from your own code | [REST API](/docs/sms/api) |
+
+## Supported phones
+
+iPhone, through a Shortcuts automation. Android is planned. The [HTTP API](/docs/sms/api) accepts encrypted uploads from any client, so other senders can be built today.
+
+pSMS is [open source under the MIT license](https://github.com/keenplify/psms/blob/main/LICENSE). [Download it](/sms#downloads) for macOS, Windows and Linux.

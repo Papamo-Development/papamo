@@ -38,7 +38,7 @@ export default async function SmsPage() {
         <p>Connect your iPhone and read your messages in a browser on your phone or computer. A free Papamo account keeps your latest 100 encrypted messages, deleting the oldest unstarred ones as new texts arrive. Fill one-time codes in your browser, or self-host pSMS to notify your own service when a text arrives.</p>
         <p className="sms-platforms">iPhone Shortcuts available now. Android capture is coming next.</p>
         <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pSMS inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <Link href="/docs/papamo-sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pSMS</a></div>
+          <Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pSMS</a></div>
       </div>
     </section>
     <section className="shell sms-autofill" aria-labelledby="autofill">
@@ -46,14 +46,14 @@ export default async function SmsPage() {
         <p>Focus a verification field on a site you’ve enabled. When a matching SMS arrives, click the sender’s suggestion to fill the code.</p>
         <div className="sms-actions"><a href={repo + "/releases/latest/download/psms-chrome.zip"}>Chrome ZIP <Download size={16} aria-hidden="true" /></a>
           <a href={repo + "/releases/latest/download/psms-firefox.zip"}>Firefox ZIP <Download size={16} aria-hidden="true" /></a>
-          <Link href="/docs/papamo-sms#browser-autofill">Extension setup <ArrowUpRight size={16} aria-hidden="true" /></Link><Link href="/privacy#psms-autofill">Extension privacy policy</Link></div>
+          <Link href="/docs/sms/autofill">Extension setup <ArrowUpRight size={16} aria-hidden="true" /></Link><Link href="/privacy#psms-autofill">Extension privacy policy</Link></div>
       </div>
       <a className="sms-preview" href="/images/psms/browser-autofill.png"><Image src="/images/psms/browser-autofill.png" width={900} height={650} alt="A GLOBE SMS code suggested beside a verification field in Chrome" unoptimized /></a>
     </section>
     <section className="shell sms-autofill" aria-labelledby="sms-events">
       <div><h2 id="sms-events">Start a workflow when a text arrives.</h2>
         <p>Waiting for a supplier to text that an order is ready? Your self-hosted archive can notify your service by webhook. Use the message ID to fetch the encrypted SMS through the HTTP API, then decrypt it on your trusted system and check the sender before updating the order.</p>
-        <div className="sms-actions"><Link href="/docs/papamo-sms#rest-api-and-webhooks">API and webhook guide <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
+        <div className="sms-actions"><Link href="/docs/sms/api">API and webhook guide <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
       </div>
       <div className="sms-event-example"><strong>Incoming webhook</strong><pre><code>{JSON.stringify({event:"message.created",message_id:"9c01aafa-3530-49b3-b96a-3970da8a3cbe",delivery_id:42},null,2)}</code></pre><strong>Retrieve the message</strong><pre><code>GET /v1/messages/&#123;message_id&#125;</code></pre></div>
     </section>
@@ -77,7 +77,7 @@ export default async function SmsPage() {
             <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
           </a>
         </li>)}</ul>
-        <div className="sms-links"><Link href="/docs/papamo-sms#choose-archive-storage">Database setup</Link><Link href="/docs/papamo-sms#connect-claude-or-codex-through-mcp">Connect Claude or Codex</Link><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/blob/main/LICENSE"}>MIT license</a><Link href="/docs/papamo-sms#rest-api-and-webhooks">API and webhooks</Link><Link href="/docs/papamo-sms#sync-two-psms-archives">Sync two archives</Link></div>
+        <div className="sms-links"><Link href="/docs/sms/storage">Database setup</Link><Link href="/docs/sms/mcp">Connect Claude or Codex</Link><a href={repo + "/releases"}>Release notes</a><a href={repo + "/releases/latest/download/SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/blob/main/LICENSE"}>MIT license</a><Link href="/docs/sms/api">REST API</Link><Link href="/docs/sms/webhooks">Webhooks</Link><Link href="/docs/sms/sync">Sync two archives</Link></div>
       </div>
     </section>
     <SiteFooter />

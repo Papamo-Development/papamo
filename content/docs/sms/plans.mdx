@@ -1,0 +1,34 @@
+---
+title: "Plans"
+description: "What Free, Pro and Enterprise include on papamo.dev. Self-hosted pSMS is free and unlimited."
+---
+
+Self-hosted pSMS has no plans or limits. Plans apply to inboxes on papamo.dev, and to self-hosted archives you connect to papamo.dev.
+
+| | Free | Pro | Enterprise |
+| --- | --- | --- | --- |
+| Messages kept | Latest 100 | Latest 5,000 | Sized to your team |
+| Phones | 3 | Unlimited | Unlimited |
+| Reply from anywhere | Yes | Yes | Yes |
+| Browser autofill, contact cards, stars | Yes | Yes | Yes |
+| API calls (computer tokens) | 100 per 30 minutes | Unlimited | Unlimited |
+| [Connect a self-hosted archive](/docs/sms/connect-to-papamo) | — | Yes | Yes |
+| [Team inboxes](/docs/sms/teams) | — | Yes | Yes |
+| [Managed webhooks](/docs/sms/webhooks#managed-webhooks-on-papamodev) | — | Yes | Yes |
+| Support | Community | Community | Priority |
+
+Current prices are on the [pSMS page](/sms#plans).
+
+## When the inbox is full
+
+A new message replaces the oldest message you have not starred, so your newest texts are always kept. Star anything you want to keep for good. If every stored message is starred, new messages are refused until you unstar or delete some.
+
+## API limits
+
+Free accounts can make 100 API calls every 30 minutes with a computer token. Each response includes `x-ratelimit-limit`, `x-ratelimit-remaining` and `x-ratelimit-reset` (seconds). Over the limit, requests return **429** with a `Retry-After` header.
+
+These don't count toward the limit: using the inbox in a browser, phones uploading messages, and pSMS for Mac checking its outbox.
+
+## Features your plan doesn't include
+
+Requests for a feature outside your plan return **402 Payment Required** with a message saying which plan includes it.

@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
         destination: "/16competitive",
         permanent: true,
       },
+      // The docs split into one section per product.
+      { source: "/docs/papamo-sms", destination: "/docs/sms", permanent: true },
+      { source: "/docs/setup", destination: "/docs/16competitive/setup", permanent: true },
+      { source: "/docs/setup.md", destination: "/docs/16competitive/setup.md", permanent: true },
+      { source: "/docs/papamovgui2/:path*", destination: "/docs/16competitive/papamovgui2/:path*", permanent: true },
+      { source: "/docs/papamovgui2", destination: "/docs/16competitive/papamovgui2", permanent: true },
+      { source: "/docs/cosmetics/:path*", destination: "/docs/16competitive/cosmetics/:path*", permanent: true },
       {
         source: "/1.6competitive",
         destination: "/16competitive",

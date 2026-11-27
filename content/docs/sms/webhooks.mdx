@@ -1,0 +1,135 @@
+---
+title: "Webhooks"
+description: "Get an HTTPS request in your own service whenever a text arrives, is starred or is deleted."
+---
+
+A webhook tells your service that something happened in your archive, so it doesn't have to keep asking. pSMS sends a small JSON request to your URL; your service then fetches the message through the [API](/docs/sms/api) and decrypts it with the archive key.
+
+Webhooks never contain message text or sender names. Only the message ID.
+
+There are two kinds:
+
+- **Self-hosted webhooks**, sent by pSMS on your computer. Free and unlimited.
+- **Managed webhooks on papamo.dev**, sent by Papamo for hosted and connected archives, with a delivery log and replay. Included in Pro and Enterprise.
+
+## What your service receives
+
+Every delivery is a `POST` to your URL:
+
+```http
+POST /psms HTTP/1.1
+Host: example.com
+Authorization: Bearer YOUR_WEBHOOK_SECRET
+Content-Type: application/json
+
+{"delivery_id": 1042, "event": "message.created", "message_id": "33f25af6-8774-4d98-b5bf-d73545644319"}
+```
+
+| Field | Meaning |
+| --- | --- |
+| `delivery_id` | Unique for this delivery. Retries of the same delivery reuse it. |
+| `event` | What happened (below) |
+| `message_id` | The message it's about. Fetch it with `GET /v1/messages/{id}`. |
+
+### Events
+
+| Event | When | Self-hosted | Managed |
+| --- | --- | --- | --- |
+| `message.created` | A new message is stored | Yes | Yes |
+| `message.updated` | A message is starred or unstarred | Yes | — |
+| `message.deleted` | A message is deleted | Yes | — |
+
+## Handling a delivery
+
+1. **Check the secret.** Compare the `Authorization` header with your webhook's secret in constant time, and reject anything else with 401.
+2. **Answer quickly.** Return any **2xx** within 8 seconds (10 for managed webhooks). Do slow work afterwards, for example in a queue.
+3. **Expect repeats.** The same delivery can arrive more than once. Use `delivery_id` (or `message_id` and `event`) to skip ones you've handled.
+4. **Fetch the message** with your owner or API token, then decrypt it on your own system.
+
+A minimal handler in Node.js:
+
+```js
+import express from "express";
+import { timingSafeEqual } from "node:crypto";
+
+const app = express();
+const secret = Buffer.from("Bearer " + process.env.PSMS_WEBHOOK_SECRET);
+const seen = new Set();
+
+app.post("/psms", express.json(), async (req, res) => {
+  const given = Buffer.from(req.get("authorization") || "");
+  if (given.length !== secret.length || !timingSafeEqual(given, secret)) return res.sendStatus(401);
+  res.sendStatus(204); // answer first
+  const { delivery_id, event, message_id } = req.body;
+  if (seen.has(delivery_id)) return;
+  seen.add(delivery_id);
+  if (event === "message.created") {
+    const message = await fetch(`${process.env.PSMS_API}/messages/${message_id}`, {
+      headers: { authorization: `Bearer ${process.env.PSMS_TOKEN}` },
+    }).then((r) => r.json());
+    // message.body is sealed: decrypt it with the archive key here.
+  }
+});
+app.listen(8080);
+```
+
+## Retries
+
+If your service doesn't answer with 2xx in time, pSMS tries again later, waiting longer each time: 10 seconds, 20, 40 and so on, up to an hour between attempts.
+
+- **Self-hosted** keeps retrying until it succeeds or you remove the destination.
+- **Managed** stops after 10 attempts and marks the delivery **failed**. You can [replay it](#delivery-log-and-replay).
+
+Deliveries for one destination can arrive out of order. Use the message's own timestamps when order matters.
+
+## Self-hosted webhooks
+
+Add a destination in **Settings → Event webhooks**, or:
+
+```sh
+psms manage webhook add https://example.com/psms
+psms manage webhook list
+psms manage webhook rotate ID
+psms manage webhook remove ID
+```
+
+Or with the API and an owner token:
+
+| Request | Purpose |
+| --- | --- |
+| `POST /v1/webhooks` | Add `{"url": "https://…"}`. Returns the secret once. |
+| `GET /v1/webhooks` | List destinations |
+| `POST /v1/webhooks/{id}/rotate` | Replace the secret. Returns the new one once. |
+| `DELETE /v1/webhooks/{id}` | Remove the destination and its pending deliveries |
+
+Destinations must use HTTPS. Each destination gets its own secret; pSMS keeps it so it can send it, so protect the archive files and backups.
+
+## Managed webhooks on papamo.dev
+
+Papamo sends the webhooks for you, so your computer doesn't need to be on. They cover messages in your papamo.dev inbox, including ones synced from a [connected self-hosted archive](/docs/sms/connect-to-papamo).
+
+Add a destination in the inbox: **Settings → Webhooks → Add webhook**. The secret is shown once, so copy it then. You can add up to 10 destinations.
+
+Destinations must be public HTTPS addresses. Papamo refuses private, local and cloud-metadata addresses, and doesn't follow redirects.
+
+### Delivery log and replay
+
+**Settings → Webhooks → Recent deliveries** lists the latest deliveries with their status, attempts and last error. Choose **Retry** on any delivery that isn't delivered to send it again right away.
+
+### API
+
+Use a computer token from your papamo.dev account against `https://na.sms.papamo.dev/free/v1`:
+
+| Request | Purpose |
+| --- | --- |
+| `GET /webhooks` | Destinations, and whether your plan includes webhooks |
+| `POST /webhooks` | Add `{"url": "https://…"}`. Returns `id`, `url` and `secret` once. |
+| `DELETE /webhooks/{id}` | Remove a destination |
+| `GET /webhooks/deliveries` | The latest 100 deliveries |
+| `POST /webhooks/deliveries/{id}/replay` | Send a delivery again |
+
+Without Pro, adding a destination returns **402**.
+
+## Webhooks or sync?
+
+Webhooks tell you about each change as it happens. To keep a full copy of the encrypted archive in your own database, use a [sync webhook](/docs/sms/sync#sync-into-your-own-database) instead: it sends the sealed messages themselves on a schedule.

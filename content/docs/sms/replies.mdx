@@ -1,0 +1,41 @@
+---
+title: "Reply from anywhere"
+description: "Write a reply on any computer and let your Mac at home send it through Messages, even if it is off when you write."
+---
+
+Phones don't let other apps send texts, so pSMS sends replies through the **Messages app on your Mac**. You write the reply anywhere (the web inbox, the desktop app, the CLI, an AI client or your own code) and it waits in an encrypted outbox until your Mac sends it.
+
+## Set up your Mac
+
+1. Install [pSMS for Mac](/sms#downloads) on a Mac that is usually on.
+2. In the Mac's Messages app, sign in. For SMS (green bubbles), turn on **Text Message Forwarding** for this Mac on your iPhone.
+3. In pSMS, open **Settings → Reply from anywhere**. Enter your 12 recovery words or choose your recovery kit.
+4. Choose **Use my papamo.dev inbox** and sign in, or enter your self-hosted server's URL and a token.
+5. The first reply makes macOS ask whether pSMS may control Messages. Allow it.
+
+pSMS keeps the token and key in your Mac's Keychain and opens at login, so it keeps working after restarts.
+
+## Replying
+
+Type in the box under a conversation and press Enter. The reply shows as **Waiting for your Mac…**, then **Sending…**, then turns into a normal blue bubble on every device.
+
+If your Mac is off or asleep, the reply waits safely. The inbox says when the Mac was last online, and the reply goes out as soon as pSMS is running again. You can cancel a reply until it starts sending.
+
+On papamo.dev the reply is encrypted in your browser before it is queued, so Papamo never sees who it's to or what it says.
+
+## From the CLI, MCP or your own code
+
+- CLI: `psms manage outbox send +15550100 "On my way"`, then `psms manage outbox status ID`.
+- MCP: the `send_message` and `outbox_status` tools.
+- HTTP: `POST /v1/outbox` with `{"to": "+15550100", "body": "On my way"}`. See [Outbox API](/docs/sms/api#outbox).
+
+## Let your other devices send
+
+To queue texts from other devices on your home network or Tailscale without exposing anything to the internet:
+
+```sh
+psms manage devices enable          # or Settings → Your devices
+psms manage access create send      # a key that can only queue texts
+```
+
+`psms manage devices status` shows the URL to use, such as `http://192.168.1.20:47840/v1/outbox`. This listener accepts only send keys and refuses addresses outside private networks. It uses plain HTTP, so use it on networks you trust.

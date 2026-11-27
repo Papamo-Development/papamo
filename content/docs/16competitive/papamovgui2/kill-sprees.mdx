@@ -9,9 +9,9 @@ Yes—partner servers can send kill-spree cards through `papamovgui2.inc`. Use t
 
 You need CS 1.6, AMX Mod X with **Fakemeta and Ham Sandwich** enabled, and players joining your server through a compatible Papamo managed partner session. Players must enable **in-game enhancements** and **kill cards** in their launcher settings.
 
-The approved client bundle must support `papamovgui2_v1`. This is source-ready integration work; the signed client release and in-game animation validation are still pending. An include or plugin cannot enable native cards on an older bundle, a stock client or a browser client. See [compatibility](/docs/papamovgui2/compatibility).
+The approved client bundle must support `papamovgui2_v1`. This is source-ready integration work; the signed client release and in-game animation validation are still pending. An include or plugin cannot enable native cards on an older bundle, a stock client or a browser client. See [compatibility](/docs/16competitive/papamovgui2/compatibility).
 
-Players may install the **web helper** instead of the full desktop app. The web helper prepares the approved native cosmetic/HUD module during the managed launch; they do not install a separate cosmetic helper. Follow [player installation](/docs/setup#players-install-the-web-helper-or-desktop-app). The same signed-release and session requirements apply.
+Players may install the **web helper** instead of the full desktop app. The web helper prepares the approved native cosmetic/HUD module during the managed launch; they do not install a separate cosmetic helper. Follow [player installation](/docs/16competitive/setup#players-install-the-web-helper-or-desktop-app). The same signed-release and session requirements apply.
 
 Kill sprees work independently of the native custom scoreboard. You do not need to replace your server's scoreboard or enable the 1.6 Competitive match mode.
 
@@ -31,7 +31,7 @@ On Windows, use `amxxpc.exe` instead of `./amxxpc`. Create `compiled/` first if 
 kill_sprees.amxx
 ```
 
-Restart the test server or change map, then check `amxx plugins` and `amxx modules`. The [setup guide](/docs/setup) covers installation and managed-session troubleshooting in more detail.
+Restart the test server or change map, then check `amxx plugins` and `amxx modules`. The [setup guide](/docs/16competitive/setup) covers installation and managed-session troubleshooting in more detail.
 
 ## Choose team or FFA mode
 
@@ -79,7 +79,7 @@ if (papamovgui2_available(id)) {
 
 Do not run the `/cards` preview or another card writer alongside the live counter. One plugin should own this component for each player. Remove duplicate `papamovgui2_init`/capability handlers when combining examples into one plugin.
 
-The example deliberately sends `ace = 0`. Five kills do not prove an ace on arbitrary server modes. Supply an ace position only when your own round rules confirm the required opponents and round context. See the [API limits](/docs/papamovgui2/api).
+The example deliberately sends `ace = 0`. Five kills do not prove an ace on arbitrary server modes. Supply an ace position only when your own round rules confirm the required opponents and round context. See the [API limits](/docs/16competitive/papamovgui2/api).
 
 ## Troubleshooting and disabling
 

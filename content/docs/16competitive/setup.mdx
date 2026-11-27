@@ -7,7 +7,7 @@ description: "Set up a CS 1.6 server plugin, managed client and platform integra
 
 **Server owners** compile an AMXX plugin using the public includes. **Platform developers** additionally need an approved Papamo helper/session integration. Installing an include alone does not install the native renderer on players' computers.
 
-The new cards and customizable scoreboard are implemented in source. A coordinated signed client release and in-game validation are still pending. Follow this guide with an approved compatible test bundle; the currently installed production helper may not yet support it. See [compatibility](/docs/papamovgui2/compatibility).
+The new cards and customizable scoreboard are implemented in source. A coordinated signed client release and in-game validation are still pending. Follow this guide with an approved compatible test bundle; the currently installed production helper may not yet support it. See [compatibility](/docs/16competitive/papamovgui2/compatibility).
 
 ## Players: install the web helper or desktop app
 
@@ -53,7 +53,7 @@ These are Pawn include files containing stocks. No new AMXX binary module is req
 
 ## 2. Compile and install a plugin
 
-For cards, copy the [AMXX quickstart](/docs/papamovgui2/quickstart) into a `.sma` file. For scoreboards, download [native_scoreboard.sma](/downloads/native_scoreboard.sma) into the server's `scripting/` directory.
+For cards, copy the [AMXX quickstart](/docs/16competitive/papamovgui2/quickstart) into a `.sma` file. For scoreboards, download [native_scoreboard.sma](/downloads/native_scoreboard.sma) into the server's `scripting/` directory.
 
 From that directory, compile the scoreboard example on Linux:
 
@@ -85,11 +85,11 @@ Allow up to two seconds for the capability handshake. The card preview responds 
 
 ## 4. Customize and connect real data
 
-Change the example's column labels, widths, colors, title, team scores and values through the [scoreboard interface](/docs/papamovgui2/scoreboard). Translate server-supplied text for your players. Feed it confirmed server data; retain ownership, rankings and match results on your authoritative backend.
+Change the example's column labels, widths, colors, title, team scores and values through the [scoreboard interface](/docs/16competitive/papamovgui2/scoreboard). Translate server-supplied text for your players. Feed it confirmed server data; retain ownership, rankings and match results on your authoritative backend.
 
 Build a full snapshot for each viewer and commit it. Filter private values on the server before dispatch. Send changes and renew snapshots before their TTL expires; a one-second refresh with a three-second TTL is a reasonable starting point for the example. Animation runs locally and needs no per-frame server updates.
 
-For cosmetics, complete the [verified V/P/W asset pipeline](/docs/cosmetics/runtime-viewmodels) first. A model path or skin ID is not a valid recipe ID.
+For cosmetics, complete the [verified V/P/W asset pipeline](/docs/16competitive/cosmetics/runtime-viewmodels) first. A model path or skin ID is not a valid recipe ID.
 
 ## Platform integration checklist
 
@@ -121,4 +121,4 @@ To disable the example, remove its plugin entry and restart/change map. Expired 
 
 ## Read with an LLM
 
-Use the [documentation index](/llms.txt) to find pages or [all documentation as text](/llms-full.txt) for one complete input. Each page has **Copy Markdown** and view controls. For this guide, use [/docs/setup.md](/docs/setup.md). These exports follow the [official Fumadocs LLM integration](https://www.fumadocs.dev/docs/integrations/llms).
+Use the [documentation index](/llms.txt) to find pages or [all documentation as text](/llms-full.txt) for one complete input. Each page has **Copy Markdown** and view controls. For this guide, use [/docs/setup.md](/docs/16competitive/setup.md). These exports follow the [official Fumadocs LLM integration](https://www.fumadocs.dev/docs/integrations/llms).

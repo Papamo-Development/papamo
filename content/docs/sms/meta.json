@@ -1,0 +1,25 @@
+{
+  "title": "pSMS",
+  "description": "Encrypted text message inbox",
+  "root": true,
+  "pages": [
+    "index",
+    "---Get started---",
+    "hosted-inbox",
+    "self-host",
+    "plans",
+    "---Use pSMS---",
+    "replies",
+    "teams",
+    "autofill",
+    "mcp",
+    "---Self-hosting---",
+    "connect-to-papamo",
+    "storage",
+    "sync",
+    "---Developers---",
+    "api",
+    "webhooks",
+    "security"
+  ]
+}

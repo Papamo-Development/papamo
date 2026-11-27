@@ -1,0 +1,27 @@
+---
+title: "1.6 Competitive docs"
+description: "Integration guides for PAPAMOVGUI2, the animated VGUI2 HUD framework, and the cosmetic pipeline used by 1.6 Competitive."
+---
+
+Start with the [setup guide](/docs/16competitive/setup) and [PAPAMOVGUI2](/docs/16competitive/papamovgui2), then follow the [AMXX quickstart](/docs/16competitive/papamovgui2/quickstart). For cosmetic delivery, read [runtime V/P/W models](/docs/16competitive/cosmetics/runtime-viewmodels).
+
+## What is available?
+
+| Integration | Status |
+| --- | --- |
+| VGUI2 scoreboard foundation | Native Linux and isolated Windows client smoke tests are documented |
+| PAPAMOVGUI2 animated cards, customizable scoreboard and AMXX transport | Implemented in source; coordinated signed release and in-game animation validation pending |
+| Verified cosmetic recipe selector | Existing native protocol; public AMXX wrapper added in source |
+| Runtime loading beyond server precache | V/P/W substitution demonstrated on Linux; broader production delivery remains under validation |
+
+These guides describe an integration contract. They do not mean the installed production helper already contains the new framework. See [compatibility and releases](/docs/16competitive/papamovgui2/compatibility).
+
+## Choose an integration
+
+- **AMXX server owners:** use the `.inc` functions to send small display snapshots to compatible managed clients.
+- **Platform developers:** integrate the approved helper, session authorization and verified asset pipeline before exposing server-controlled HUD components.
+- **Client developers:** prepare immutable assets on a worker and animate cached geometry through VGUI2. See [architecture](/docs/16competitive/papamovgui2/architecture).
+
+## Access and distribution
+
+PAPAMOVGUI2 is a Papamo framework built on GoldSrc's VGUI2 interfaces. It is not Valve software. The native helper is maintained privately; these docs do not grant access to its source, authorize redistribution or change existing project licenses. Contact Papamo through the [1.6 Competitive project](https://www.papamo.dev/16competitive) for platform access and distribution terms.
