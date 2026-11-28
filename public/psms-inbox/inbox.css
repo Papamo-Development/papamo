@@ -207,6 +207,9 @@ input {
   display: grid;
   gap: 0.45rem;
 }
+#unlock-error { margin: 0; color: #c42b1c; font-weight: 600; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #unlock-error { color: #ff8a80; } }
+:root[data-theme="dark"] #unlock-error { color: #ff8a80; }
 #unlock button,
 .primary {
   background: var(--accent);

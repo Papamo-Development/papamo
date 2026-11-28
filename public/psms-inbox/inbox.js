@@ -1006,6 +1006,7 @@ function lock() {
   currentLines = [];
   $("key").value = $("search").value = "";
   $("search").disabled = true;
+  $("unlock-error").hidden = true;
   graphic = false;
   frameOpen = false;
   $("canvas").removeAttribute("src");
@@ -1019,11 +1020,18 @@ $("unlock").onsubmit = async (e) => {
   try {
     const {restoreKey} = await import("./recovery-kit.js");
     await unlockArchive(restoreKey($("key").value), $("trust-unlock").checked);
-  } catch (error) { note(error.message); }
+  } catch (error) { unlockFailed(error.message); }
 };
+// A wrong key must be obvious where the person is looking, not only in the footer status.
+function unlockFailed(text) {
+  note(text);
+  $("unlock-error").textContent = text;
+  $("unlock-error").hidden = false;
+}
 async function unlockArchive(raw, persist) {
+  $("unlock-error").hidden = true;
   if (raw.length !== 32) {
-    note("Enter the 32-character recovery key.");
+    unlockFailed("Enter the 32-character recovery key.");
     return;
   }
   const ticket = ++generation;
@@ -1045,23 +1053,28 @@ async function unlockArchive(raw, persist) {
       if (persist && subject) await remember(vault(), raw).catch(() => note("Browser storage unavailable. Keep your backup key."));
 
     }
+    if (!count && total) {
+      // None of the loaded messages opened: this key belongs to another archive. Stay locked.
+      key = null;
+      $("search").disabled = true;
+      drawList();
+      drawThread();
+      unlockFailed("That recovery kit doesn't open this account's messages. Check that you're signed in to the account it was made for, or try another kit.");
+      $("key").focus();
+      return;
+    }
     document.body.dataset.pane = count ? "list" : "detail";
     $("back").hidden = false;
     if (count) {
       $("search").focus();
       note("Archive unlocked.");
-    } else if (total) {
-      note(
-        "This key opened no loaded messages. Load an older page or try another recovery key.",
-      );
-      $("back").hidden = false;
     } else {
       note("Archive unlocked.");
       $("subject").focus();
     }
   } catch {
     lock();
-    note("Could not unlock this archive.");
+    unlockFailed("Could not unlock this archive.");
   }
 }
 $("back").onclick = () => {
@@ -1192,7 +1205,7 @@ $("kit-file").onchange = async () => {
     const { keyFromKit } = await import("./recovery-kit.js");
     await unlockArchive(await keyFromKit(await file.arrayBuffer()), $("trust-unlock").checked);
   } catch (error) {
-    note(error.message || "Could not read that file.");
+    unlockFailed(error.message || "Could not read that file.");
   }
 };
 // New messages appear without a refresh button: check the stored count while the tab is visible.
