@@ -305,7 +305,9 @@ export async function POST(
       if (action === "api-key-create") {
         if (data.inbox != null || data.subject !== player.id)
           return reply({ error: "Open your own inbox to create an API key." }, 403);
-        const grant = await remote(archive + "/computers", token, {});
+        if (data.never_expires !== undefined && typeof data.never_expires !== "boolean")
+          return reply({ error: "Choose a valid expiration." }, 400);
+        const grant = await remote(archive + "/computers", token, { never_expires: data.never_expires === true });
         if (grant.status === 402)
           return reply({ error: "API keys require a plan with computer access." }, 402);
         if (!grant.ok) return reply({ error: "Could not create an API key. Try again." }, grant.status);

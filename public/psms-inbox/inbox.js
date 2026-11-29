@@ -1099,9 +1099,9 @@ async function loadPhones() {
         title = document.createElement("strong"), meta = document.createElement("small"),
         remove = document.createElement("button");
       const mac = phone.kind === "computer";
-      title.textContent = (mac ? "Key or computer · " + phone.id : "Phone connected " + when.format(new Date(phone.connected_at * 1000)));
+      title.textContent = (mac ? (phone.client || "API key") + " · " + phone.id : "Phone connected " + when.format(new Date(phone.connected_at * 1000)));
       meta.textContent = mac
-        ? "Created " + when.format(new Date(phone.connected_at * 1000))
+        ? (phone.expires_at === null ? "Never expires" : "Expires " + when.format(new Date(phone.expires_at * 1000)))
         : (phone.last_message_at
           ? "Last message " + when.format(new Date(phone.last_message_at * 1000))
           : "No messages yet") +
@@ -1141,7 +1141,7 @@ $("api-key-create").onclick = async () => {
   clearIssuedKey();
   $("api-key-note").textContent = "Creating key…";
   try {
-    const { token } = await request("api-key-create", { subject });
+    const { token } = await request("api-key-create", { subject, never_expires: $("api-key-expiry").value === "never" });
     if (version !== keyDialogVersion) return;
     $("api-key-value").value = token;
     $("api-key-result").hidden = false;
@@ -1176,6 +1176,7 @@ $("settings").onclick = async () => {
   $("recovery-open").hidden = !sessionRecovery;
   $("phrase-box").open = false;
   $("phrase-again").textContent = "";
+  $("api-key-expiry").value = "year";
   $("api-keys-section").hidden = !!activeInbox;
   $("settings-dialog").showModal();
   void loadPhones();

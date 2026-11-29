@@ -457,6 +457,14 @@ button.icon[aria-pressed="true"] { background: var(--active); }
 /* Settings */
 #settings-dialog { width: min(34rem, 92vw); }
 #settings-dialog section { padding: .9rem 0; border-top: 1px solid var(--line); }
+.api-key-heading, .api-key-controls { display: flex; align-items: center; gap: .6rem; flex-wrap: wrap; }
+.api-key-heading { justify-content: space-between; margin-bottom: .4rem; }
+#settings-dialog .api-key-heading h3 { margin: 0; }
+.api-key-heading a { display: inline; padding: 0; margin: 0; font-size: .85rem; }
+#api-keys-section label { font-size: .85rem; }
+.api-key-controls { margin: .3rem 0 .6rem; }
+.api-key-controls select { flex: 1 1 8rem; min-width: 0; min-height: 44px; padding: .45rem .55rem; border: 1px solid var(--line); border-radius: .45rem; color: var(--text); background: var(--rail); font: inherit; }
+#api-key-note:empty, #api-key-list:empty { display: none; }
 #api-key-result:not([hidden]) { display: grid; gap: .4rem; margin-top: .75rem; }
 #api-key-result input { min-width: 0; width: 100%; font-family: monospace; }
 #api-key-result button { justify-self: start; }

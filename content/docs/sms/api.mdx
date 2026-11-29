@@ -94,7 +94,7 @@ On papamo.dev the outbox stores `{"envelope": "…"}` instead: `{"to", "body"}` 
 
 ## papamo.dev
 
-The hosted API lives at `https://na.sms.papamo.dev/free/v1` (also `sg`, `ws` and `sa`). In your own web inbox, open **Account → Settings → API keys → Create API key**. Copy the key before closing Settings. Send it as `Authorization: Bearer YOUR_API_KEY`. Keys expire after one year and can be revoked in the same section. It has:
+The hosted API lives at `https://na.sms.papamo.dev/free/v1` (also `sg`, `ws` and `sa`). In your own web inbox, open **Account → Settings → API keys → Create API key**. Copy the key before closing Settings. Send it as `Authorization: Bearer YOUR_API_KEY`. Choose **1 year** or **Never expires** before creating the key. Revoke either kind in the same section. It has:
 
 - `GET /messages?limit=100&offset=0` (pages by `next_offset`), `POST /messages`, `PATCH` and `DELETE /messages/{id}`, `POST /messages/read`. There's no request for a single message: find it by `id` in the list.
 - `GET /contacts/cards` and `PUT /contacts/{id}/card`
