@@ -1093,39 +1093,80 @@ async function loadPhones() {
   $("phones-note").textContent = "Loading…";
   try {
     const { phones } = await request("phones");
-    $("phone-list").replaceChildren(...phones.map((phone) => {
+    const phonesList = [], keysList = [];
+    for (const phone of phones) {
       const li = document.createElement("li"), info = document.createElement("div"),
         title = document.createElement("strong"), meta = document.createElement("small"),
         remove = document.createElement("button");
       const mac = phone.kind === "computer";
-      title.textContent = (mac ? "Mac sending replies, added " : "Phone connected ") + when.format(new Date(phone.connected_at * 1000));
+      title.textContent = (mac ? "Key or computer · " + phone.id : "Phone connected " + when.format(new Date(phone.connected_at * 1000)));
       meta.textContent = mac
-        ? "Sends the replies you queue through Messages while pSMS is open."
+        ? "Created " + when.format(new Date(phone.connected_at * 1000))
         : (phone.last_message_at
           ? "Last message " + when.format(new Date(phone.last_message_at * 1000))
           : "No messages yet") +
           (phone.checked_in_at ? " · checked in " + when.format(new Date(phone.checked_in_at * 1000)) : " · no daily check-in yet");
-      remove.textContent = "Disconnect";
+      remove.textContent = mac ? "Revoke" : "Disconnect";
       remove.onclick = async () => {
-        if (!confirm(mac ? "Disconnect this Mac? Replies wait in the outbox until a Mac is set up again." : "Disconnect this phone? It stops sending messages until you connect it again.")) return;
+        if (!confirm(mac ? "Revoke access for this API key or computer?" : "Disconnect this phone? It stops sending messages until you connect it again.")) return;
         remove.disabled = true;
         try {
           await request("phone-remove", { id: phone.id });
           await loadPhones();
         } catch (error) {
-          $("phones-note").textContent = error.message;
+          $(mac && !activeInbox ? "api-key-note" : "phones-note").textContent = error.message;
           remove.disabled = false;
         }
       };
       info.append(title, meta);
       li.append(info, remove);
-      return li;
-    }));
-    $("phones-note").textContent = phones.length ? "" : "No phones connected yet.";
+      (mac && !activeInbox ? keysList : phonesList).push(li);
+    }
+    $("api-key-list").replaceChildren(...keysList);
+    $("phone-list").replaceChildren(...phonesList);
+    $("phones-note").textContent = phonesList.length ? "" : "No phones connected yet.";
   } catch (error) {
     $("phones-note").textContent = error.message;
   }
 }
+let keyDialogVersion = 0;
+function clearIssuedKey() {
+  $("api-key-value").value = "";
+  $("api-key-result").hidden = true;
+  $("api-key-note").textContent = "";
+}
+$("api-key-create").onclick = async () => {
+  const version = keyDialogVersion;
+  $("api-key-create").disabled = true;
+  clearIssuedKey();
+  $("api-key-note").textContent = "Creating key…";
+  try {
+    const { token } = await request("api-key-create", { subject });
+    if (version !== keyDialogVersion) return;
+    $("api-key-value").value = token;
+    $("api-key-result").hidden = false;
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(token));
+    if (version !== keyDialogVersion) return;
+    const id = Array.from(new Uint8Array(digest, 0, 8), byte => byte.toString(16).padStart(2, "0")).join("");
+    $("api-key-note").textContent = "Created key " + id + ". Copy it before closing Settings.";
+    void loadPhones();
+  } catch (error) {
+    if (version === keyDialogVersion) $("api-key-note").textContent = error.message;
+  } finally {
+    $("api-key-create").disabled = false;
+  }
+};
+$("api-key-copy").onclick = async () => {
+  const version = keyDialogVersion;
+  try {
+    await navigator.clipboard.writeText($("api-key-value").value);
+    if (version === keyDialogVersion) $("api-key-note").textContent = "API key copied.";
+  } catch {
+    if (version !== keyDialogVersion) return;
+    $("api-key-value").select();
+    $("api-key-note").textContent = "Copy the selected key.";
+  }
+};
 $("settings").onclick = async () => {
   $("account").open = false;
   for (const radio of document.querySelectorAll('input[name="theme"]')) radio.checked = radio.value === savedTheme();
@@ -1135,6 +1176,7 @@ $("settings").onclick = async () => {
   $("recovery-open").hidden = !sessionRecovery;
   $("phrase-box").open = false;
   $("phrase-again").textContent = "";
+  $("api-keys-section").hidden = !!activeInbox;
   $("settings-dialog").showModal();
   void loadPhones();
   void loadTeam();
@@ -1156,6 +1198,8 @@ $("notify-texts").onchange = async () => {
     : "Your browser blocked notifications for papamo.dev. Allow them in the site settings, then try again.";
 };
 $("settings-dialog").addEventListener("close", () => {
+  keyDialogVersion++;
+  clearIssuedKey();
   $("phrase-again").textContent = "";
 });
 for (const radio of document.querySelectorAll('input[name="theme"]'))

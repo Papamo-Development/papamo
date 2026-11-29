@@ -82,6 +82,7 @@ export async function POST(
         "team",
         "team-add",
         "team-remove",
+        "api-key-create",
         "webhooks",
         "webhook-add",
         "webhook-remove",
@@ -300,6 +301,18 @@ export async function POST(
         if (result.status === 404) return reply({ error: "No account has that number." }, 404);
         if (!result.ok) return reply({ error: "Could not change your team." }, 503);
         out = reply({ ok: true });
+      }
+      if (action === "api-key-create") {
+        if (data.inbox != null || data.subject !== player.id)
+          return reply({ error: "Open your own inbox to create an API key." }, 403);
+        const grant = await remote(archive + "/computers", token, {});
+        if (grant.status === 402)
+          return reply({ error: "API keys require a plan with computer access." }, 402);
+        if (!grant.ok) return reply({ error: "Could not create an API key. Try again." }, grant.status);
+        const issued = await grant.json();
+        if (typeof issued.token !== "string" || !/^[a-f0-9]{64}$/.test(issued.token))
+          return reply({ error: "The archive returned an invalid key." }, 502);
+        out = reply({ token: issued.token });
       }
       if (action === "webhooks") {
         const [list, log] = await Promise.all([call(archive + "/webhooks", token), call(archive + "/webhooks/deliveries", token)]);
