@@ -113,7 +113,7 @@ app.listen(8080);
 - **The secret is the only check.** Each delivery carries just the bearer secret: there's no signature or timestamp. Anyone with the secret can send your URL fake deliveries, so keep it out of source code and logs, and replace it if it leaks: `psms manage webhook rotate ID` on your computer, or remove the destination and add it again on papamo.dev.
 - **Trust the API, not the request.** A forged delivery can only name a message ID. Because your handler fetches the message with your token and decrypts it with your key, it can't be fed a fake code.
 - **Delete codes you've used.** One-time codes are worthless after a few minutes but stay in the archive until deleted. Delete each with `DELETE /v1/messages/{id}` (`DELETE /messages/{id}` on papamo.dev) once you've used it, as the handler above does, or clear old ones from the inbox.
-- **Give the handler its own token**: `psms manage access create api` on your computer, or a computer token on papamo.dev. Revoke it when you retire the handler. The handler also holds your recovery words, which open every message, so run it only on systems you control.
+- **Give the handler its own token**: `psms manage access create api` on your computer, or an API key from **Settings → API keys** in your papamo.dev inbox. Revoke it when you retire the handler. The handler also holds your recovery words, which open every message, so run it only on systems you control.
 
 ## Retries
 
@@ -160,7 +160,7 @@ Destinations must be public HTTPS addresses. Papamo refuses private, local and c
 
 ### API
 
-Use a computer token from your papamo.dev account against `https://na.sms.papamo.dev/free/v1`:
+Use an [API key](/docs/sms/api#papamodev) from your papamo.dev inbox against `https://na.sms.papamo.dev/free/v1`:
 
 | Request | Purpose |
 | --- | --- |
