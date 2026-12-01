@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 
 const RELEASES_URL = "https://github.com/keenplify/16competitive-client/releases";
-const API_URL = "https://api.github.com/repos/keenplify/16competitive-client/releases/latest";
+const API_URL = "https://api.github.com/repos/keenplify/16competitive-client/releases";
+const MAC_FALLBACK = RELEASES_URL + "/download/mac-v2026.1201.6/16competitive-client-2026.1201.6.dmg";
 type ReleaseAsset = { name: string; browser_download_url: string };
 type LatestRelease = { assets?: ReleaseAsset[] };
 
@@ -17,6 +18,25 @@ function normalizeArchitecture(value: string | null): LinuxArchitecture | null {
 
 export async function GET(request: Request, { params }: RouteContext<"/16competitive/download/[platform]">) {
   const { platform } = await params;
+  const options = { headers: { Accept: "application/vnd.github+json", "User-Agent": "papamo-software" }, next: { revalidate: 300 } };
+  if (platform === "mac") {
+    // Apple Silicon installers are published separately from the Windows/Linux release.
+    try {
+      for (let page = 1; ; page++) {
+        const response = await fetch(`${API_URL}?per_page=20&page=${page}`, options);
+        if (!response.ok) break;
+        const releases: (LatestRelease & { tag_name: string; draft: boolean; prerelease: boolean })[] = await response.json();
+        for (const release of releases) {
+          if (release.draft || release.prerelease || !release.tag_name.startsWith("mac-v")) continue;
+          const filename = `16competitive-client-${release.tag_name.slice(5)}.dmg`;
+          const installer = release.assets?.find(asset => asset.name === filename);
+          if (installer) return NextResponse.redirect(installer.browser_download_url);
+        }
+        if (releases.length < 20) break;
+      }
+    } catch { /* Keep the published installer available during GitHub API outages. */ }
+    return NextResponse.redirect(MAC_FALLBACK);
+  }
   const query = new URL(request.url).searchParams;
   const partnerId = query.get("partnerId") ?? query.get("parnerId");
   if (partnerId && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(partnerId) && ["windows","linux"].includes(platform)) {
@@ -36,7 +56,7 @@ export async function GET(request: Request, { params }: RouteContext<"/16competi
       : null;
   if (!matches) return NextResponse.redirect(RELEASES_URL);
   try {
-    const response = await fetch(API_URL, { headers: { Accept: "application/vnd.github+json", "User-Agent": "papamo-software" }, next: { revalidate: 300 } });
+    const response = await fetch(API_URL + "/latest", options);
     if (!response.ok) throw new Error(`GitHub returned ${response.status}`);
     const release = await response.json() as LatestRelease;
     let asset = release.assets?.find(({ name }) => matches(name));

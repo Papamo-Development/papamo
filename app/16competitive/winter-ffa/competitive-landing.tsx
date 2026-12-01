@@ -374,9 +374,9 @@ export default async function CompetitivePage({
   const params = await searchParams;
   const rawPartner = firstParam(params.partnerId) ?? firstParam(params.parnerId);
   const partnerId = rawPartner && /^[a-f0-9-]{36}$/i.test(rawPartner) ? rawPartner : undefined;
-  const downloadUrl = (platform: "windows" | "linux", arch?: string) => {
+  const downloadUrl = (platform: "windows" | "linux" | "mac", arch?: string) => {
     const query = new URLSearchParams();
-    if (partnerId) query.set("partnerId", partnerId);
+    if (partnerId && platform !== "mac") query.set("partnerId", partnerId);
     if (arch) query.set("arch", arch);
     return `/16competitive/download/${platform}${query.size ? `?${query}` : ""}`;
   };
@@ -388,7 +388,9 @@ export default async function CompetitivePage({
   const isMobile = /android|iphone|ipad|mobile/i.test(userAgent);
   const isLinux = /linux/i.test(userAgent) && !isMobile;
   const play = playCopy[locale];
-  const primaryLabel = isLinux ? copy.hero.downloadLinux : copy.hero.downloadWindows;
+  const isMac = /macintosh|mac os x/i.test(userAgent) && !isMobile;
+  const primaryLabel = isMac ? copy.hero.downloadMac : isLinux ? copy.hero.downloadLinux : copy.hero.downloadWindows;
+  const primaryHref = isLinux ? "#linux-downloads" : downloadUrl(isMac ? "mac" : "windows");
   const featuredLadder = await getFeaturedLadder();
 
   return (
@@ -522,8 +524,8 @@ export default async function CompetitivePage({
           <div className="product-actions">
             {isMobile ? <Link className="button button--gold product-actions__desktop" href="#download">{play.choose}<Arrow /></Link> : isLinux
               ? <LinuxDownloadLink className="button button--gold product-actions__desktop">{primaryLabel} <Arrow /></LinuxDownloadLink>
-              : <Link className="button button--gold product-actions__desktop" href={downloadUrl("windows")}>{primaryLabel} <Arrow /></Link>}
-            <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={isLinux ? "#linux-downloads" : downloadUrl("windows")} downloadLabel={primaryLabel}
+              : <Link className="button button--gold product-actions__desktop" href={primaryHref}>{primaryLabel} <Arrow /></Link>}
+            <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={primaryHref} downloadLabel={primaryLabel}
               className="button button--ghost product-actions__browser"
             >
               {copy.hero.playWeb} <Arrow />
@@ -562,7 +564,7 @@ export default async function CompetitivePage({
           <h2 id="play-guide-title">{play.choose}</h2>
           <div className="play-guide__paths">
             <div><h3>{play.desktop}</h3><p>{play.desktopDetail}</p><Link className="text-link" href="#download">{play.choose}<Arrow /></Link></div>
-            <div><h3>{play.browser}</h3><p>{play.browserDetail}</p><BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={isLinux ? "#linux-downloads" : downloadUrl("windows")} downloadLabel={primaryLabel} className="text-link">{copy.hero.playWeb}<Arrow /></BrowserPlayLink></div>
+            <div><h3>{play.browser}</h3><p>{play.browserDetail}</p><BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={primaryHref} downloadLabel={primaryLabel} className="text-link">{copy.hero.playWeb}<Arrow /></BrowserPlayLink></div>
           </div>
           <p className="play-guide__device">{play.devices}</p>
         </div>
@@ -642,6 +644,7 @@ export default async function CompetitivePage({
         <div><h2>{copy.download.headlineTop}<br />{copy.download.headlineBottom}</h2></div>
         <div className="download-options">
           <Link href={downloadUrl("windows")}><span><b>{copy.download.windows}</b><small>{copy.download.windowsDetail}</small></span><Arrow /></Link>
+          <a href={downloadUrl("mac")}><span><b>macOS</b><small>Apple Silicon · .dmg</small></span><Arrow /></a>
         <details className="linux-downloads" id="linux-downloads">
           <summary className="linux-downloads__heading"><span><b>{copy.download.linux}</b><small>{copy.download.linuxDetail}</small></span><ChevronDown aria-hidden="true" size={18} /></summary>
           <div className="linux-downloads__options">
@@ -649,7 +652,7 @@ export default async function CompetitivePage({
             <Link href={downloadUrl("linux", "arm64")}><b>ARM64</b><small>{copy.download.armModern}</small></Link>
           </div>
         </details>
-          <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={isLinux ? "#linux-downloads" : downloadUrl("windows")} downloadLabel={primaryLabel}
+          <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={primaryHref} downloadLabel={primaryLabel}
           >
             <span><b>{copy.download.web}</b><small>{play.browserDetail}</small></span><Arrow />
           </BrowserPlayLink>
