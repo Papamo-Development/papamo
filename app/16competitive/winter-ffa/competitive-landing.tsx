@@ -130,8 +130,7 @@ type Leaderboard = {
 };
 
 type FeaturedLadderEntry = LeaderboardEntry & {
-  gamesPlayed: number;
-  lastPlayedAt: string | null;
+  totalGames?: number;
 };
 
 type PublicRankedLadder = {
@@ -320,7 +319,7 @@ function FeaturedLadderSection({
               <div className="ranked-challenge__head">
             <span>{copy.leaderboard.rank}</span>
             <span>{copy.leaderboard.player}</span>
-            <span>{copy.leaderboard.games}</span>
+            <span>{copy.leaderboard.totalGames}</span>
             <span>{copy.leaderboard.mmr}</span>
           </div>
           {entries.length ? entries.map((entry) => (
@@ -339,7 +338,7 @@ function FeaturedLadderSection({
                 ) : null}
                 <span>{entry.username}</span>
               </Link>
-              <span>{entry.gamesPlayed.toLocaleString(localeTags[locale])}</span>
+              <span>{entry.totalGames?.toLocaleString(localeTags[locale]) ?? "—"}</span>
               <b>{entry.mmr.toLocaleString(localeTags[locale])}</b>
             </div>
           )) : (
