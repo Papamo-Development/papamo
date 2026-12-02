@@ -90,6 +90,7 @@ export function SiteFooter({
       <div className="site-footer__links">
         <Link href="/16competitive">1.6 Competitive</Link>
         <Link href="/sms">pSMS</Link>
+        <Link href="/autofill">pAutofill</Link>
 
         {showValveNotice ? (
           <>
