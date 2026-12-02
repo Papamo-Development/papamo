@@ -117,7 +117,7 @@ app.listen(8080);
 
 ## Retries
 
-If your service doesn't answer with 2xx in time, pSMS tries again later, waiting longer each time: 10 seconds, 20, 40 and so on, up to an hour between attempts.
+If your service doesn't answer with 2xx in time, pSMS tries again later, doubling the wait each time up to an hour between attempts. Self-hosted webhooks wait 10 seconds, then 20, 40 and so on; managed webhooks start at 20 seconds.
 
 - **Self-hosted** keeps retrying until it succeeds or you remove the destination.
 - **Managed** stops after 10 attempts and marks the delivery **failed**. You can [replay it](#delivery-log-and-replay).
