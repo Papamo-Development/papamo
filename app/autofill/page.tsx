@@ -28,8 +28,8 @@ export default function AutofillPage() {
       <h2>Set up email autofill</h2>
       <ol>
         <li><strong>Load the extension.</strong> In Chrome, unzip the download, open <code>chrome://extensions</code>, enable Developer mode, and choose <b>Load unpacked</b>. For a temporary Firefox installation, open <code>about:debugging</code>, choose <b>This Firefox → Load Temporary Add-on</b>, and select the ZIP.</li>
-        <li><strong>Get your site’s alias.</strong> Visit the site where you enter the code. In pAutofill, choose <b>Set up email autofill</b>, enter the owner token supplied by your receiver operator, then choose <b>Get alias and listen</b>. Keep the listening tab open.</li>
-        <li><strong>Connect Gmail.</strong> Copy the alias, open <a href="https://mail.google.com/mail/u/0/#settings/fwdandpop">Gmail forwarding settings</a>, and add it as a forwarding address. In the extension, select <b>Review forwarding request on Google</b> and confirm on Google’s page.</li>
+        <li><strong>Get your site’s alias.</strong> Visit the site where you enter the code. Choose <b>Set up email autofill</b> in the popup. Papamo prepares an alias for the current site and starts listening. Keep the setup tab open. For a private receiver, choose <b>Use a self-hosted receiver</b> and enter its URL and owner token.</li>
+        <li><strong>Connect Gmail.</strong> Copy the alias, choose <b>Forward codes from Gmail</b>, open <a href="https://mail.google.com/mail/u/0/#settings/fwdandpop">Gmail forwarding settings</a>, and add it as a forwarding address. In the extension, select <b>Review forwarding request on Google</b> and confirm on Google’s page.</li>
         <li><strong>Choose which messages to forward.</strong> Leave global forwarding off and create a Gmail filter for the site’s verification messages. Request a fresh code on the site and click the suggestion under its code field.</li>
       </ol>
       <p>You can also enter the alias directly when signing up on a site and skip the Gmail steps. For text messages, follow the <Link href="/docs/sms/autofill">pSMS connection guide</Link>.</p>
