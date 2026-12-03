@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { loadPlans, PlansSection } from "../sms/plans";
+import Slideshow from "./slideshow";
 import styles from "./page.module.css";
 
 const chromeStoreUrl = "https://chromewebstore.google.com/detail/psms-autofill/kfenemchnddldcdajamkllejlbekfphe";
@@ -28,10 +29,13 @@ export default async function AutofillPage() {
           <a href={firefoxStoreUrl}><Image src="/images/pautofill/firefox.svg" width={26} height={26} alt="" />Get it on Firefox Add-ons</a>
         </div>
       </div>
-      <figure><Image src="/images/pautofill/verification-field.png" width={1000} height={800} alt="A verification code received through pSMS appears below a code field in Chrome." priority /></figure>
+      <Slideshow />
     </section>
     <section className={`shell ${styles.guide}`}>
-      <h2>Set up pAutofill</h2>
+      <h2>Use pAutofill as your authenticator</h2>
+      <p>When a website shows its two-step verification QR code, open <strong>Authenticator → + → Scan this page</strong>. Review the account title and save it. You can also paste a setup key, upload a QR image, or import a Google Authenticator transfer.</p>
+      <p>Link the account to its sign-in site to see the current code beside the verification field. You can also copy a code from the Authenticator tab. Its countdown shows when the next code arrives.</p>
+      <h2>Set up SMS and email codes</h2>
       <ol>
         <li><strong>Install the extension.</strong> Open the <a href={chromeStoreUrl}>Chrome Web Store listing</a> and select <b>Add to Chrome</b>. Chrome keeps the extension up to date automatically. In Firefox, open the <a href={firefoxStoreUrl}>Firefox Add-ons listing</a> and select <b>Add to Firefox</b>.</li>
         <li><strong>Sign in with Papamo.</strong> Open pAutofill setup and continue with your existing pSMS account.</li>
