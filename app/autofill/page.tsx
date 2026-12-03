@@ -43,7 +43,7 @@ export default async function AutofillPage() {
         <li><strong>Set up email.</strong> Copy your account alias. Use it at signup or add it in <a href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F%23settings%2Ffwdandpop">Gmail forwarding settings</a>, click <strong>Next</strong>, and complete Google’s identity check if prompted. Check the alias in the popup and click <strong>Proceed</strong>. Open the confirmation link in pAutofill, then create a Gmail filter for the verification messages you want to forward.</li>
         <li><strong>Finish setup.</strong> Keep the setup tab open for email. Click the suggestion on the site where you want to fill a code.</li>
       </ol>
-      <p>You can also enter the alias directly when signing up on a site and skip the Gmail steps. For text messages, follow the <Link href="/docs/sms/autofill">pSMS connection guide</Link>.</p>
+      <p>You can also enter the alias directly when signing up on a site and skip the Gmail steps. To receive codes on your own domain, <Link href="/docs/autofill/self-host-email">set up a self-hosted email receiver</Link>. For text messages, follow the <Link href="/docs/sms/autofill">pSMS connection guide</Link>.</p>
       <h2>Sync up to 5 authenticators free or 5,000 with Papamo Plus</h2>
       <p>In Settings, choose <strong>Enable encrypted authenticator sync</strong>. On a new browser, sign in to the same Papamo account, unlock pSMS with your existing recovery kit, and enable sync. Accounts saved with sync and export enabled return with their titles and linked sites.</p>
       <h2>What the receiver keeps</h2>

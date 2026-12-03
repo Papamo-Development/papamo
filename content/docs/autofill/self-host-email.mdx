@@ -1,0 +1,58 @@
+---
+title: "Self-host an email receiver"
+description: "Run your own pAutofill receiver, connect your domain and get email verification codes in your browser."
+---
+
+The receiver creates an email alias for each website. It accepts mail sent to that alias, extracts a verification code and sends it encrypted to your open setup tab. You can keep using your existing mailbox.
+
+If someone runs the receiver for you, ask them privately for the receiver URL and your owner token, then [connect the extension](#connect-the-extension).
+
+## Start the receiver locally
+
+You need access to the private pAutofill receiver repository to run these commands. If you already have a receiver URL and owner token, skip to [Connect the extension](#connect-the-extension).
+
+Install Bun and Git on the computer running the receiver. In a terminal, run the following commands. The example domain lets you try creating an alias locally. For real mail, use a dedicated subdomain you control.
+
+```sh
+git clone https://github.com/keenplify/pAutofill.git
+cd pAutofill
+bun install --frozen-lockfile
+export PAUTOFILL_MAIL_DOMAIN=codes.example.com
+export PAUTOFILL_DB="$PWD/pautofill.sqlite"
+bun backend/main.ts issue-token
+bun backend/main.ts serve
+```
+
+Save the token printed by `issue-token` privately. Each run creates a new owner. Keep the database file across restarts so existing tokens and aliases keep working.
+
+Leave the service running. In another terminal on the same computer, run `curl http://127.0.0.1:47833/healthz`. A running receiver replies `ok`. Your local receiver URL is `http://127.0.0.1:47833` when the browser runs on this computer.
+
+## Enable delivery from the internet
+
+Receiving mail from a website or Gmail requires a server reachable on TCP port 25. Run the service on that server using the domain and database you chose above.
+
+1. In DNS, point the MX record for your alias subdomain (for example, `codes.example.com`) to the receiver hostname (for example, `receiver.example.com`) with priority 10. Point that hostname’s A record to your server’s public IPv4 address. Add an AAAA record only if the server accepts IPv6 mail. Keep your main mailbox’s MX records intact.
+1. Install a TLS certificate for the receiver hostname. Set the following environment variables before starting the service. Replace the paths with your certificate chain and private key. Route public TCP port 25 to port 2525 on this server. The SMTP listener requires STARTTLS.
+
+```sh
+export SMTP_HOST=0.0.0.0
+export SMTP_PORT=2525
+export SMTP_CERT=/path/to/fullchain.pem
+export SMTP_KEY=/path/to/privkey.pem
+bun backend/main.ts serve
+```
+
+Stop the earlier local process first if it is running on this server. Configure your service manager to keep this process running with the same settings.
+
+For browsers on other computers, serve HTTPS on the receiver hostname and reverse proxy to `http://127.0.0.1:47833`. Disable proxy buffering and caching for the live stream, and disable request and response body logging. Check that `https://receiver.example.com/healthz` returns `ok` from the browser. Use your own hostname in that URL.
+
+## Connect the extension
+
+1. Return to the email setup tab. Enter the HTTPS website where you will fill a code.
+1. Under **Use a self-hosted receiver**, enter the receiver URL (just the origin, without `/healthz`) and the owner token. Select **Get alias and listen** and approve the requested site access.
+1. Copy the alias. Use it as the email address on the website, or follow the Gmail forwarding steps to send just that website’s verification emails to the alias.
+1. Keep the setup tab connected, request a fresh code on the website and click the suggestion under its verification field.
+
+## If a code doesn’t arrive
+
+If setup cannot create an alias, check the health URL and confirm the token was issued against the running service’s database. If alias creation works but mail bounces, check the alias subdomain’s MX record, port 25 routing and SMTP certificate. If mail was accepted while the tab was disconnected, reconnect and request a fresh code. The receiver discards ordinary messages after processing.
