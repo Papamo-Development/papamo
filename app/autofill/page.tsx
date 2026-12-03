@@ -5,6 +5,8 @@ import { SiteFooter, SiteHeader } from "../site-chrome";
 import { loadPlans, PlansSection } from "../sms/plans";
 import styles from "./page.module.css";
 
+const chromeStoreUrl = "https://chromewebstore.google.com/detail/psms-autofill/kfenemchnddldcdajamkllejlbekfphe";
+
 export const metadata: Metadata = {
   title: "pAutofill | Papamo Software",
   description: "Fill verification codes from your email alias or pSMS inbox in Chrome and Firefox.",
@@ -19,7 +21,8 @@ export default async function AutofillPage() {
         <h1>pAutofill</h1>
         <p>Get the verification code from your email or pSMS inbox right in the field that asks for it. Click the suggestion to fill it.</p>
         <div className="sms-actions">
-          <a className="sms-primary" href="/downloads/pautofill/pautofill-chrome.zip" download>Download for Chrome</a>
+          <a className="sms-primary" href={chromeStoreUrl}>Get it on the Chrome Web Store</a>
+          <a href="/downloads/pautofill/pautofill-chrome.zip" download>Chrome ZIP</a>
           <a href="/downloads/pautofill/pautofill-firefox.zip" download>Firefox ZIP</a>
         </div>
       </div>
@@ -28,7 +31,7 @@ export default async function AutofillPage() {
     <section className={`shell ${styles.guide}`}>
       <h2>Set up pAutofill</h2>
       <ol>
-        <li><strong>Load the extension.</strong> In Chrome, unzip the download, open <code>chrome://extensions</code>, enable Developer mode, and choose <b>Load unpacked</b>. For a temporary Firefox installation, open <code>about:debugging</code>, choose <b>This Firefox → Load Temporary Add-on</b>, and select the ZIP.</li>
+        <li><strong>Install the extension.</strong> Open the <a href={chromeStoreUrl}>Chrome Web Store listing</a> and select <b>Add to Chrome</b>. For the Chrome ZIP, unzip it and use <b>Load unpacked</b> in Developer mode at <code>chrome://extensions</code>. For a temporary Firefox installation, open <code>about:debugging</code>, choose <b>This Firefox → Load Temporary Add-on</b>, and select the ZIP.</li>
         <li><strong>Sign in with Papamo.</strong> Open pAutofill setup and continue with your existing pSMS account.</li>
         <li><strong>Set up SMS.</strong> Connect your pSMS inbox and unlock it with your recovery kit if prompted.</li>
         <li><strong>Set up email.</strong> Copy your account alias. Use it at signup or add it in <a href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F%23settings%2Ffwdandpop">Gmail forwarding settings</a>, click <strong>Next</strong>, and complete Google’s identity check if prompted. Check the alias in the popup and click <strong>Proceed</strong>. Open the confirmation link in pAutofill, then create a Gmail filter for the verification messages you want to forward.</li>
