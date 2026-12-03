@@ -80,8 +80,8 @@ export default function Home() {
             <span className="text-link">View 1.6 Competitive <Arrow /></span>
           </div>
         </Link>
-        <Link className="sms-release shell" href="/sms"><div><h3><Image className="sms-home-logo" src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" unoptimized /></h3><p>An open-source, encrypted SMS inbox you can use in your browser or host yourself.</p></div><span className="text-link">Explore pSMS <Arrow /></span></Link>
-        <Link className="sms-release shell" href="/autofill"><div><h3 style={{display:"flex",alignItems:"center",gap:10}}><Image src="/images/pautofill/icon.png" width={32} height={32} alt="" />pAutofill</h3><p>Fill sign-in codes from your texts, email, or authenticator in Chrome and Firefox.</p></div><span className="text-link">Explore pAutofill <Arrow /></span></Link>
+        <Link className="sms-release shell" href="/sms"><div><h3><Image src="/images/psms/icon.svg" width={48} height={48} alt="" unoptimized />pSMS</h3><p>An open-source, encrypted SMS inbox you can use in your browser or host yourself.</p></div><span className="text-link">Explore pSMS <Arrow /></span></Link>
+        <Link className="sms-release shell" href="/autofill"><div><h3><Image src="/images/pautofill/icon.png" width={48} height={48} alt="" />pAutofill</h3><p>Fill sign-in codes from your texts, email, or authenticator in Chrome and Firefox.</p></div><span className="text-link">Explore pAutofill <Arrow /></span></Link>
       </section>
 
       <section className="manifesto">

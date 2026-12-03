@@ -3,7 +3,7 @@
 .hero p,.guide { font-size:1.16rem; line-height:1.5; }
 .hero p { margin:1rem 0 1.7rem; max-width:42ch; }
 .hero figure { margin:0; }
-.hero img { width:100%; height:auto; display:block; border:2px solid currentColor; }
+.hero figure img { width:100%; height:auto; display:block; border:2px solid currentColor; }
 .guide { border-top:2px solid currentColor; padding-block:2.5rem 4rem; }
 .guide h2 { font-size:clamp(1.8rem,3vw,2.6rem); margin:0 0 1rem; line-height:1.1; }
 .guide ol { list-style:decimal; padding-left:1.6rem; }
@@ -11,3 +11,5 @@
 .guide p + h2 { margin-top:2.5rem; }
 .guide a { text-decoration:underline; }
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+.hero a:has(img) { display:inline-flex; align-items:center; gap:.55em; }
