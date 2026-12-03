@@ -9,18 +9,29 @@ If someone runs the receiver for you, ask them privately for the receiver URL an
 
 ## Start the receiver locally
 
-You need access to the private pAutofill receiver repository to run these commands. If you already have a receiver URL and owner token, skip to [Connect the extension](#connect-the-extension).
-
-Install Bun and Git on the computer running the receiver. In a terminal, run the following commands. The example domain lets you try creating an alias locally. For real mail, use a dedicated subdomain you control.
+On a 64-bit Intel or AMD Linux server (glibc 2.28 or newer), [download the Rust receiver for Linux](/downloads/pautofill/receiver-1.0.0-linux-x86_64.tar.gz). Extract it and open the directory:
 
 ```sh
-git clone https://github.com/keenplify/pAutofill.git
-cd pAutofill
-bun install --frozen-lockfile
+tar -xzf receiver-1.0.0-linux-x86_64.tar.gz
+cd pautofill-receiver
+```
+
+On macOS or another Linux architecture, [download the receiver source](/downloads/pautofill/receiver-1.0.0-source.tar.gz). Install Rust 1.98 or newer and a C toolchain, then build it:
+
+```sh
+tar -xzf receiver-1.0.0-source.tar.gz
+cd pautofill-receiver
+cargo build --release --locked
+cp target/release/pautofill-receiver .
+```
+
+Choose a dedicated subdomain you control for real mail. You can use the example domain to try creating an alias locally. In the receiver directory, run:
+
+```sh
 export PAUTOFILL_MAIL_DOMAIN=codes.example.com
 export PAUTOFILL_DB="$PWD/pautofill.sqlite"
-bun backend/main.ts issue-token
-bun backend/main.ts serve
+./pautofill-receiver issue-token
+./pautofill-receiver serve
 ```
 
 Save the token printed by `issue-token` privately. Each run creates a new owner. Keep the database file across restarts so existing tokens and aliases keep working.
@@ -39,7 +50,7 @@ export SMTP_HOST=0.0.0.0
 export SMTP_PORT=2525
 export SMTP_CERT=/path/to/fullchain.pem
 export SMTP_KEY=/path/to/privkey.pem
-bun backend/main.ts serve
+./pautofill-receiver serve
 ```
 
 Stop the earlier local process first if it is running on this server. Configure your service manager to keep this process running with the same settings.
