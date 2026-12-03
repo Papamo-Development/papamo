@@ -30,12 +30,12 @@ export default function AutofillPage() {
         <li><strong>Load the extension.</strong> In Chrome, unzip the download, open <code>chrome://extensions</code>, enable Developer mode, and choose <b>Load unpacked</b>. For a temporary Firefox installation, open <code>about:debugging</code>, choose <b>This Firefox → Load Temporary Add-on</b>, and select the ZIP.</li>
         <li><strong>Sign in with Papamo.</strong> Open pAutofill setup and continue with your existing pSMS account.</li>
         <li><strong>Set up SMS.</strong> Connect your pSMS inbox and unlock it with your recovery kit if prompted.</li>
-        <li><strong>Set up email.</strong> Copy your account alias. Use it at signup or add it in <a href="https://mail.google.com/mail/u/0/#settings/fwdandpop">Gmail forwarding settings</a>, confirm the request, and create a filter for the messages to forward.</li>
+        <li><strong>Set up email.</strong> Copy your account alias. Use it at signup or add it in <a href="https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F%23settings%2Ffwdandpop">Gmail forwarding settings</a>, click <strong>Next</strong>, and complete Google’s identity check if prompted. Check the alias in the popup and click <strong>Proceed</strong>. Open the confirmation link in pAutofill, then create a Gmail filter for the verification messages you want to forward.</li>
         <li><strong>Finish setup.</strong> Keep the setup tab open for email. Click the suggestion on the site where you want to fill a code.</li>
       </ol>
       <p>You can also enter the alias directly when signing up on a site and skip the Gmail steps. For text messages, follow the <Link href="/docs/sms/autofill">pSMS connection guide</Link>.</p>
       <h2>What the receiver keeps</h2>
-      <p>The receiver saves your account-to-alias mapping. It reads incoming mail in memory, encrypts the code or confirmation link for your connected extension, and discards the message. Mail received while disconnected is discarded. Gmail manages its own copy.</p>
+      <p>The receiver saves your account-to-alias mapping. It reads incoming mail in memory, encrypts the code or confirmation link for your connected extension, and discards the message. During setup, the receiver keeps the latest Gmail confirmation link in memory so you can reopen the extension. Finishing setup clears it. It also expires after 15 minutes. Codes are delivered only while connected. Gmail manages its own copy.</p>
     </section>
     <SiteFooter />
   </main>;
