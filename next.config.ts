@@ -7,6 +7,16 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      ...["chrome", "firefox"].map((browser) => ({
+        source: `/downloads/pautofill/pautofill-${browser}.zip`,
+        destination: `https://github.com/keenplify/pAutofill/releases/download/extension-v0.8.6/pautofill-${browser}.zip`,
+        permanent: false,
+      })),
+      ...["linux-x86_64", "source"].map((variant) => ({
+        source: `/downloads/pautofill/receiver-1.0.0-${variant}.tar.gz`,
+        destination: `https://github.com/keenplify/pAutofill/releases/download/receiver-v1.0.0/receiver-1.0.0-${variant}.tar.gz`,
+        permanent: true,
+      })),
       // Consolidate seasonal links onto the permanent product URL.
       {
         source: "/16competitive/halloween2026",
