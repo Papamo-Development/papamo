@@ -29,7 +29,7 @@ export function PlusBilling() {
   };
   useEffect(() => { openBilling().catch((cause) => setError(billingError(cause))); }, []);
   return <main className="identity-shell"><section>
-    <h1>pSMS Plus</h1>
+    <h1>Papamo Plus</h1>
     {error ? <p role="alert">{error}</p>
       : <p role="status">Opening Polar billing…</p>}
     <div className="billing-actions">

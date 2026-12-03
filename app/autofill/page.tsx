@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
+import { loadPlans, PlansSection } from "../sms/plans";
 import styles from "./page.module.css";
 
 export const metadata: Metadata = {
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/autofill" },
 };
 
-export default function AutofillPage() {
+export default async function AutofillPage() {
   return <main className="sms-page">
     <SiteHeader dark githubUrl={null} />
     <section className={`shell ${styles.hero}`}>
@@ -37,6 +38,7 @@ export default function AutofillPage() {
       <h2>What the receiver keeps</h2>
       <p>The receiver saves your account-to-alias mapping. It reads incoming mail in memory, encrypts the code or confirmation link for your connected extension, and discards the message. During setup, the receiver keeps the latest Gmail confirmation link in memory so you can reopen the extension. Finishing setup clears it. It also expires after 15 minutes. Codes are delivered only while connected. Gmail manages its own copy.</p>
     </section>
+    <PlansSection plans={await loadPlans()} />
     <SiteFooter />
   </main>;
 }

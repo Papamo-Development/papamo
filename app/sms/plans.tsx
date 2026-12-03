@@ -25,7 +25,7 @@ function price(plan: Plan) {
   return plan.price_label || amount;
 }
 function planAction(plan: Plan) {
-  if (plan.id === "plus") return <Link className="sms-primary" href="/login?product=psms-plus" prefetch={false}>Get pSMS Plus</Link>;
+  if (plan.id === "plus") return <Link className="sms-primary" href="/login?product=psms-plus" prefetch={false}>Get Papamo Plus</Link>;
   if (plan.id === "free") return <Link className="sms-primary" href="/sms/inbox">Open pSMS inbox</Link>;
   if (plan.id === "enterprise") return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>Contact sales</a>;
   return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>{plan.available ? "Upgrade" : "Join the waitlist"}</a>;
@@ -35,10 +35,10 @@ function planAction(plan: Plan) {
 export function PlansSection({ plans, heading = "Plans" }: { plans: Plan[]; heading?: string }) {
   return <section className="shell sms-plans" aria-labelledby="plans">
     <h2 id="plans">{heading}</h2>
-    <p>Self-hosted pSMS is free and unlimited. Plus adds papamo.dev conveniences to a hosted or self-hosted archive; Enterprise adds support.</p>
+    <p>Papamo Plus is one subscription for pSMS and pAutofill. Self-hosted pSMS stays free.</p>
     <ul>{plans.map((plan) => <li key={plan.id} id={plan.id === "plus" ? "psms-plus" : undefined}>
-      <h3>{plan.name}</h3><p className="sms-price">{price(plan)}</p>
-      <ul>{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
+      <h3>{plan.id === "plus" ? "Papamo Plus" : plan.name}</h3><p className="sms-price">{price(plan)}</p>
+      <ul>{plan.id === "plus" && <li>One subscription for pSMS and pAutofill</li>}{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
       {planAction(plan)}
     </li>)}</ul>
   </section>;
