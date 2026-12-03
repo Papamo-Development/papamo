@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { desktopReturn } from "../../desktop-return";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
@@ -87,6 +88,7 @@ export async function POST(
         "webhook-add",
         "webhook-remove",
         "webhook-replay",
+        "pautofill-account",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -111,6 +113,12 @@ export async function POST(
         return reply({ error: "Account changed. Open your inbox again." }, 409);
       const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
       if (!key) return reply({ error: "The archive is unavailable." }, 503);
+      if (action === "pautofill-account") {
+        const accountKey = createHmac("sha256",key).update("pautofill-account-exchange-v1").digest("hex");
+        const grant = await remote("https://autofill.papamo.dev/v1/account/exchange",accountKey,{subject:String(player.id)});
+        if (!grant.ok) return reply({error:"Email setup is unavailable."},503);
+        return reply({...await grant.json(),username:player.username,subject:String(player.id)});
+      }
       if (action.startsWith("autofill-")) {
         const owner = await remote(archive + "/auth/exchange", key, {
           subject: player.id,

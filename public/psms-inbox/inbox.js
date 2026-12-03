@@ -1647,7 +1647,7 @@ window.connectPapamoAutofill = async () => {
     return {state:"needs-key"};
   }
   const grant = await request("autofill-create", {subject:account});
-  return {state:"connected",key:raw,token:grant.token,username:grant.username};
+  return {state:"connected",subject:String(account),key:raw,token:grant.token,username:grant.username};
 };
 // The extension saved the connection.
 window.papamoAutofillConnected = (username) => {
