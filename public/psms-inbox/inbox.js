@@ -1640,6 +1640,10 @@ $("autofill-words").onsubmit = (event) => {
 $("autofill-close").onclick = () => autofillDialog.close();
 window.connectPapamoAutofill = async () => {
   if (!subject) return {state:"loading"};
+  if (activeInbox) {
+    switchInbox(null);
+    return {state:"loading"};
+  }
   const account = subject;
   const raw = sessionRecovery || await recall(account).catch(() => null);
   if (!raw) {
@@ -1647,7 +1651,7 @@ window.connectPapamoAutofill = async () => {
     return {state:"needs-key"};
   }
   const grant = await request("autofill-create", {subject:account});
-  return {state:"connected",subject:String(account),key:raw,token:grant.token,username:grant.username};
+  return {state:"connected",personalKit:true,subject:String(account),key:raw,token:grant.token,username:grant.username};
 };
 // The extension saved the connection.
 window.papamoAutofillConnected = (username) => {

@@ -12,4 +12,7 @@
 .guide a { text-decoration:underline; }
 @media(max-width:700px){.hero{grid-template-columns:minmax(0,1fr)}}
 
+.productName { display:flex; align-items:center; gap:.18em; }
+.productName img { width:.78em; height:.78em; }
+
 .hero a:has(img) { display:inline-flex; align-items:center; gap:.55em; }

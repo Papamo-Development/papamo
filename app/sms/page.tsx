@@ -72,7 +72,7 @@ export default async function SmsPage() {
         <p>Focus a verification field on a site you’ve enabled. When a matching SMS arrives, click the sender’s suggestion to fill the code.</p>
         <div className="sms-actions"><Link className="sms-primary" href="/autofill">Get pAutofill <ArrowUpRight size={16} aria-hidden="true" /></Link><Link href="/docs/sms/autofill">SMS setup guide</Link></div>
       </div>
-      <a className="sms-preview" href="/images/psms/browser-autofill.png"><Image src="/images/psms/browser-autofill.png" width={900} height={650} alt="A GLOBE SMS code suggested beside a verification field in Chrome" unoptimized /></a>
+      <a className="sms-preview" href="/images/pautofill/verification-field.png"><Image src="/images/pautofill/verification-field.png" width={1000} height={800} alt="A sample SMS code suggested beside a verification field in Chrome" unoptimized /></a>
     </section>
     <section className="shell sms-autofill" aria-labelledby="sms-events">
       <div><h2 id="sms-events">Start a workflow when a text arrives.</h2>

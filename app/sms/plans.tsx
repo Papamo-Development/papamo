@@ -35,10 +35,10 @@ function planAction(plan: Plan) {
 export function PlansSection({ plans, heading = "Plans" }: { plans: Plan[]; heading?: string }) {
   return <section className="shell sms-plans" aria-labelledby="plans">
     <h2 id="plans">{heading}</h2>
-    <p>Papamo Plus is one subscription for pSMS and pAutofill. Self-hosted pSMS stays free.</p>
+    <p>Papamo Plus is one subscription for pSMS and pAutofill. Your subscription helps keep both services running for free users. Self-hosted pSMS stays free.</p>
     <ul>{plans.map((plan) => <li key={plan.id} id={plan.id === "plus" ? "psms-plus" : undefined}>
       <h3>{plan.id === "plus" ? "Papamo Plus" : plan.name}</h3><p className="sms-price">{price(plan)}</p>
-      <ul>{plan.id === "plus" && <li>One subscription for pSMS and pAutofill</li>}{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
+      <ul>{(plan.id === "free" || plan.id === "plus") && <li>Store and sync up to {plan.id === "plus" ? "5,000" : "5"} pAutofill authenticators with your pSMS recovery kit</li>}{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
       {planAction(plan)}
     </li>)}</ul>
   </section>;
