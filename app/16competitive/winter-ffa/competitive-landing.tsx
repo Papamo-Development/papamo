@@ -7,8 +7,6 @@ import { ArrowLeft, ArrowUpRight, ChevronDown, Gift } from "lucide-react";
 import { SiteFooter, SiteHeader } from "../../site-chrome";
 import { SITE_URL } from "../../site-url";
 import { cookies, headers } from "next/headers";
-import { LinuxDownloadLink } from "../download-button";
-import "../browser-play-modal.css";
 import { BrowserPlayLink } from "../browser-play-link";
 import { playCopy } from "../play-copy";
 import { LadderTabs } from "../ladder-tabs";
@@ -379,17 +377,10 @@ export default async function CompetitivePage({
     if (arch) query.set("arch", arch);
     return `/16competitive/download/${platform}${query.size ? `?${query}` : ""}`;
   };
-  const requestHeaders = await headers();
   const locale = await resolvePageLocale(params);
   const copy = translations[locale];
 
-  const userAgent = requestHeaders.get("user-agent") ?? "";
-  const isMobile = /android|iphone|ipad|mobile/i.test(userAgent);
-  const isLinux = /linux/i.test(userAgent) && !isMobile;
   const play = playCopy[locale];
-  const isMac = /macintosh|mac os x/i.test(userAgent) && !isMobile;
-  const primaryLabel = isMac ? copy.hero.downloadMac : isLinux ? copy.hero.downloadLinux : copy.hero.downloadWindows;
-  const primaryHref = isLinux ? "#linux-downloads" : downloadUrl(isMac ? "mac" : "windows");
   const featuredLadder = await getFeaturedLadder();
 
   return (
@@ -521,15 +512,11 @@ export default async function CompetitivePage({
           <h2 className={styles.campaign}>Winter <span>FFA</span></h2>
           <p>{winterIntro[locale]}</p>
           <div className="product-actions">
-            {isMobile ? <Link className="button button--gold product-actions__desktop" href="#download">{play.choose}<Arrow /></Link> : isLinux
-              ? <LinuxDownloadLink className="button button--gold product-actions__desktop">{primaryLabel} <Arrow /></LinuxDownloadLink>
-              : <Link className="button button--gold product-actions__desktop" href={primaryHref}>{primaryLabel} <Arrow /></Link>}
-            <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={primaryHref} downloadLabel={primaryLabel}
-              className="button button--ghost product-actions__browser"
+            <BrowserPlayLink partnerId={partnerId}
+              className="button button--gold"
             >
               {copy.hero.playWeb} <Arrow />
             </BrowserPlayLink>
-            <Link className="button button--gold product-actions__mobile" href="#download">{play.choose}<Arrow /></Link>
             <Link className="product-actions__other-downloads" href="#download">
               {copy.hero.viewOtherDownloads} <Arrow />
             </Link>
@@ -563,7 +550,7 @@ export default async function CompetitivePage({
           <h2 id="play-guide-title">{play.choose}</h2>
           <div className="play-guide__paths">
             <div><h3>{play.desktop}</h3><p>{play.desktopDetail}</p><Link className="text-link" href="#download">{play.choose}<Arrow /></Link></div>
-            <div><h3>{play.browser}</h3><p>{play.browserDetail}</p><BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={primaryHref} downloadLabel={primaryLabel} className="text-link">{copy.hero.playWeb}<Arrow /></BrowserPlayLink></div>
+            <div><h3>{play.browser}</h3><p>{play.browserDetail}</p><BrowserPlayLink partnerId={partnerId} className="text-link">{copy.hero.playWeb}<Arrow /></BrowserPlayLink></div>
           </div>
           <p className="play-guide__device">{play.devices}</p>
         </div>
@@ -651,7 +638,7 @@ export default async function CompetitivePage({
             <Link href={downloadUrl("linux", "arm64")}><b>ARM64</b><small>{copy.download.armModern}</small></Link>
           </div>
         </details>
-          <BrowserPlayLink partnerId={partnerId} locale={locale} downloadHref={primaryHref} downloadLabel={primaryLabel}
+          <BrowserPlayLink partnerId={partnerId}
           >
             <span><b>{copy.download.web}</b><small>{play.browserDetail}</small></span><Arrow />
           </BrowserPlayLink>
