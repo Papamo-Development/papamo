@@ -1172,10 +1172,8 @@ $("settings").onclick = async () => {
   for (const radio of document.querySelectorAll('input[name="theme"]')) radio.checked = radio.value === savedTheme();
   $("notify-texts").checked = notifyOn();
   $("notify-texts").disabled = !("Notification" in window);
-  $("recovery-locked").hidden = !!sessionRecovery;
-  $("recovery-open").hidden = !sessionRecovery;
-  $("phrase-box").open = false;
-  $("phrase-again").textContent = "";
+  $("archive-erase").hidden = !!activeInbox;
+  $("erase-note").textContent = "";
   $("api-key-expiry").value = "year";
   $("api-keys-section").hidden = !!activeInbox;
   $("settings-dialog").showModal();
@@ -1201,7 +1199,6 @@ $("notify-texts").onchange = async () => {
 $("settings-dialog").addEventListener("close", () => {
   keyDialogVersion++;
   clearIssuedKey();
-  $("phrase-again").textContent = "";
 });
 for (const radio of document.querySelectorAll('input[name="theme"]'))
   radio.onchange = () => {
@@ -1217,20 +1214,23 @@ $("settings-pair").onclick = () => {
   $("settings-dialog").close();
   openPairing();
 };
-$("phrase-box").addEventListener("toggle", async () => {
-  if (!$("phrase-box").open || !sessionRecovery) return;
-  const { recoveryWords } = await import("./recovery-kit.js");
-  $("phrase-again").textContent = recoveryWords(sessionRecovery)?.map((w, i) => i + 1 + ". " + w).join("   ") || sessionRecovery;
-});
-$("kit-again").onclick = async () => {
-  if (!sessionRecovery) return;
-  const { recoveryPdf } = await import("./recovery-kit.js");
-  const url = URL.createObjectURL(new Blob([await recoveryPdf(sessionRecovery, $("account-name").textContent)], { type: "application/pdf" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = "pSMS-Recovery-Kit.pdf";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 10000);
+// The recovery kit is shown once. Someone who lost it starts over: the server erases the
+// archive and disconnects its phones, this browser forgets the old key, and the next Connect a
+// phone makes a new key and shows a new kit.
+$("archive-erase").onclick = async () => {
+  if (!confirm("Erase every message in this archive and disconnect your phones? This cannot be undone.")) return;
+  if (!confirm("Last check: all of your stored texts will be deleted for good. Erase the archive?")) return;
+  $("archive-erase").disabled = true;
+  $("erase-note").textContent = "Erasing…";
+  try {
+    await request("archive-erase");
+    if (subject) await forget(vault()).catch(() => {});
+    try { localStorage.removeItem("psms-kit-due:" + subject); } catch {}
+    location.reload();
+  } catch (error) {
+    $("erase-note").textContent = error.message;
+    $("archive-erase").disabled = false;
+  }
 };
 $("lock-cancel").onclick = () => $("lock-dialog").close();
 $("lock-confirm").onclick = async () => {

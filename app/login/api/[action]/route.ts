@@ -66,6 +66,7 @@ export async function POST(
         "pair-opened",
         "phones",
         "phone-remove",
+        "archive-erase",
         "mark-read",
         "contact-cards",
         "contact-save",
@@ -425,6 +426,11 @@ export async function POST(
         const result = await call(archive + "/phones/" + data.id, token, undefined, "DELETE");
         if (!result.ok && result.status !== 404)
           return reply({ error: "Could not disconnect that phone." }, 503);
+        out = reply({ ok: true });
+      }
+      if (action === "archive-erase") {
+        const result = await call(archive + "/archive", token, undefined, "DELETE");
+        if (!result.ok) return reply({ error: "Could not erase the archive." }, 503);
         out = reply({ ok: true });
       }
       if (action === "pair-opened") {
