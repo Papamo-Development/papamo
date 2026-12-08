@@ -408,7 +408,7 @@ async function loadOutbox() {
       request("outbox"),
       hasComputer === null ? request("phones").catch(() => null) : null,
     ]);
-    if (phones) hasComputer = phones.phones.some((p) => p.kind === "computer");
+    if (phones) hasComputer = phones.phones.some((p) => p.kind === "computer" && p.client !== "pAutofill");
     computerSeen = computer_seen_at ?? null;
     if (computerSeen) hasComputer = true;
     const opened = await Promise.all(messages.map(async (m) => {

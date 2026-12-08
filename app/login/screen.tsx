@@ -82,21 +82,31 @@ export default function Login({
       }
       const attempt = ++sequence;
       const params = new URLSearchParams(window.location.hash.slice(1));
-      if (!params.has("desktop")) {
+      // pSMS for Mac opens #desktop=port, the pAutofill app #pautofill-desktop=port.
+      const app = params.has("desktop")
+        ? "desktop"
+        : params.has("pautofill-desktop")
+          ? "pautofill-desktop"
+          : null;
+      if (!app) {
         window.location.replace("/sms/inbox");
         return;
       }
+      const name = app === "desktop" ? "pSMS" : "pAutofill";
       try {
-        const { url } = await call("desktop", {
-          port: params.get("desktop"),
+        const { url } = await call(app, {
+          port: params.get(app),
           state: params.get("state"),
           key: params.get("key"),
         });
         if (attempt === sequence) window.location.replace(url);
-      } catch {
+      } catch (e) {
         if (attempt === sequence)
           setNotice(
-            "Could not return to pSMS. Start sign-in again in the desktop app.",
+            (e instanceof Error && app === "pautofill-desktop"
+              ? e.message + " "
+              : "Could not return to " + name + ". ") +
+              "Start sign-in again in the desktop app.",
           );
       }
     }

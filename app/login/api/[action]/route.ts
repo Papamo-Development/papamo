@@ -13,6 +13,10 @@ import {
   productCookie,
   cookieOptions,
 } from "../../service";
+const autofillServer = "https://autofill.papamo.dev";
+// The pAutofill receiver trusts this site with a key derived from the pSMS exchange key.
+const autofillKey = (key: string) =>
+  createHmac("sha256", key).update("pautofill-account-exchange-v1").digest("hex");
 function reply(data: object, status = 200) {
   return NextResponse.json(data, {
     status,
@@ -90,6 +94,7 @@ export async function POST(
         "webhook-remove",
         "webhook-replay",
         "pautofill-account",
+        "pautofill-desktop",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -115,7 +120,7 @@ export async function POST(
       const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
       if (!key) return reply({ error: "The archive is unavailable." }, 503);
       if (action === "pautofill-account") {
-        const accountKey = createHmac("sha256",key).update("pautofill-account-exchange-v1").digest("hex");
+        const accountKey = autofillKey(key);
         // Resolve billing for the personal archive, independently of the selected team inbox.
         let plus = false;
         const archiveGrant = await remote(archive + "/auth/exchange", key, {subject:player.id,username:player.username}).catch(()=>null);
@@ -128,7 +133,7 @@ export async function POST(
             await remote(archive + "/auth/session", token, undefined, "DELETE").catch(()=>null);
           }
         }
-        const grant = await remote("https://autofill.papamo.dev/v1/account/exchange",accountKey,{subject:String(player.id),plus});
+        const grant = await remote(autofillServer + "/v1/account/exchange",accountKey,{subject:String(player.id),plus});
         if (!grant.ok) return reply({error:"Email setup is unavailable."},503);
         return reply({...await grant.json(),username:player.username,subject:String(player.id)});
       }
@@ -176,6 +181,83 @@ export async function POST(
         if (!grant.ok) return reply({ error: "Could not connect pSMS." }, 503);
         const { token } = await grant.json();
         return reply({ url: finish(token) });
+      }
+      if (action === "pautofill-desktop") {
+        // The pAutofill desktop app signs in through this page and gets, sealed to its loopback
+        // key, a year-long session for one-time codes from pSMS and one for the pAutofill receiver.
+        let finish: (payload: string) => string;
+        try {
+          finish = desktopReturn(data.port, data.state, data.key);
+        } catch {
+          return reply({ error: "Invalid desktop sign-in request." }, 400);
+        }
+        const owner = await remote(archive + "/auth/exchange", key, {
+          subject: player.id,
+          username: player.username,
+        });
+        if (!owner.ok) return reply({ error: "Could not connect pSMS." }, 503);
+        const { token } = await owner.json();
+        let plus = false,
+          sms: { token: string; expires_at: number | null } | undefined,
+          refused = 503;
+        try {
+          const me = await remote(archive + "/me", token).catch(() => null);
+          if (me?.ok)
+            plus = ["plus", "enterprise"].includes((await me.json()).plan?.id);
+          const issued = await remote(archive + "/computers", token, {
+            client: "pAutofill",
+          });
+          if (issued.ok) sms = await issued.json();
+          else refused = issued.status === 402 ? 402 : 503;
+        } finally {
+          await remote(archive + "/auth/session", token, undefined, "DELETE").catch(
+            () => null,
+          );
+        }
+        if (!sms || typeof sms.token !== "string")
+          return reply(
+            {
+              error:
+                refused === 402
+                  ? "One-time codes are not included in your pSMS plan."
+                  : "Could not connect pSMS.",
+            },
+            refused,
+          );
+        const grant = await remote(
+          autofillServer + "/v1/account/exchange",
+          autofillKey(key),
+          { subject: String(player.id), plus, desktop: true },
+        ).catch(() => null);
+        const account = grant?.ok ? await grant.json() : null;
+        if (typeof account?.token !== "string") {
+          await remote(archive + "/auth/session", sms.token, undefined, "DELETE").catch(
+            () => null,
+          );
+          return reply({ error: "Could not connect pAutofill." }, 503);
+        }
+        return reply({
+          url: finish(
+            JSON.stringify({
+              version: 1,
+              username: player.username,
+              subject: String(player.id),
+              plus,
+              autofill: {
+                server: autofillServer,
+                token: account.token,
+                expires: account.expires,
+                plus: account.plus === true,
+                plus_expires: account.plus_expires ?? null,
+              },
+              sms: {
+                server: archive,
+                token: sms.token,
+                expires: sms.expires_at === null ? null : sms.expires_at * 1000,
+              },
+            }),
+          ),
+        });
       }
       const stored = unseal(
         "product",
