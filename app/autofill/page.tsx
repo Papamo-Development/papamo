@@ -10,6 +10,10 @@ const chromeStoreUrl = "https://chromewebstore.google.com/detail/psms-autofill/k
 
 const firefoxStoreUrl = "https://addons.mozilla.org/en-US/firefox/addon/pautofill/";
 
+const desktopVersion = "0.1.0";
+
+const macDownloadUrl = `https://github.com/keenplify/pAutofill/releases/download/desktop-v${desktopVersion}/pAutofill-${desktopVersion}-macos.dmg`;
+
 export const metadata: Metadata = {
   title: "pAutofill | Papamo Software",
   description: "Fill verification codes from your email alias or pSMS inbox in Chrome and Firefox.",
@@ -27,9 +31,25 @@ export default async function AutofillPage() {
         <div className="sms-actions">
           <a className="sms-primary" href={chromeStoreUrl}><Image src="/images/pautofill/chrome-web-store.png" width={26} height={26} alt="" />Get it on the Chrome Web Store</a>
           <a href={firefoxStoreUrl}><Image src="/images/pautofill/firefox.svg" width={26} height={26} alt="" />Get it on Firefox Add-ons</a>
+          <a href="#desktop">Download for Mac</a>
         </div>
       </div>
       <Slideshow />
+    </section>
+    <section id="desktop" className={`shell ${styles.desktop}`}>
+      <div>
+        <h2>pAutofill for desktop</h2>
+        <p>Codes outside the browser too: in banking apps, VPN clients and terminals. Press <kbd>⌃ ⌥ Space</kbd> in any app to list your recent text, email and authenticator codes beside the field, and press <kbd>return</kbd> to type one. When a new code arrives while you are in a field, it is offered right there: press <kbd>tab</kbd> to fill it.</p>
+        <p>It works on its own, or with the extension: whichever is signed in shares its sign-in and authenticator entries with the other.</p>
+        <div className="sms-actions">
+          <a className="sms-primary" href={macDownloadUrl}>Download for Mac</a>
+        </div>
+        <p className={styles.small}>Version {desktopVersion} for macOS 13 or later, Apple silicon and Intel. It is not notarized yet, so the first time you open it macOS refuses: open System Settings → Privacy &amp; Security and choose <b>Open Anyway</b>. Then allow it under Accessibility so it can type codes. Windows and Linux are coming.</p>
+      </div>
+      <div className={styles.shots}>
+        <Image src="/images/pautofill/04-desktop-picker.png" width={1920} height={1200} alt="The pAutofill picker beside a verification code field in a desktop app, listing recent and authenticator codes." sizes="(max-width: 700px) 100vw, 50vw" />
+        <Image src="/images/pautofill/05-desktop-offer.png" width={1920} height={1200} alt="A small pAutofill offer under a field showing a text message code that Tab fills." sizes="(max-width: 700px) 100vw, 50vw" />
+      </div>
     </section>
     <section className={`shell ${styles.guide}`}>
       <h2>Set it up</h2>
