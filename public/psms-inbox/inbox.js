@@ -1297,31 +1297,13 @@ const onMac = !onIPhone && navigator.platform === "MacIntel";
 // that opens it.
 let pairDevice = onAndroid ? "android" : "iphone";
 const phoneName = () => (pairDevice === "android" ? "Android phone" : "iPhone");
-// Pairing an Android phone starts with installing the app, since the code is opened by it.
-let androidInstalled = false;
-const androidApp = "https://github.com/keenplify/psms/releases/latest/download/psms-android.apk";
-$("android-installed").onclick = () => {
-  androidInstalled = true;
-  showPairDevice();
-};
 function showPairDevice() {
   const android = pairDevice === "android";
-  const onPhone = onIPhone || onAndroid, install = android && !androidInstalled;
-  $("android-install").hidden = !install;
-  $("phone-here").hidden = !onPhone || install;
-  $("phone-elsewhere").hidden = onPhone || install;
+  const onPhone = onIPhone || onAndroid;
+  $("phone-here").hidden = !onPhone;
+  $("phone-elsewhere").hidden = onPhone;
   // Someone on a phone is connecting that phone, so there is nothing to choose.
   $("pair-device").hidden = onPhone;
-  if (install && !onAndroid && !$("android-qr").firstChild) {
-    const code = new DOMParser().parseFromString(renderSVG(androidApp, { border: 2 }), "image/svg+xml").documentElement;
-    code.setAttribute("role", "img");
-    code.setAttribute("aria-label", "QR code that downloads pSMS for Android");
-    $("android-qr").replaceChildren(code);
-  }
-  $("android-qr").hidden = onAndroid;
-  $("android-install-hint").textContent = onAndroid
-    ? "Download the app, then open the file to install it. The first time, Android asks you to allow installs from your browser."
-    : "Scan this with the phone's camera to download the app, then open the file to install it. The first time, Android asks you to allow installs from your browser.";
   for (const button of $("pair-device").children)
     button.setAttribute("aria-pressed", String(button.dataset.device === pairDevice));
   $("pair-title").textContent = `Connect your ${phoneName()}`;
@@ -1330,14 +1312,14 @@ function showPairDevice() {
   $("mac-here").hidden = android || !onMac || !phoneLink;
   $("scan-hint").hidden = !android && onMac;
   $("scan-hint").textContent = android
-    ? "Now scan this with the phone's camera and choose Open in pSMS on the page that opens. This window moves on when the phone is paired."
+    ? "Scan with your Android phone's camera. The pSMS for Android download starts on the phone, and the page that opens pairs the app. This window moves on when the page opens."
     : "Scan with your iPhone Camera. This window moves on when the page opens.";
   $("cant-scan").textContent = android
     ? "Send the private link to your phone and open it in its browser."
     : "Send the private link to your iPhone, for example with AirDrop.";
   $("verify-title").textContent = `Continue on your ${phoneName()}`;
   $("verify-hint").textContent = android
-    ? "Follow the setup page there. This moves on when pSMS for Android is paired."
+    ? "On the phone: open the downloaded file to install pSMS for Android, then choose Open in pSMS on the page and allow SMS access. This moves on when the app is paired."
     : "Follow the setup page there. This moves on when you tap Next at the end.";
   $("pair-connected").textContent = `Your ${phoneName()} is connected`;
   $("pair-qr").querySelector("svg")?.setAttribute("aria-label", `QR code that opens pSMS setup on your ${phoneName()}`);
@@ -1563,7 +1545,6 @@ async function watchPairing(attempt, raw) {
 function openPairing() {
   clearFiles();
   $("verify-next").hidden = true;
-  androidInstalled = false;
   showPairDevice();
   $("pair-status").textContent = "";
   $("pair-dialog").showModal();

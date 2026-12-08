@@ -66,6 +66,9 @@ if (setup) {
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ token: JSON.parse(setup).token }),
   }).catch(() => {});
+  // Scanning the code on an Android phone starts the app download at once. The address bar no
+  // longer holds the setup, so a reload does not download again.
+  if (android) setTimeout(() => location.assign($("android-download").href), 800);
   pickRegion(new URL(JSON.parse(setup).endpoint).hostname.split(".")[0]);
   void chooseRegion();
 }
