@@ -1465,6 +1465,19 @@ async function watchScan(attempt) {
         worked = true;
         verifyStep("verify-text", "done", worksNote());
         canFinish();
+        // pSMS for Android can pair straight from the code without its setup page, so nothing
+        // reports the page as opened or finished. Its first message is the end of setup.
+        if (!state.ready && pairDevice === "android") {
+          if (!advanced) {
+            advanced = true;
+            scanned("Phone connected.");
+          }
+          void fetch("/sms/pair/ready", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ token: phoneToken }),
+          }).catch(() => {});
+        }
       }
       if (state.ready) {
         $("pair-status").textContent = "";
