@@ -1682,7 +1682,7 @@ $("sign-out").onclick = async () => {
   }
 };
 
-// pSMS Autofill opens this page after "Sign in with Papamo" and calls this until it connects.
+// pAutofill opens this page after "Sign in with Papamo" and calls this until it connects.
 // If the archive isn't unlocked on this browser yet, a focused dialog asks for the recovery
 // kit PDF (or the 12 words); nothing else is needed.
 const autofillDialog = $("autofill-dialog");
