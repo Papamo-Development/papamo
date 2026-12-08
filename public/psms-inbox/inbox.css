@@ -693,3 +693,5 @@ dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
 #pair-device[hidden] { display: none; }
 #pair-device button { border: 0; border-radius: 0; min-height: 40px; padding: .35rem 1.1rem; background: transparent; color: var(--muted); }
 #pair-device button[aria-pressed="true"] { background: var(--active); color: var(--text); font-weight: 650; }
+#pair-qr2 svg { display: block; width: min(13rem, 100%); height: auto; margin-block: .6rem; background: #fff; border-radius: .5rem; }
+#pair-again[hidden] { display: none; }

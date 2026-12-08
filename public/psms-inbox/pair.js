@@ -3,7 +3,13 @@
 const $ = (id) => document.getElementById(id);
 // A Mac adds the shortcut itself and syncs it to the iPhone through iCloud. An Android phone
 // uses the pSMS for Android app instead of a shortcut.
-const android = /Android/i.test(navigator.userAgent);
+// The inbox adds ?d=android when Android was chosen there, so the Android steps also show when
+// the link is opened on a computer first. &go=1 comes from the inbox's second code, for a phone
+// that already has the app: it goes straight to the app.
+const query = new URLSearchParams(location.search);
+const onAndroid = /Android/i.test(navigator.userAgent);
+const android = onAndroid || query.get("d") === "android";
+const straightToApp = onAndroid && query.get("go") === "1";
 document.body.dataset.device = android
   ? "android"
   : navigator.platform === "MacIntel" && navigator.maxTouchPoints < 2 ? "mac" : "phone";
@@ -68,7 +74,9 @@ if (setup) {
   }).catch(() => {});
   // Scanning the code on an Android phone starts the app download at once. The address bar no
   // longer holds the setup, so a reload does not download again.
-  if (android) setTimeout(() => location.assign($("android-download").href), 800);
+  if (straightToApp) setTimeout(() => $("open-app").click(), 300);
+  else if (onAndroid) setTimeout(() => location.assign($("android-download").href), 800);
+  $("android-status").textContent = onAndroid ? "Waiting for pSMS on this phone…" : "Waiting for pSMS on your phone…";
   pickRegion(new URL(JSON.parse(setup).endpoint).hostname.split(".")[0]);
   void chooseRegion();
 }
@@ -90,12 +98,24 @@ $("copy").onclick = async () => {
 };
 // The app takes the same setup as the shortcut, in a link it registers for. The setup stays in
 // the fragment, so it reaches the app without being sent anywhere.
+const appLink = () => {
+  const chosen = JSON.stringify({ ...JSON.parse(setup), endpoint: endpoint($("region").value) });
+  return "psms://pair#s=" + btoa(chosen).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+};
+// For a phone that cannot open the link from here: paste it in pSMS under Paste a setup instead.
+$("copy-android").onclick = async () => {
+  if (!setup) return;
+  try {
+    await navigator.clipboard.writeText(appLink());
+    $("android-copied").textContent = "Copied. In pSMS for Android, tap Paste a setup instead and paste it. Then clear your clipboard.";
+  } catch {
+    $("android-copied").textContent = "Copying failed. Tap Copy pairing code again.";
+  }
+};
 $("open-app").onclick = (event) => {
   event.preventDefault();
   if (!setup) return;
-  const chosen = JSON.stringify({ ...JSON.parse(setup), endpoint: endpoint($("region").value) });
-  const encoded = btoa(chosen).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  location.href = `psms://pair#s=${encoded}`;
+  location.href = appLink();
   $("android-status").textContent = "If nothing opened, install pSMS for Android first, then tap Open in pSMS again.";
 };
 // Steps whose button was used tick themselves, like Copy setup above.

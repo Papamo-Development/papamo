@@ -1296,10 +1296,31 @@ const onMac = !onIPhone && navigator.platform === "MacIntel";
 // pSMS for Android app. The code is the same: the setup page shows the steps for the phone
 // that opens it.
 let pairDevice = onAndroid ? "android" : "iphone";
+// The setup, encoded for the link's fragment. The link also says which phone was chosen, so the
+// setup page shows Android steps even when it is opened somewhere else first.
+let pairEncoded = "";
+const pairLink = (extra = "") =>
+  location.origin + "/sms/pair" + (pairDevice === "android" ? "?d=android" + extra : "") + "#s=" + pairEncoded;
+function qrFor(link, label) {
+  const svg = new DOMParser().parseFromString(renderSVG(link, { border: 2 }), "image/svg+xml").documentElement;
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", label);
+  return svg;
+}
 const phoneName = () => (pairDevice === "android" ? "Android phone" : "iPhone");
 function showPairDevice() {
   const android = pairDevice === "android";
   const onPhone = onIPhone || onAndroid;
+  if (pairEncoded) {
+    phoneLink = pairLink();
+    $("open-phone").href = $("open-mac").href = phoneLink;
+    $("pair-qr").replaceChildren(qrFor(phoneLink, `QR code that opens pSMS setup on your ${phoneName()}`));
+    // Once the app is installed, this second code opens it and pairs without the setup page.
+    if (android && !onPhone)
+      $("pair-qr2").replaceChildren(qrFor(pairLink("&go=1"), "QR code that opens pSMS for Android and pairs it"));
+  }
+  $("pair-again").hidden = !android || onPhone || !pairEncoded;
+  $("qr-again-toggle").hidden = android && !onPhone;
   $("phone-here").hidden = !onPhone;
   $("phone-elsewhere").hidden = onPhone;
   // Someone on a phone is connecting that phone, so there is nothing to choose.
@@ -1319,10 +1340,9 @@ function showPairDevice() {
     : "Send the private link to your iPhone, for example with AirDrop.";
   $("verify-title").textContent = `Continue on your ${phoneName()}`;
   $("verify-hint").textContent = android
-    ? "On the phone: open the downloaded file to install pSMS for Android, then choose Open in pSMS on the page and allow SMS access. This moves on when the app is paired."
+    ? "On the phone: open the downloaded file to install pSMS for Android, then pair it. This moves on when the app is paired."
     : "Follow the setup page there. This moves on when you tap Next at the end.";
   $("pair-connected").textContent = `Your ${phoneName()} is connected`;
-  $("pair-qr").querySelector("svg")?.setAttribute("aria-label", `QR code that opens pSMS setup on your ${phoneName()}`);
 }
 for (const button of $("pair-device").children)
   button.onclick = () => {
@@ -1335,7 +1355,8 @@ const worksNote = () =>
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 function clearFiles() {
   pairAttempt++;
-  phoneLink = phoneToken = pairRecovery = "";
+  phoneLink = phoneToken = pairRecovery = pairEncoded = "";
+  $("pair-qr2").replaceChildren();
   $("open-phone").removeAttribute("href");
   $("open-mac").removeAttribute("href");
   $("pair-qr").replaceChildren();
@@ -1582,14 +1603,9 @@ async function createPairing() {
     const kit = await recoveryPdf(recovery, grant.username);
     if (attempt !== pairAttempt) return;
     const setup = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
-    phoneLink = location.origin + "/sms/pair#s=" + btoa(setup).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    pairEncoded = btoa(setup).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     phoneToken = grant.token;
     pairRecovery = recovery;
-    $("open-phone").href = phoneLink;
-    $("open-mac").href = phoneLink;
-    const svg = new DOMParser().parseFromString(renderSVG(phoneLink, { border: 2 }), "image/svg+xml").documentElement;
-    svg.setAttribute("role", "img");
-    $("pair-qr").replaceChildren(svg);
     showPairDevice();
     const kitUrl = URL.createObjectURL(new Blob([kit], { type: "application/pdf" }));
     urls.push(kitUrl);
