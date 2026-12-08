@@ -1,9 +1,12 @@
 // Reads the private pSMS setup from the URL fragment, removes it from the address bar,
 // and lets the user copy it into the pSMS shortcut's import question.
 const $ = (id) => document.getElementById(id);
-// A Mac adds the shortcut itself and syncs it to the iPhone through iCloud.
-document.body.dataset.device =
-  navigator.platform === "MacIntel" && navigator.maxTouchPoints < 2 ? "mac" : "phone";
+// A Mac adds the shortcut itself and syncs it to the iPhone through iCloud. An Android phone
+// uses the pSMS for Android app instead of a shortcut.
+const android = /Android/i.test(navigator.userAgent);
+document.body.dataset.device = android
+  ? "android"
+  : navigator.platform === "MacIntel" && navigator.maxTouchPoints < 2 ? "mac" : "phone";
 
 function readSetup() {
   const encoded = new URLSearchParams(location.hash.slice(1)).get("s");
@@ -26,7 +29,8 @@ function readSetup() {
 let setup = readSetup();
 history.replaceState(null, "", location.pathname);
 $("missing").hidden = !!setup;
-$("steps").hidden = !setup;
+$("steps").hidden = !setup || android;
+$("android-steps").hidden = !setup || !android;
 
 // Every region stores into the same archive, so pick the one this phone reaches fastest.
 // Some networks block North America but reach the others.
@@ -81,6 +85,16 @@ $("copy").onclick = async () => {
     $("copied").textContent = "Copying failed. Tap Copy setup again.";
   }
 };
+// The app takes the same setup as the shortcut, in a link it registers for. The setup stays in
+// the fragment, so it reaches the app without being sent anywhere.
+$("open-app").onclick = (event) => {
+  event.preventDefault();
+  if (!setup) return;
+  const chosen = JSON.stringify({ ...JSON.parse(setup), endpoint: endpoint($("region").value) });
+  const encoded = btoa(chosen).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  location.href = `psms://pair#s=${encoded}`;
+  $("android-status").textContent = "If nothing opened, install pSMS for Android first, then tap Open in pSMS again.";
+};
 // Steps whose button was used tick themselves, like Copy setup above.
 for (const link of document.querySelectorAll('#steps a.button'))
   link.addEventListener("click", () => link.closest("li")?.classList.add("done"));
@@ -110,6 +124,8 @@ async function waitForFirstRun() {
       });
       if (res.ok && (await res.json()).used && !finished) {
         finished = true;
+        // The app needs no automation step, so its first message finishes the setup.
+        if (android) return void complete();
         finish();
         worked = true;
         updateFinish();
@@ -133,27 +149,45 @@ function updateFinish() {
   $("finish-note").textContent = !worked ? "Run pSMS once first." : $("auto-done").checked ? "" : "Tick the box when the automation is saved.";
 }
 $("auto-done").onchange = updateFinish;
+// Tells the computer's pairing dialog this phone is done, so it can show the recovery kit.
+async function markReady() {
+  const res = await fetch("/sms/pair/ready", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ token: JSON.parse(setup).token }),
+  });
+  if (!res.ok) throw Error();
+}
+function congratulate() {
+  $("steps").hidden = $("android-steps").hidden = $("finish-box").hidden = $("done").hidden = true;
+  $("congrats").hidden = false;
+  scrollTo(0, 0);
+  $("congrats-title").focus();
+}
+async function complete() {
+  for (let attempt = 0; attempt < 5; attempt++) {
+    try {
+      await markReady();
+      break;
+    } catch {
+      await new Promise((done) => setTimeout(done, 2000));
+    }
+  }
+  congratulate();
+}
 $("finish").onclick = async () => {
   if (!setup) return;
   $("finish").disabled = true;
   try {
-    const res = await fetch("/sms/pair/ready", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ token: JSON.parse(setup).token }),
-    });
-    if (!res.ok) throw Error();
+    await markReady();
   } catch {
     $("finish-note").textContent = "Couldn't reach Papamo. Tap Next again.";
     $("finish").disabled = false;
     return;
   }
-  $("steps").hidden = $("finish-box").hidden = $("done").hidden = true;
-  $("congrats").hidden = false;
-  scrollTo(0, 0);
-  $("congrats-title").focus();
+  congratulate();
 };
 if (setup) {
-  $("finish-box").hidden = false;
+  $("finish-box").hidden = android;
   void waitForFirstRun();
 }
