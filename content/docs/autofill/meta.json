@@ -1,4 +1,4 @@
 {
   "title": "pAutofill",
-  "pages": ["self-host-email"]
+  "pages": ["setup", "self-host-email"]
 }

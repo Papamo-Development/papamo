@@ -5,7 +5,7 @@ import { useState } from "react";
 import styles from "./page.module.css";
 
 const slides = [
-  ["01-fill-a-code.png", "Fill a verification code", "A code suggestion appears under a sign-in field."],
+  ["01-fill-a-code.png", "Fill a verification code", "The pAutofill panel under a verification field lists an email code, a text message code and authenticator codes."],
   ["02-recent-codes.png", "Recent codes", "The Codes tab shows messages and copy controls."],
   ["03-authenticator.png", "Authenticator accounts", "The Authenticator tab shows saved accounts and their current codes."],
 ];
