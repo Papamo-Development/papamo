@@ -1405,25 +1405,36 @@ $("qr-again-toggle").onclick = () => {
 };
 // The recovery kit is the only way back into the archive, so the last step can't be skipped:
 // Done unlocks after downloading the kit or confirming the words were written down.
+// The kit is offered once, when the archive's key is made. Connecting another phone later ends
+// without it. The reminder survives closing the dialog before the kit was saved.
+let kitDue = true;
+const kitMark = () => "psms-kit-due:" + subject;
 const updateDone = () => {
-  $("to-confirm").disabled = !(kitDownloaded || $("kit-saved").checked);
+  $("to-confirm").disabled = kitDue && !(kitDownloaded || $("kit-saved").checked);
 };
+function showKitStep() {
+  $("kit-step").hidden = !kitDue;
+  $("pair-step-last").textContent = kitDue ? "Recovery kit" : "Done";
+  $("pair-last").textContent = kitDue ? "One last thing." : "Its texts will appear in this inbox.";
+  updateDone();
+}
 $("recovery").addEventListener("click", () => {
   kitDownloaded = true;
   updateDone();
 });
 $("pair-dialog").addEventListener("cancel", (event) => {
-  if (!document.querySelector('.pair-step[data-step="3"]').hidden) event.preventDefault();
+  if (kitDue && !document.querySelector('.pair-step[data-step="3"]').hidden) event.preventDefault();
 });
 $("kit-saved").onchange = updateDone;
 $("to-confirm").addEventListener("click", async () => {
-  if ($("trust-create").checked && subject && pairRecovery) {
+  if (kitDue && $("trust-create").checked && subject && pairRecovery) {
     const kept = await remember(subject, pairRecovery).then(() => true, () => false);
     if (!kept) {
       $("pair-status").textContent = "This browser could not remember the archive. Keep your recovery kit.";
       return;
     }
   }
+  try { localStorage.removeItem(kitMark()); } catch {}
   $("pair-dialog").close();
   note("Phone connected.");
 });
@@ -1579,6 +1590,13 @@ async function createPairing() {
       crypto.getRandomValues(new Uint8Array(16)),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
+    try {
+      if (!known) localStorage.setItem(kitMark(), "1");
+      kitDue = !known || localStorage.getItem(kitMark()) === "1";
+    } catch {
+      kitDue = !known;
+    }
+    showKitStep();
     const {recoveryPdf,recoveryWords} = await import("./recovery-kit.js");
     const kit = await recoveryPdf(recovery, grant.username);
     if (attempt !== pairAttempt) return;
