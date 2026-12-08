@@ -377,7 +377,6 @@ iframe {
 #account-name { font-size: 1.15rem; overflow-wrap: anywhere; }
 .account-panel button { text-align: start; border: 0; background: transparent; padding-inline: .4rem; }
 .account-panel button:hover { background: var(--active); }
-#game { margin-top: .65rem; border-top: 1px solid var(--line); border-radius: 0; }
 #first-run { max-width: 36rem; }
 #first-run ol { padding-inline-start: 1.5rem; }
 #first-run li { margin-block: .6rem; }
@@ -694,3 +693,6 @@ dialog#plans-dialog { width: min(760px, calc(100vw - 32px)); max-width: none; }
 #pair-device[hidden] { display: none; }
 #pair-device button { border: 0; border-radius: 0; min-height: 40px; padding: .35rem 1.1rem; background: transparent; color: var(--muted); }
 #pair-device button[aria-pressed="true"] { background: var(--active); color: var(--text); font-weight: 650; }
+#android-qr svg { display: block; width: min(11rem, 100%); height: auto; margin-block: .8rem; background: #fff; border-radius: .5rem; }
+#android-install .button, #android-install button { display: inline-block; margin: .3rem .5rem .3rem 0; }
+#android-install[hidden], #android-qr[hidden] { display: none; }
