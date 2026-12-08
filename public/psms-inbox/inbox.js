@@ -1290,7 +1290,43 @@ window.addEventListener("pagehide", () => {
 let pairAttempt = 0, phoneLink = "", phoneToken = "", pairRecovery = "";
 let kitDownloaded = false;
 const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const onAndroid = /Android/i.test(navigator.userAgent);
 const onMac = !onIPhone && navigator.platform === "MacIntel";
+// Which phone is being connected. An iPhone uses the pSMS shortcut; an Android phone uses the
+// pSMS for Android app. The code is the same: the setup page shows the steps for the phone
+// that opens it.
+let pairDevice = onAndroid ? "android" : "iphone";
+const phoneName = () => (pairDevice === "android" ? "Android phone" : "iPhone");
+function showPairDevice() {
+  const android = pairDevice === "android";
+  for (const button of $("pair-device").children)
+    button.setAttribute("aria-pressed", String(button.dataset.device === pairDevice));
+  $("pair-title").textContent = `Connect your ${phoneName()}`;
+  $("pair-step-phone").textContent = android ? "Android" : "iPhone";
+  $("verify").setAttribute("aria-label", android ? "Android" : "iPhone");
+  $("mac-here").hidden = android || !onMac || !phoneLink;
+  $("scan-hint").hidden = !android && onMac;
+  $("scan-hint").textContent = android
+    ? "Scan with your Android phone's camera. The page that opens installs pSMS for Android and pairs it. This window moves on when the page opens."
+    : "Scan with your iPhone Camera. This window moves on when the page opens.";
+  $("cant-scan").textContent = android
+    ? "Send the private link to your phone and open it in its browser."
+    : "Send the private link to your iPhone, for example with AirDrop.";
+  $("verify-title").textContent = `Continue on your ${phoneName()}`;
+  $("verify-hint").textContent = android
+    ? "Follow the setup page there. This moves on when pSMS for Android is paired."
+    : "Follow the setup page there. This moves on when you tap Next at the end.";
+  $("pair-connected").textContent = `Your ${phoneName()} is connected`;
+  $("pair-qr").querySelector("svg")?.setAttribute("aria-label", `QR code that opens pSMS setup on your ${phoneName()}`);
+}
+for (const button of $("pair-device").children)
+  button.onclick = () => {
+    pairDevice = button.dataset.device;
+    showPairDevice();
+  };
+// The step shown once the phone has stored its first message.
+const worksNote = () =>
+  pairDevice === "android" ? "pSMS works." : "pSMS works. Finish the automation on your iPhone, then choose Next.";
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 function clearFiles() {
   pairAttempt++;
@@ -1372,7 +1408,7 @@ $("copy-link").onclick = async () => {
   if (!phoneLink) return;
   try {
     await navigator.clipboard.writeText(phoneLink);
-    $("pair-status").textContent = "Link copied. Open it on your iPhone, then clear your clipboard.";
+    $("pair-status").textContent = `Link copied. Open it on your ${phoneName()}, then clear your clipboard.`;
   } catch {
     $("pair-status").textContent = "Copying failed. Try again.";
   }
@@ -1427,7 +1463,7 @@ async function watchScan(attempt) {
       }
       if (state.used && !worked) {
         worked = true;
-        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then choose Next.");
+        verifyStep("verify-text", "done", worksNote());
         canFinish();
       }
       if (state.ready) {
@@ -1464,13 +1500,13 @@ async function watchPairing(attempt, raw) {
       const opened = await decode(fresh, cipher);
       if (!live()) return;
       if (opened.length) {
-        verifyStep("verify-text", "done", "pSMS works. Finish the automation on your iPhone, then choose Next.");
+        verifyStep("verify-text", "done", worksNote());
         canFinish();
         void load();
         return;
       }
       if (fresh.length)
-        verifyStep("verify-text", "problem", "A message arrived that this key can't open. Delete older pSMS shortcuts on the iPhone and scan again.");
+        verifyStep("verify-text", "problem", pairDevice === "android" ? "A message arrived that this key can't open. Unpair this server in pSMS for Android and scan again." : "A message arrived that this key can't open. Delete older pSMS shortcuts on the iPhone and scan again.");
     } catch {
       if (!live()) return;
     }
@@ -1480,8 +1516,7 @@ async function watchPairing(attempt, raw) {
 function openPairing() {
   clearFiles();
   $("verify-next").hidden = true;
-  $("verify-title").textContent = "Continue on your iPhone";
-  $("verify-hint").textContent = "Follow the setup page there. This moves on when you tap Next at the end.";
+  showPairDevice();
   $("pair-status").textContent = "";
   $("pair-dialog").showModal();
   void createPairing();
@@ -1516,14 +1551,14 @@ async function createPairing() {
     pairRecovery = recovery;
     $("open-phone").href = phoneLink;
     $("open-mac").href = phoneLink;
-    $("mac-here").hidden = !onMac;
-    $("scan-hint").hidden = onMac;
-    $("phone-here").hidden = !onIPhone;
-    $("phone-elsewhere").hidden = onIPhone;
+    $("phone-here").hidden = !(onIPhone || onAndroid);
+    $("phone-elsewhere").hidden = onIPhone || onAndroid;
+    // Someone on a phone is connecting that phone, so there is nothing to choose.
+    $("pair-device").hidden = onIPhone || onAndroid;
     const svg = new DOMParser().parseFromString(renderSVG(phoneLink, { border: 2 }), "image/svg+xml").documentElement;
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", "QR code that opens pSMS setup on your iPhone");
     $("pair-qr").replaceChildren(svg);
+    showPairDevice();
     const kitUrl = URL.createObjectURL(new Blob([kit], { type: "application/pdf" }));
     urls.push(kitUrl);
     $("recovery").href = kitUrl;
