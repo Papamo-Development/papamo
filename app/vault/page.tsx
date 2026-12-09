@@ -111,7 +111,7 @@ export default async function SmsPage() {
           </details>
         </div>
         <ul id="packages">{downloads.map(([os, architecture, asset]) => <li key={asset}>
-          <a href={repo + "/releases/latest/download/psms-" + asset} aria-label={`Download pVault for ${os} ${architecture}`}>
+          <a href={repo + "/releases/latest/download/pvault-" + asset} aria-label={`Download pVault for ${os} ${architecture}`}>
             <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
           </a>
         </li>)}</ul>
