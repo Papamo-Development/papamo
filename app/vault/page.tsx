@@ -6,7 +6,7 @@ import Image from "next/image";
 import { ArrowUpRight, Download } from "lucide-react";
 import { SiteHeader, SiteFooter } from "../site-chrome";
 
-const repo = "https://github.com/keenplify/psms";
+const repo = "https://github.com/Papamo-Development/pvault";
 const downloads = [
   ["Windows", "64-bit installer", "windows-x64-setup.exe"],
   ["macOS", "Apple Silicon · installer", "macos-arm64.dmg"],

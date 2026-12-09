@@ -51,7 +51,7 @@ export function SiteHeader({
   dark = false,
   copy,
   action,
-  githubUrl = "https://github.com/keenplify/papamo",
+  githubUrl = "https://github.com/Papamo-Development/papamo",
 }: {
   dark?: boolean;
   copy?: SiteChromeCopy;

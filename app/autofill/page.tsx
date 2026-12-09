@@ -10,13 +10,13 @@ const chromeStoreUrl = "https://chromewebstore.google.com/detail/psms-autofill/k
 
 const firefoxStoreUrl = "https://addons.mozilla.org/en-US/firefox/addon/pautofill/";
 
-const macVersion = "0.1.0";
+const macVersion = "0.1.2";
 
-const windowsVersion = "0.1.1";
+const windowsVersion = "0.1.2";
 
-const macDownloadUrl = `https://github.com/keenplify/pAutofill/releases/download/desktop-v${macVersion}/pAutofill-${macVersion}-macos.dmg`;
+const macDownloadUrl = `https://github.com/Papamo-Development/pAutofill/releases/download/desktop-v${macVersion}/pAutofill-${macVersion}-macos.dmg`;
 
-const windowsDownloadUrl = `https://github.com/keenplify/pAutofill/releases/download/desktop-v${windowsVersion}/pAutofill-${windowsVersion}-windows-x64-setup.exe`;
+const windowsDownloadUrl = `https://github.com/Papamo-Development/pAutofill/releases/download/desktop-v${windowsVersion}/pAutofill-${windowsVersion}-windows-x64-setup.exe`;
 
 export const metadata: Metadata = {
   title: "pAutofill | Papamo Software",

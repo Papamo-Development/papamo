@@ -1,4 +1,4 @@
-export const releaseBase = "https://github.com/keenplify/psms/releases/latest/download/pvault-";
+export const releaseBase = "https://github.com/Papamo-Development/pvault/releases/latest/download/pvault-";
 
 export interface DeviceInfo {
   platform: string;
