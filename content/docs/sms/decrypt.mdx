@@ -40,7 +40,7 @@ There's no associated data. The decrypted plaintext is UTF-8 JSON:
 {"sender": "+15550100", "body": "Your code is 482913"}
 ```
 
-Replies you sent also have `"direction": "out"`, with the other person as `sender`. Contact cards and queued replies use the same envelope. Messages copied by pSMS for Mac can carry more fields, such as `attachments`, `thread` and `reply_to`; ignore the ones you don't need.
+Replies you sent also have `"direction": "out"`, with the other person as `sender`. Contact cards and queued replies use the same envelope. Messages copied by pSMS for Mac can carry more fields, such as `attachments`, `thread`, `reply_to`, `service` and `source`; ignore the ones you don't need.
 
 If decryption fails, the key is wrong or the envelope was changed. GCM checks both, so a message that opens is one sealed with your key.
 

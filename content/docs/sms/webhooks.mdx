@@ -141,6 +141,8 @@ Or with the API and an owner token:
 | --- | --- |
 | `POST /v1/webhooks` | Add `{"url": "https://…"}`. Returns the secret once. |
 | `GET /v1/webhooks` | List destinations |
+| `GET /v1/webhooks/{id}` | One destination's `id` and `url` |
+| `PATCH /v1/webhooks/{id}` | Change its URL with `{"url": "https://…"}`. The secret stays the same. |
 | `POST /v1/webhooks/{id}/rotate` | Replace the secret. Returns the new one once. |
 | `DELETE /v1/webhooks/{id}` | Remove the destination and its pending deliveries |
 
@@ -166,11 +168,13 @@ Use an [API key](/docs/sms/api#papamodev) from your papamo.dev inbox against `ht
 | --- | --- |
 | `GET /webhooks` | Destinations, and whether your plan includes webhooks |
 | `POST /webhooks` | Add `{"url": "https://…"}`. Returns `id`, `url` and `secret` once. |
+| `GET /webhooks/{id}` | One destination's `id`, `url` and `created_at` |
+| `PATCH /webhooks/{id}` | Change its URL with `{"url": "https://…"}`. The secret stays the same. |
 | `DELETE /webhooks/{id}` | Remove a destination |
 | `GET /webhooks/deliveries` | The latest 100 deliveries |
 | `POST /webhooks/deliveries/{id}/replay` | Send a delivery again |
 
-Without Plus, adding a destination returns **402**.
+Without Plus, adding or changing a destination returns **402**. Both APIs answer **409** if another destination already has that URL.
 
 ## Webhooks or sync?
 
