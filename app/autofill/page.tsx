@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { loadPlans, PlansSection } from "../sms/plans";
 import Slideshow from "./slideshow";
+import { DesktopButtons, HeroDesktopLink } from "./desktop-download";
 import styles from "./page.module.css";
 
 const chromeStoreUrl = "https://chromewebstore.google.com/detail/psms-autofill/kfenemchnddldcdajamkllejlbekfphe";
@@ -35,7 +36,7 @@ export default async function AutofillPage() {
         <div className="sms-actions">
           <a className="sms-primary" href={chromeStoreUrl}><Image src="/images/pautofill/chrome-web-store.png" width={26} height={26} alt="" />Get it on the Chrome Web Store</a>
           <a href={firefoxStoreUrl}><Image src="/images/pautofill/firefox.svg" width={26} height={26} alt="" />Get it on Firefox Add-ons</a>
-          <a href="#desktop">Download for Windows or Mac</a>
+          <HeroDesktopLink mac={macDownloadUrl} windows={windowsDownloadUrl} />
         </div>
       </div>
       <Slideshow />
@@ -45,10 +46,7 @@ export default async function AutofillPage() {
         <h2>pAutofill for desktop</h2>
         <p>Codes outside the browser too: in banking apps, VPN clients and terminals. Press <kbd>Ctrl Alt Space</kbd> on Windows or <kbd>⌃ ⌥ Space</kbd> on a Mac in any app to list your recent text, email and authenticator codes beside the field, and press <kbd>Enter</kbd> to type one. When a new code arrives while you are in a field, it is offered right there: press <kbd>Tab</kbd> to fill it.</p>
         <p>It works on its own, or with the extension: whichever is signed in shares its sign-in and authenticator entries with the other.</p>
-        <div className="sms-actions">
-          <a className="sms-primary" href={windowsDownloadUrl}>Download for Windows</a>
-          <a href={macDownloadUrl}>Download for Mac</a>
-        </div>
+        <DesktopButtons mac={macDownloadUrl} windows={windowsDownloadUrl} />
         <p className={styles.small}>Windows: version {windowsVersion} for Windows 10 or later, 64-bit. It installs for your account without administrator rights. It is not code-signed yet, so SmartScreen may warn you: choose <b>More info</b>, then <b>Run anyway</b>.</p>
         <p className={styles.small}>Mac: version {macVersion} for macOS 13 or later, Apple silicon and Intel. It is not notarized yet, so the first time you open it macOS refuses: open System Settings → Privacy &amp; Security and choose <b>Open Anyway</b>. Then allow it under Accessibility so it can type codes. Linux is coming.</p>
       </div>
