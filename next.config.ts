@@ -25,8 +25,8 @@ const nextConfig: NextConfig = {
       },
       // The docs split into one section per product.
       { source: "/docs/papamo-sms", destination: "/docs/sms", permanent: true },
-      { source: "/vault", destination: "/sms", permanent: false },
-      { source: "/pvault", destination: "/sms", permanent: false },
+      { source: "/sms", destination: "/vault", permanent: true },
+      { source: "/pvault", destination: "/vault", permanent: true },
       { source: "/docs/setup", destination: "/docs/16competitive/setup", permanent: true },
       { source: "/docs/setup.md", destination: "/docs/16competitive/setup.md", permanent: true },
       { source: "/docs/papamovgui2/:path*", destination: "/docs/16competitive/papamovgui2/:path*", permanent: true },

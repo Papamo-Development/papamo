@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { chooseDownload, releaseBase } from "./download-target";
 
 type Hints = { platform: string; mobile: boolean; getHighEntropyValues?: (keys: string[]) => Promise<{architecture?:string; bitness?:string}> };
-export function DownloadButton({className, fallback = "/sms#downloads"}:{className:string;fallback?:string}) {
+export function DownloadButton({className, fallback = "/vault#downloads"}:{className:string;fallback?:string}) {
   const [asset, setAsset] = useState<string | null>(null);
   useEffect(() => {
     let active = true;

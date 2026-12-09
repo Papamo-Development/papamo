@@ -89,7 +89,7 @@ export function SiteFooter({
       <p>{text.softwareBy}<br /><Link href="/">papamo.dev</Link></p>
       <div className="site-footer__links">
         <Link href="/16competitive">1.6 Competitive</Link>
-        <Link href="/sms">pVault</Link>
+        <Link href="/vault">pVault</Link>
         <Link href="/autofill">pAutofill</Link>
 
         {showValveNotice ? (

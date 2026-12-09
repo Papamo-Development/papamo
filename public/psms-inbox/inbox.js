@@ -960,7 +960,7 @@ async function load(append = false, quiet = false) {
     const plan = data.plan?.name || "Free";
     $("account-plan").textContent = plan + " plan";
     const upgrade = $("account-upgrade");
-    upgrade.href = "/sms#psms-plus";
+    upgrade.href = "/vault#psms-plus";
     upgrade.textContent = data.plan?.id === "plus" ? "View Plus plan" : "Explore Plus";
     upgrade.hidden = data.plan?.id === "enterprise";
     $("admin-plans").hidden = data.admin !== true;
@@ -1943,7 +1943,7 @@ async function loadHooks() {
   try {
     const data = await request("webhooks");
     $("hook-form").hidden = !data.available;
-    if (!data.available) $("hook-note").textContent = "Webhooks are part of Plus. See papamo.dev/sms#plans.";
+    if (!data.available) $("hook-note").textContent = "Webhooks are part of Plus. See papamo.dev/vault#plans.";
     $("hook-list").replaceChildren(...data.webhooks.map((w) => row(w.url, "Remove", async () => {
       await request("webhook-remove", { id: w.id }).catch((e) => ($("hook-note").textContent = e.message));
       void loadHooks();

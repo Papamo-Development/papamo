@@ -1,5 +1,5 @@
-import { DownloadButton } from "./download-button";
-import { PlansSection, loadPlans } from "./plans";
+import { DownloadButton } from "../sms/download-button";
+import { PlansSection, loadPlans } from "../sms/plans";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
@@ -29,8 +29,8 @@ export const metadata: Metadata = {
   title: "pVault — Your encrypted texts and authenticators",
   description,
   keywords: ["pVault", "pSMS", "encrypted SMS", "self-hosted authenticator vault", "TOTP sync", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
-  alternates: { canonical: "/sms" },
-  openGraph: { type: "website", siteName: "Papamo Software", title: "pVault — Your encrypted texts and authenticators", url: "/sms", description },
+  alternates: { canonical: "/vault" },
+  openGraph: { type: "website", siteName: "Papamo Software", title: "pVault — Your encrypted texts and authenticators", url: "/vault", description },
   twitter: { card: "summary_large_image", title: "pVault — Your encrypted texts and authenticators", description },
   appleWebApp: { title: "pVault" },
 };
@@ -42,8 +42,8 @@ const structured = {
   applicationCategory: "CommunicationApplication",
   operatingSystem: "Web, macOS, Windows, Linux, iOS, Android",
   description,
-  url: "https://www.papamo.dev/sms",
-  image: "https://www.papamo.dev/sms/opengraph-image",
+  url: "https://www.papamo.dev/vault",
+  image: "https://www.papamo.dev/vault/opengraph-image",
   screenshot: shots.map(([file]) => "https://www.papamo.dev/images/psms/" + file),
   downloadUrl: repo + "/releases/latest",
   license: repo + "/blob/main/LICENSE",

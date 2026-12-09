@@ -34,7 +34,7 @@ export function PlusBilling() {
       : <p role="status">Opening Polar billing…</p>}
     <div className="billing-actions">
       {error && <button type="button" onClick={retry}>Retry billing</button>}
-      <a href="/sms#psms-plus">Back to plans</a>
+      <a href="/vault#psms-plus">Back to plans</a>
     </div>
   </section></main>;
 }

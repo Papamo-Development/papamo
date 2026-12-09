@@ -31,7 +31,7 @@ function planAction(plan: Plan) {
   return <a href={contact + encodeURIComponent("pVault " + plan.name)}>{plan.available ? "Upgrade" : "Join the waitlist"}</a>;
 }
 
-// The hosted plans, shared by papamo.dev and papamo.dev/sms.
+// The hosted plans, shared by papamo.dev and papamo.dev/vault.
 export function PlansSection({ plans, heading = "Plans" }: { plans: Plan[]; heading?: string }) {
   return <section className="shell sms-plans" aria-labelledby="plans">
     <h2 id="plans">{heading}</h2>

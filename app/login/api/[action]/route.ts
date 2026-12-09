@@ -351,7 +351,7 @@ export async function POST(
         // A scheduled text waits until send_at (Unix seconds); only the time is visible.
         const sendAt = Number.isSafeInteger(data.send_at) ? data.send_at : undefined;
         const result = await call(archive + "/outbox", token, { envelope, send_at: sendAt });
-        if (result.status === 402) return reply({ error: "Replies are not included in your plan. See papamo.dev/sms#plans." }, 402);
+        if (result.status === 402) return reply({ error: "Replies are not included in your plan. See papamo.dev/vault#plans." }, 402);
         if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pVault on your Mac." }, 429);
         if (!result.ok) return reply({ error: "Could not queue this reply." }, 503);
         out = reply(await result.json());
@@ -370,7 +370,7 @@ export async function POST(
         if (result.status === 403) return reply({ error: "Only admins can edit plans." }, 403);
         if (result.status === 422) return reply({ error: "Check the plan's name, limits, price and perks." }, 422);
         if (!result.ok) return reply({ error: "Could not save this plan." }, 503);
-        revalidatePath("/sms");
+        revalidatePath("/vault");
         out = reply(await result.json());
       }
       if (action === "admin-accounts") {
@@ -400,7 +400,7 @@ export async function POST(
         const result = action === "team-add"
           ? await call(archive + "/team", token, { account_id: data.id })
           : await call(archive + "/team/" + data.id, token, undefined, "DELETE");
-        if (result.status === 402) return reply({ error: "Team inboxes are part of Plus. See papamo.dev/sms#plans." }, 402);
+        if (result.status === 402) return reply({ error: "Team inboxes are part of Plus. See papamo.dev/vault#plans." }, 402);
         if (result.status === 404) return reply({ error: "No account has that number." }, 404);
         if (!result.ok) return reply({ error: "Could not change your team." }, 503);
         out = reply({ ok: true });
@@ -427,7 +427,7 @@ export async function POST(
       if (action === "webhook-add") {
         if (typeof data.url !== "string" || data.url.length > 500) return reply({ error: "Enter an HTTPS URL." }, 400);
         const result = await call(archive + "/webhooks", token, { url: data.url });
-        if (result.status === 402) return reply({ error: "Managed webhooks are part of Plus. See papamo.dev/sms#plans." }, 402);
+        if (result.status === 402) return reply({ error: "Managed webhooks are part of Plus. See papamo.dev/vault#plans." }, 402);
         if (result.status === 422) return reply({ error: "Use an HTTPS URL without a password." }, 422);
         if (result.status === 409) return reply({ error: "That destination is already added." }, 409);
         if (result.status === 429) return reply({ error: "You can add up to 10 destinations." }, 429);

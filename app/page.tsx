@@ -80,7 +80,7 @@ export default function Home() {
             <span className="text-link">View 1.6 Competitive <Arrow /></span>
           </div>
         </Link>
-        <Link className="sms-release shell" href="/sms"><div><h3><Image src="/images/psms/icon.svg" width={48} height={48} alt="" unoptimized />pVault</h3><p>An open-source, encrypted vault for your texts and authenticators. Use it in your browser or host it yourself.</p></div><span className="text-link">Explore pVault <Arrow /></span></Link>
+        <Link className="sms-release shell" href="/vault"><div><h3><Image src="/images/psms/icon.svg" width={48} height={48} alt="" unoptimized />pVault</h3><p>An open-source, encrypted vault for your texts and authenticators. Use it in your browser or host it yourself.</p></div><span className="text-link">Explore pVault <Arrow /></span></Link>
         <Link className="sms-release shell" href="/autofill"><div><h3><Image src="/images/pautofill/icon.png" width={48} height={48} alt="" />pAutofill</h3><p>Fill sign-in codes from your texts, email, or authenticator in Chrome, Firefox, and apps on Windows and Mac.</p></div><span className="text-link">Explore pAutofill <Arrow /></span></Link>
       </section>
 
