@@ -82,7 +82,7 @@ export default function Login({
       }
       const attempt = ++sequence;
       const params = new URLSearchParams(window.location.hash.slice(1));
-      // pSMS for Mac opens #desktop=port, the pAutofill app #pautofill-desktop=port.
+      // pVault for Mac opens #desktop=port, the pAutofill app #pautofill-desktop=port.
       const app = params.has("desktop")
         ? "desktop"
         : params.has("pautofill-desktop")
@@ -92,7 +92,7 @@ export default function Login({
         window.location.replace("/sms/inbox");
         return;
       }
-      const name = app === "desktop" ? "pSMS" : "pAutofill";
+      const name = app === "desktop" ? "pVault" : "pAutofill";
       try {
         const { url } = await call(app, {
           port: params.get(app),
@@ -152,7 +152,7 @@ export default function Login({
         <p>
           {username
             ? "Signed in as " + username
-            : "One account for 1.6 Competitive and pSMS."}
+            : "One account for 1.6 Competitive and pVault."}
         </p>
         {username ? (
           <a href="/sms/inbox">Continue to inbox</a>

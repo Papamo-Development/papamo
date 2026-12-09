@@ -1,6 +1,6 @@
 ---
 title: "Encryption and access"
-description: "How pSMS keeps your messages private, and what each key and token can do."
+description: "How pVault keeps your messages private, and what each key and token can do."
 ---
 
 ## End-to-end encryption
@@ -23,7 +23,7 @@ The server stores, for each message, the time it arrived, a private contact ID, 
 
 Each token can do only its job: phones can upload, send keys can queue texts, autofill tokens can read recent envelopes, and owner tokens can do everything. Give each service its own token and revoke it when you no longer need it. See [Authentication](/docs/sms/api#authentication).
 
-Run `psms --help` to see every command. pSMS creates its credentials the first time it runs; deployments configured by environment can supply their own.
+Run `psms --help` to see every command. pVault creates its credentials the first time it runs; deployments configured by environment can supply their own.
 
 ## OpenPGP
 

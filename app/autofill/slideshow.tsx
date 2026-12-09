@@ -5,9 +5,10 @@ import { useState } from "react";
 import styles from "./page.module.css";
 
 const slides = [
-  ["01-fill-a-code.png", "Fill a verification code", "The pAutofill panel under a verification field lists an email code, a text message code and authenticator codes."],
+  ["01-fill-a-code.png", "Fill a verification code", "The pAutofill panel under a verification field lists a text message code and an authenticator code."],
   ["02-recent-codes.png", "Recent codes", "The Codes tab shows messages and copy controls."],
   ["03-authenticator.png", "Authenticator accounts", "The Authenticator tab shows saved accounts and their current codes."],
+  ["04-import.png", "Import accounts", "Six accounts found in an import, with three ticked to fit the slots left on the plan."],
 ];
 
 export default function Slideshow() {

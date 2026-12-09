@@ -38,10 +38,10 @@ export default function Home() {
         <div className="home-hero__content shell">
           <div className="home-hero__edition" aria-hidden="true">INDEPENDENT STUDIO / PHILIPPINES</div>
           <h1><em>Papamo</em><br />software.</h1>
-          <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pSMS.</p>
+          <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pVault.</p>
           <div className="home-hero__actions">
             <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
-            <Link className="button button--ghost" href="/sms/inbox">Open pSMS <Arrow /></Link>
+            <Link className="button button--ghost" href="/sms/inbox">Open pVault <Arrow /></Link>
           </div>
         </div>
         <div className="home-hero__edge" aria-hidden="true">PAPAMO / EST. PHILIPPINES</div>
@@ -80,8 +80,8 @@ export default function Home() {
             <span className="text-link">View 1.6 Competitive <Arrow /></span>
           </div>
         </Link>
-        <Link className="sms-release shell" href="/sms"><div><h3><Image src="/images/psms/icon.svg" width={48} height={48} alt="" unoptimized />pSMS</h3><p>An open-source, encrypted SMS inbox you can use in your browser or host yourself.</p></div><span className="text-link">Explore pSMS <Arrow /></span></Link>
-        <Link className="sms-release shell" href="/autofill"><div><h3><Image src="/images/pautofill/icon.png" width={48} height={48} alt="" />pAutofill</h3><p>Fill sign-in codes from your texts, email, or authenticator in Chrome and Firefox.</p></div><span className="text-link">Explore pAutofill <Arrow /></span></Link>
+        <Link className="sms-release shell" href="/sms"><div><h3><Image src="/images/psms/icon.svg" width={48} height={48} alt="" unoptimized />pVault</h3><p>An open-source, encrypted vault for your texts and authenticators. Use it in your browser or host it yourself.</p></div><span className="text-link">Explore pVault <Arrow /></span></Link>
+        <Link className="sms-release shell" href="/autofill"><div><h3><Image src="/images/pautofill/icon.png" width={48} height={48} alt="" />pAutofill</h3><p>Fill sign-in codes from your texts, email, or authenticator in Chrome, Firefox, and apps on Windows and Mac.</p></div><span className="text-link">Explore pAutofill <Arrow /></span></Link>
       </section>
 
       <section className="manifesto">

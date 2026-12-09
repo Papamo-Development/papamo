@@ -1,9 +1,9 @@
 ---
 title: "REST API"
-description: "Read and write a pSMS archive from your own code: messages, contacts, contact cards, the outbox and tokens."
+description: "Read and write a pVault archive from your own code: messages, contacts, contact cards, the outbox and tokens."
 ---
 
-Every pSMS archive has a JSON API under `/v1`. Self-hosted archives listen on the address `psms status` shows. Messages stay encrypted: the API returns sealed envelopes, and your code opens them with the archive key. See [Decrypt a message](/docs/sms/decrypt) for code, and [Encryption](/docs/sms/security).
+Every pVault archive has a JSON API under `/v1`. Self-hosted archives listen on the address `psms status` shows. Messages stay encrypted: the API returns sealed envelopes, and your code opens them with the archive key. See [Decrypt a message](/docs/sms/decrypt) for code, and [Encryption](/docs/sms/security).
 
 ## Authentication
 
@@ -57,7 +57,7 @@ A contact ID is `sha256("psms-contact-v1\n" + sender + "\n" + archive key)` in h
 
 ## Chats, reactions and files
 
-pSMS for Mac stores [group chats, tapbacks and files](/docs/sms/mac-messages) sealed with the archive key, like messages. The server links them only by opaque IDs.
+pVault for Mac stores [group chats, tapbacks and files](/docs/sms/mac-messages) sealed with the archive key, like messages. The server links them only by opaque IDs.
 
 | Request | Token | Purpose |
 | --- | --- | --- |
@@ -72,7 +72,7 @@ pSMS for Mac stores [group chats, tapbacks and files](/docs/sms/mac-messages) se
 
 ## Outbox
 
-Queue texts for a sending device, such as [pSMS for Mac](/docs/sms/replies).
+Queue texts for a sending device, such as [pVault for Mac](/docs/sms/replies).
 
 | Request | Token | Purpose |
 | --- | --- | --- |

@@ -21,26 +21,26 @@ const downloads = [
 ];
 const shots: [string, number, number, string][] = [
   ["inbox-web.webp", 2400, 1520, "Your inbox in any browser at papamo.dev"],
-  ["inbox-mac.webp", 1800, 1304, "pSMS for Mac, replying through Messages"],
+  ["inbox-mac.webp", 1800, 1304, "pVault for Mac, replying through Messages"],
   ["inbox-phone.webp", 780, 1560, "On your phone"],
 ];
-const description = "Read your iPhone's texts in any browser, in the desktop app for Mac, Windows and Linux, or on your phone, and reply from anywhere with pSMS for Mac. pSMS seals every message with your own key. Free on papamo.dev, or self-host the open-source archive.";
+const description = "pVault keeps your texts and your authenticator accounts sealed with your own key. Read your phone's texts in any browser, in the desktop app for Mac, Windows and Linux, or on your phone, and reply from anywhere with pVault for Mac. Free on papamo.dev, or self-host the open-source vault.";
 export const metadata: Metadata = {
-  title: "pSMS — Encrypted SMS inbox",
+  title: "pVault — Your encrypted texts and authenticators",
   description,
-  keywords: ["encrypted SMS", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
+  keywords: ["pVault", "pSMS", "encrypted SMS", "self-hosted authenticator vault", "TOTP sync", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
   alternates: { canonical: "/sms" },
-  openGraph: { type: "website", siteName: "Papamo Software", title: "pSMS — Your encrypted SMS inbox", url: "/sms", description },
-  twitter: { card: "summary_large_image", title: "pSMS — Your encrypted SMS inbox", description },
-  appleWebApp: { title: "pSMS" },
+  openGraph: { type: "website", siteName: "Papamo Software", title: "pVault — Your encrypted texts and authenticators", url: "/sms", description },
+  twitter: { card: "summary_large_image", title: "pVault — Your encrypted texts and authenticators", description },
+  appleWebApp: { title: "pVault" },
 };
 const structured = {
   "@context": "https://schema.org",
   "@type": "SoftwareApplication",
-  name: "pSMS",
-  alternateName: "Papamo SMS",
+  name: "pVault",
+  alternateName: ["pSMS", "Papamo SMS"],
   applicationCategory: "CommunicationApplication",
-  operatingSystem: "Web, macOS, Windows, Linux, iOS",
+  operatingSystem: "Web, macOS, Windows, Linux, iOS, Android",
   description,
   url: "https://www.papamo.dev/sms",
   image: "https://www.papamo.dev/sms/opengraph-image",
@@ -58,13 +58,13 @@ export default async function SmsPage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
     <SiteHeader dark githubUrl={repo} />
     <section className="shell sms-intro">
-      <h1><Image src="/images/psms/logo.svg" width={420} height={128} alt="pSMS" priority unoptimized /></h1>
+      <h1 className="vault-wordmark"><Image src="/images/psms/icon.svg" width={128} height={128} alt="" priority unoptimized />pVault</h1>
       <div className="sms-intro-copy">
-        <h2>Your encrypted SMS inbox.</h2>
-        <p>Connect your iPhone and read your messages in a browser on your phone or computer. A free Papamo account keeps your latest 100 encrypted messages, deleting the oldest unstarred ones as new texts arrive. Fill one-time codes in your browser, or self-host pSMS to notify your own service when a text arrives.</p>
-        <p className="sms-platforms">iPhone Shortcuts available now. Android capture is coming next.</p>
-        <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pSMS inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pSMS</a></div>
+        <h2>Your texts and authenticators, sealed with your key.</h2>
+        <p>Connect your iPhone and read your messages in a browser on your phone or computer. A free Papamo account keeps your latest 100 encrypted messages, deleting the oldest unstarred ones as new texts arrive. pAutofill fills their codes, and your own pVault server can also keep your authenticator accounts.</p>
+        <p className="sms-platforms">Works with iPhone and Android. pVault was called pSMS until December 2026.</p>
+        <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pVault inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
+          <Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pVault</a></div>
       </div>
     </section>
     <section className="shell sms-autofill" aria-labelledby="autofill">
@@ -72,7 +72,14 @@ export default async function SmsPage() {
         <p>Focus a verification field on a site you’ve enabled. When a matching SMS arrives, click the sender’s suggestion to fill the code.</p>
         <div className="sms-actions"><Link className="sms-primary" href="/autofill">Get pAutofill <ArrowUpRight size={16} aria-hidden="true" /></Link><Link href="/docs/sms/autofill">SMS setup guide</Link></div>
       </div>
-      <a className="sms-preview" href="/images/pautofill/verification-field.png"><Image src="/images/pautofill/verification-field.png" width={1000} height={800} alt="A sample SMS code suggested beside a verification field in Chrome" unoptimized /></a>
+      <a className="sms-preview" href="/images/pautofill/01-fill-a-code.png"><Image src="/images/pautofill/01-fill-a-code.png" width={1280} height={800} alt="A text message code and an authenticator code suggested under a verification field" unoptimized /></a>
+    </section>
+    <section className="shell sms-autofill" aria-labelledby="vault">
+      <div><h2 id="vault">Keep your authenticators in your own vault.</h2>
+        <p>Connect pAutofill to your self-hosted pVault and your authenticator accounts sync to it, in the browser extension and the desktop app. Each one is encrypted on your device before it leaves, so your server only ever stores ciphertext. No Papamo account needed, and no limit on how many you keep.</p>
+        <div className="sms-actions"><a className="sms-primary" href="#downloads">Self-host pVault <ArrowUpRight size={16} aria-hidden="true" /></a><Link href="/autofill">Get pAutofill</Link></div>
+      </div>
+      <a className="sms-preview" href="/images/pautofill/03-authenticator.png"><Image src="/images/pautofill/03-authenticator.png" width={1280} height={800} alt="Authenticator accounts in the pAutofill extension, synced with pVault" unoptimized /></a>
     </section>
     <section className="shell sms-autofill" aria-labelledby="sms-events">
       <div><h2 id="sms-events">Start a workflow when a text arrives.</h2>
@@ -83,7 +90,7 @@ export default async function SmsPage() {
     </section>
     <section className="shell sms-gallery" aria-labelledby="sms-shots">
       <h2 id="sms-shots">Your texts, wherever you are.</h2>
-      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add pSMS for Mac to reply from any of them: your Mac sends each reply through Messages.</p>
+      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add pVault for Mac to reply from any of them: your Mac sends each reply through Messages.</p>
       <div className="sms-shots">
         {shots.map(([file, width, height, caption]) => <figure key={file} className={"sms-shot-" + file.slice(6, -5)}>
           <a className="sms-preview" href={"/images/psms/" + file}><Image src={"/images/psms/" + file} width={width} height={height} alt={caption} unoptimized /></a>
@@ -95,8 +102,8 @@ export default async function SmsPage() {
     <section className="sms-download-band" aria-labelledby="downloads">
       <div className="shell sms-downloads">
         <div className="sms-install">
-          <h2 id="downloads">Self-host pSMS</h2>
-          <p>Run the open-source archive on your own computer or server. Choose an installer or a portable archive.</p>
+          <h2 id="downloads">Self-host pVault</h2>
+          <p>Run the open-source vault on your own computer or server for your texts and authenticators. Choose an installer or a portable archive.</p>
           <DownloadButton className="sms-primary" fallback="#packages" />
           <details><summary>Start your archive</summary>
             <p>In that folder, open a terminal and run:</p><pre><code>psms init</code></pre>
@@ -104,7 +111,7 @@ export default async function SmsPage() {
           </details>
         </div>
         <ul id="packages">{downloads.map(([os, architecture, asset]) => <li key={asset}>
-          <a href={repo + "/releases/latest/download/psms-" + asset} aria-label={`Download pSMS for ${os} ${architecture}`}>
+          <a href={repo + "/releases/latest/download/psms-" + asset} aria-label={`Download pVault for ${os} ${architecture}`}>
             <strong>{os}</strong><span>{architecture}</span><Download aria-hidden="true" size={20}/>
           </a>
         </li>)}</ul>

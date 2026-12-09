@@ -145,3 +145,6 @@
 .sms-plans li ul li::marker {color:#101d22;}
 .sms-plans li > a {align-self:flex-start;font-weight:700;text-underline-offset:4px;}
 .sms-plans li > a.sms-primary {padding:10px 16px;color:#101d22;background:#b9f241;border:2px solid #101d22;box-shadow:3px 3px #101d22;text-decoration:none;}
+
+.sms-intro h1.vault-wordmark {display:flex;align-items:center;gap:.14em;font-size:clamp(64px,10vw,150px);max-width:none;}
+.sms-intro h1.vault-wordmark img {width:.78em;height:auto;flex:none;}

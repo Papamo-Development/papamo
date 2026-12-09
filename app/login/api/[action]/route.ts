@@ -14,7 +14,7 @@ import {
   cookieOptions,
 } from "../../service";
 const autofillServer = "https://autofill.papamo.dev";
-// The pAutofill receiver trusts this site with a key derived from the pSMS exchange key.
+// The pAutofill receiver trusts this site with a key derived from the pVault exchange key.
 const autofillKey = (key: string) =>
   createHmac("sha256", key).update("pautofill-account-exchange-v1").digest("hex");
 function reply(data: object, status = 200) {
@@ -178,13 +178,13 @@ export async function POST(
           subject: player.id,
           username: player.username,
         });
-        if (!grant.ok) return reply({ error: "Could not connect pSMS." }, 503);
+        if (!grant.ok) return reply({ error: "Could not connect pVault." }, 503);
         const { token } = await grant.json();
         return reply({ url: finish(token) });
       }
       if (action === "pautofill-desktop") {
         // The pAutofill desktop app signs in through this page and gets, sealed to its loopback
-        // key, a year-long session for one-time codes from pSMS and one for the pAutofill receiver.
+        // key, a year-long session for one-time codes from pVault and one for the pAutofill receiver.
         let finish: (payload: string) => string;
         try {
           finish = desktopReturn(data.port, data.state, data.key);
@@ -195,7 +195,7 @@ export async function POST(
           subject: player.id,
           username: player.username,
         });
-        if (!owner.ok) return reply({ error: "Could not connect pSMS." }, 503);
+        if (!owner.ok) return reply({ error: "Could not connect pVault." }, 503);
         const { token } = await owner.json();
         let plus = false,
           sms: { token: string; expires_at: number | null } | undefined,
@@ -219,8 +219,8 @@ export async function POST(
             {
               error:
                 refused === 402
-                  ? "One-time codes are not included in your pSMS plan."
-                  : "Could not connect pSMS.",
+                  ? "One-time codes are not included in your pVault plan."
+                  : "Could not connect pVault.",
             },
             refused,
           );
@@ -352,7 +352,7 @@ export async function POST(
         const sendAt = Number.isSafeInteger(data.send_at) ? data.send_at : undefined;
         const result = await call(archive + "/outbox", token, { envelope, send_at: sendAt });
         if (result.status === 402) return reply({ error: "Replies are not included in your plan. See papamo.dev/sms#plans." }, 402);
-        if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pSMS on your Mac." }, 429);
+        if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pVault on your Mac." }, 429);
         if (!result.ok) return reply({ error: "Could not queue this reply." }, 503);
         out = reply(await result.json());
       }
@@ -451,7 +451,7 @@ export async function POST(
         if (!result.ok) return reply({ error: "That reply is already being sent." }, 409);
         out = reply({ ok: true });
       }
-      // Conversations and files from pSMS for Mac, sealed with the archive key.
+      // Conversations and files from pVault for Mac, sealed with the archive key.
       if (action === "chats") {
         const result = await call(archive + "/chats", token);
         out = reply({ chats: result.ok ? (await result.json()).chats : [] });
