@@ -1,0 +1,40 @@
+name: Deploy
+
+# Deploys papamo.dev to Vercel on every push to main. Vercel's own Git connection does not
+# take private repositories owned by an organization on the Hobby plan, so the Vercel CLI
+# deploys instead and Vercel builds the site as it did before.
+#
+# Repository settings: the secret VERCEL_TOKEN (a Vercel access token) and the variables
+# VERCEL_ORG_ID and VERCEL_PROJECT_ID (from .vercel/project.json after `vercel link`).
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Production
+    runs-on: ubuntu-24.04
+    environment:
+      name: production
+      url: https://www.papamo.dev
+    env:
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Deploy
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+        run: npx --yes vercel@67 deploy --prod --yes --token "$VERCEL_TOKEN"
