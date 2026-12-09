@@ -21,7 +21,7 @@ export default async function OpenGraphImage() {
         <div style={{ display: "flex", marginTop: 18, fontSize: 24, lineHeight: 1.3, color: "#384a4d" }}>Texts from your phone and your authenticator accounts, encrypted with your key. Free at papamo.dev, or host it yourself.</div>
         <div style={{ marginTop: "auto", display: "flex", alignItems: "center", gap: 16 }}>
           <div style={{ display: "flex", padding: "8px 14px 6px", background: "#b9f241", border: "2px solid #101d22", boxShadow: "3px 3px #101d22", fontSize: 20, fontWeight: 700, letterSpacing: "1px" }}>FREE · OPEN SOURCE</div>
-          <div style={{ display: "flex", fontSize: 20, fontWeight: 700, letterSpacing: "2px" }}>PAPAMO.DEV/SMS</div>
+          <div style={{ display: "flex", fontSize: 20, fontWeight: 700, letterSpacing: "2px" }}>PAPAMO.DEV/VAULT</div>
         </div>
       </div>
       <div style={{ position: "absolute", left: 640, top: 78, width: 760, height: 482, display: "flex", border: "3px solid #101d22", boxShadow: "10px 10px #101d22", background: "#1b1e24", overflow: "hidden" }}>
