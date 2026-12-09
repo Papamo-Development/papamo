@@ -11,3 +11,9 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 ## pSMS
 
 The hosted pSMS inbox under `app/sms` and `public/psms-inbox` must keep feature parity with the pSMS desktop app, CLI and MCP server in the psms repository. When a feature lands in one place, bring it to the others in the same change or record the gap and its reason in that repository's HANDOFF.md.
+
+## GitHub and deploys
+
+- The repository is `Papamo-Development/papamo`. The pAutofill and pVault repositories are `Papamo-Development/pAutofill` and `Papamo-Development/pvault`; link those names, not `keenplify/...`.
+- Commit and push here as keenplify (the global Git identity). Unlike the pAutofill and pVault repositories, do not set papamo-dev in this one: the Vercel project is on the Hobby plan, which deploys only commits by its owner.
+- Vercel's own Git connection cannot take a private repository owned by an organization on Hobby, so it is not connected. `.github/workflows/deploy.yml` deploys every push to main with the Vercel CLI, using the repository secret `VERCEL_TOKEN` and the variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID`. Check its run after pushing. If the token expires, deploys fail until the secret is replaced.
