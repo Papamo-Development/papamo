@@ -16,15 +16,15 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
     if (r?.ok) username = (await r.json()).player?.username;
   }
   const params = await searchParams;
-  if (username && params.product === "pautofill") redirect("/autofill/connected");
-  if (username && params.product === "psms-plus")
-    return <PlusBilling />;
-  if (username && params.product === "psms")
-    redirect("/sms/inbox");
+  if (username && params.product === "pautofill")
+    redirect("/autofill/connected");
+  if (username && params.product === "psms-plus") return <PlusBilling />;
+  if (username && params.product === "psms") redirect("/sms/inbox");
   return (
     <Login
       username={username}
       registering={params.mode === "register"}
+      product={typeof params.product === "string" ? params.product : undefined}
     />
   );
 }

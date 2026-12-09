@@ -1,50 +1,131 @@
+/* Papamo account pages, in the homepage's look: dark night scene, heavy uppercase type,
+   square panels with hard shadows and lime actions. The pVault Plus billing screen uses the
+   plain .identity-shell part. */
 .identity-shell {
+  --id-lime: #b9f241;
+  --id-orange: #ff713d;
+  --id-ink: #0b1518;
+  --id-panel: #17262b;
+  --id-line: #dce7c1;
+  position: relative;
   min-height: 100svh;
-  background: #111d21;
-  color: #f0eddf;
+  background: #101b20;
+  color: #f4f4ed;
   padding: clamp(20px, 5vw, 70px);
-  font-family: var(--font-rajdhani), system-ui, sans-serif;
-}
-.identity-shell header {
-  font-size: 1.4rem;
-  font-weight: 700;
+  font-family: var(--font-sans);
 }
 .identity-shell section {
-  max-width: 27rem;
+  max-width: 30rem;
   margin: clamp(2rem, 8vh, 7rem) auto;
 }
 .identity-shell h1 {
-  font-size: clamp(2.35rem, 6vw, 3.25rem);
-  line-height: 1.04;
+  margin: 0;
+  font-size: clamp(2rem, 4vw, 2.6rem);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
 }
 .identity-shell p {
   margin: 1rem 0;
-  color: #ced4ce;
+  color: #c9d2cd;
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+.identity-shell a {
+  color: var(--id-lime);
 }
 .identity-shell form,
 .provider-row {
   display: grid;
-  gap: 0.8rem;
+  gap: 0.75rem;
   margin: 1.5rem 0;
 }
 .identity-shell label {
   display: grid;
-  gap: 0.35rem;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #dfe6df;
 }
-.identity-shell input,
-.identity-shell button {
-  font: inherit;
-  padding: 0.65rem 1rem;
-  border: 1px solid #829191;
+.identity-shell input {
+  height: auto;
+  min-height: 48px;
+  padding: 0 0.9rem;
+  border: 2px solid #5f7476;
+  border-radius: 0;
+  background: #0d181c;
   color: inherit;
-  background: #1c2c30;
+  font: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  box-shadow: none;
+}
+.identity-shell input:hover {
+  border-color: #8da2a2;
 }
 .identity-shell button {
+  height: auto;
+  min-height: 50px;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0 1.1rem;
+  border: 2px solid #c9d4cd;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   cursor: pointer;
-  font-weight: 650;
+  transition: transform 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.identity-shell button:hover:not(:disabled) {
+  background: rgba(244, 244, 237, 0.08);
 }
 .identity-shell button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
+}
+.identity-shell .identity-primary {
+  justify-content: space-between;
+  margin-top: 0.35rem;
+  border-color: var(--id-lime);
+  background: var(--id-lime);
+  color: var(--id-ink);
+  box-shadow: 5px 5px 0 #050a0c;
+}
+.identity-shell .identity-primary:hover:not(:disabled) {
+  background: var(--id-lime);
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 #050a0c;
+}
+.identity-shell .identity-primary svg {
+  width: 18px;
+  height: 18px;
+}
+.identity-shell .identity-link {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--id-lime);
+  letter-spacing: 0.06em;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.identity-shell .identity-link:hover:not(:disabled) {
+  background: transparent;
+}
+.identity-shell button:focus-visible,
+.identity-shell input:focus-visible,
+.billing-actions a:focus-visible {
+  outline: 2px solid var(--id-lime);
+  outline-offset: 3px;
 }
 .billing-actions {
   display: flex;
@@ -55,23 +136,150 @@
   display: inline-flex;
   align-items: center;
   padding: 0.75rem 1.25rem;
-  border: 1px solid #829191;
+  border: 2px solid #c9d4cd;
 }
-.billing-actions a:focus-visible {
-  outline: 2px solid #c0f544;
-  outline-offset: 3px;
+
+/* The sign-in page. */
+.identity-page {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  border-bottom: 5px solid var(--id-orange);
 }
-.identity-shell .identity-primary {
-  background: #bef147;
-  color: #101d20;
+.identity-page .site-header {
+  border-bottom: 2px solid rgba(255, 255, 255, 0.65);
 }
-.identity-shell .identity-link {
-  border: 0;
-  background: transparent;
-  text-decoration: underline;
+.identity-page .site-header nav {
+  font-size: 14px;
+  font-weight: 900;
 }
-.identity-shell button:focus-visible,
-.identity-shell input:focus-visible {
-  outline: 2px solid #c0f544;
-  outline-offset: 3px;
+.identity-backdrop {
+  object-fit: cover;
+  object-position: center;
+}
+.identity-shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(5, 14, 19, 0.97) 0%, rgba(5, 14, 19, 0.86) 50%, rgba(5, 14, 19, 0.55) 100%),
+    linear-gradient(0deg, rgba(5, 14, 19, 0.6), transparent 50%);
+}
+.identity-layout {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+  align-items: center;
+  gap: clamp(2rem, 6vw, 7rem);
+  padding: 150px 0 90px;
+}
+.identity-tag {
+  display: inline-block;
+  margin-bottom: 28px;
+  padding: 9px 12px;
+  border: 2px solid var(--id-lime);
+  color: var(--id-lime);
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.identity-shell .identity-title {
+  margin: 0;
+  color: #f4f4ed;
+  font-size: clamp(64px, 8.5vw, 136px);
+  font-weight: 700;
+  line-height: 0.86;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  text-shadow: 7px 7px 0 #071014;
+}
+.identity-title em {
+  display: block;
+  color: var(--id-orange);
+  font-style: normal;
+}
+.identity-shell .identity-deck {
+  max-width: 34rem;
+  margin: 32px 0 0;
+  color: rgba(244, 244, 237, 0.84);
+  font-size: clamp(19px, 1.7vw, 24px);
+  font-weight: 600;
+  line-height: 1.35;
+}
+.identity-page .identity-card {
+  max-width: none;
+  margin: 0;
+  padding: clamp(24px, 3vw, 38px);
+  border: 3px solid var(--id-line);
+  background: var(--id-panel);
+  box-shadow: 10px 10px 0 #040a0d;
+}
+.identity-shell .identity-lede {
+  margin: 0.75rem 0 0;
+}
+.identity-or {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #9fb0ad;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.identity-or::before,
+.identity-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid #3d5054;
+}
+.identity-notice:not(:empty) {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border-left: 4px solid var(--id-orange);
+  background: rgba(255, 113, 61, 0.1);
+  color: #ffd9c9;
+  font-weight: 600;
+}
+.identity-edge {
+  position: absolute;
+  right: 25px;
+  bottom: 20px;
+  z-index: 1;
+  color: #e7ebe5;
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 900px) {
+  .identity-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding: 130px 0 80px;
+  }
+  .identity-shell .identity-title {
+    font-size: clamp(52px, 14vw, 96px);
+  }
+  .identity-shell .identity-deck {
+    margin-top: 20px;
+  }
+  .identity-shade {
+    background: linear-gradient(180deg, rgba(5, 14, 19, 0.8), rgba(5, 14, 19, 0.97) 55%);
+  }
+}
+@media (max-width: 600px) {
+  .identity-layout {
+    padding-top: 112px;
+  }
+  .identity-page .identity-card {
+    box-shadow: 6px 6px 0 #040a0d;
+  }
+  .identity-edge {
+    display: none;
+  }
 }
