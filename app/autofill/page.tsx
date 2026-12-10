@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { loadPlans, PlansSection } from "../sms/plans";
 import DemoVideo from "./demo-video";
@@ -65,10 +64,6 @@ export default async function AutofillPage() {
           moments={[{ show: 3.6, press: 4.3, release: 4.6, hide: 5.6, mac: ["⇥ Tab"], pc: ["⇥ Tab"] }]}
         />
       </div>
-    </section>
-    <section className={`shell ${styles.guide}`}>
-      <h2>Set it up</h2>
-      <p>The <Link href="/docs/autofill/setup">setup guide</Link> covers the authenticator, text message and email codes, sync, and what the receiver keeps.</p>
     </section>
     <PlansSection plans={await loadPlans()} />
     <SiteFooter />
