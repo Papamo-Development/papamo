@@ -31,3 +31,10 @@
 .shots { display:grid; gap:1rem; }
 .shots img { width:100%; height:auto; display:block; border:2px solid currentColor; }
 @media(max-width:700px){.desktop{grid-template-columns:minmax(0,1fr)}}
+
+.demo { position:relative; margin:0; border:2px solid currentColor; overflow:hidden; background:#121418; }
+.demo video { width:100%; height:auto; display:block; }
+.keys { position:absolute; left:50%; bottom:6%; transform:translate(-50%,.6rem); display:flex; gap:.45rem; opacity:0; transition:opacity .25s ease, transform .25s ease; pointer-events:none; }
+.keysOn { opacity:1; transform:translate(-50%,0); }
+.keys kbd { font:600 clamp(.85rem,1.6vw,1.15rem)/1 system-ui,-apple-system,sans-serif; color:#f4f6f8; min-width:2.4em; text-align:center; padding:.55em .75em; border-radius:.5em; background:linear-gradient(#3a3f47,#2a2e34); border:1px solid #4a5059; box-shadow:0 .28em 0 #15171a, 0 .5em 1.2em rgba(0,0,0,.45); transition:transform .08s ease, box-shadow .08s ease, background .08s ease; }
+.keys kbd.keyDown { transform:translateY(.22em); box-shadow:0 .06em 0 #15171a, 0 .25em .6em rgba(0,0,0,.4); background:linear-gradient(#bcf237,#9fd21f); color:#101214; border-color:#c9f75a; }

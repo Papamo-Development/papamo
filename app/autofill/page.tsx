@@ -4,6 +4,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { loadPlans, PlansSection } from "../sms/plans";
 import Slideshow from "./slideshow";
+import DesktopDemo from "./desktop-demo";
 import { DesktopButtons, HeroDesktopLink } from "./desktop-download";
 import styles from "./page.module.css";
 
@@ -51,7 +52,7 @@ export default async function AutofillPage() {
         <p className={styles.small}>Mac: version {macVersion} for macOS 13 or later, Apple silicon and Intel. It is not notarized yet, so the first time you open it macOS refuses: open System Settings → Privacy &amp; Security and choose <b>Open Anyway</b>. Then allow it under Accessibility so it can type codes. Linux is coming.</p>
       </div>
       <div className={styles.shots}>
-        <Image src="/images/pautofill/04-desktop-picker.png" width={1920} height={1200} alt="The pAutofill picker beside a verification code field in a desktop app, listing recent and authenticator codes." sizes="(max-width: 700px) 100vw, 50vw" />
+        <DesktopDemo />
         <Image src="/images/pautofill/05-desktop-offer.png" width={1920} height={1200} alt="A small pAutofill offer under a field showing a text message code that Tab fills." sizes="(max-width: 700px) 100vw, 50vw" />
       </div>
     </section>
