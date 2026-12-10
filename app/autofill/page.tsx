@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { loadPlans, PlansSection } from "../sms/plans";
 import Slideshow from "./slideshow";
-import DesktopDemo from "./desktop-demo";
+import DemoVideo from "./demo-video";
 import { DesktopButtons, HeroDesktopLink } from "./desktop-download";
 import styles from "./page.module.css";
 
@@ -40,7 +40,7 @@ export default async function AutofillPage() {
           <HeroDesktopLink mac={macDownloadUrl} windows={windowsDownloadUrl} />
         </div>
       </div>
-      <Slideshow />
+      <DemoVideo name="extension-fill" label="A sign-in page asks for a texted code. The pAutofill suggestion appears under the field with the text message code and authenticator codes, and clicking the text message code fills it." />
     </section>
     <section id="desktop" className={`shell ${styles.desktop}`}>
       <div>
@@ -52,9 +52,24 @@ export default async function AutofillPage() {
         <p className={styles.small}>Mac: version {macVersion} for macOS 13 or later, Apple silicon and Intel. It is not notarized yet, so the first time you open it macOS refuses: open System Settings → Privacy &amp; Security and choose <b>Open Anyway</b>. Then allow it under Accessibility so it can type codes. Linux is coming.</p>
       </div>
       <div className={styles.shots}>
-        <DesktopDemo />
-        <Image src="/images/pautofill/05-desktop-offer.png" width={1920} height={1200} alt="A small pAutofill offer under a field showing a text message code that Tab fills." sizes="(max-width: 700px) 100vw, 50vw" />
+        <DemoVideo
+          name="desktop-demo"
+          label="A VPN app asks for an authenticator code. Pressing the pAutofill shortcut opens the picker under the field, typing vpn finds the OpenVPN code, and Return types it into the field."
+          moments={[
+            { show: 0.9, press: 1.6, release: 1.95, hide: 2.9, mac: ["⌃", "⌥", "Space"], pc: ["Ctrl", "Alt", "Space"] },
+            { show: 5.2, press: 5.85, release: 6.15, hide: 7.0, mac: ["↩ Return"], pc: ["↵ Enter"] },
+          ]}
+        />
+        <DemoVideo
+          name="desktop-offer"
+          label="A bank app asks for a texted code. When the text arrives, a small pAutofill offer appears under the field, and pressing Tab types the code."
+          moments={[{ show: 3.6, press: 4.3, release: 4.6, hide: 5.6, mac: ["⇥ Tab"], pc: ["⇥ Tab"] }]}
+        />
       </div>
+    </section>
+    <section className={`shell ${styles.guide}`}>
+      <h2>In the browser</h2>
+      <Slideshow />
     </section>
     <section className={`shell ${styles.guide}`}>
       <h2>Set it up</h2>
