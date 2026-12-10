@@ -1717,21 +1717,44 @@ $("sign-out").onclick = async () => {
 };
 
 // pAutofill opens this page after "Sign in with Papamo" and calls this until it connects.
-// If the archive isn't unlocked on this browser yet, a focused dialog asks for the recovery
-// kit PDF (or the 12 words); nothing else is needed.
+// From the first call (or from load, if pAutofill adds #pautofill-connect) a dialog says what
+// is happening. If the archive isn't unlocked on this browser yet, the dialog asks for the
+// recovery kit PDF (or the 12 words); nothing else is needed. Once connected, pAutofill closes
+// this tab or shows the confirmation below.
 const autofillDialog = $("autofill-dialog");
+let autofillView = null, autofillDismissed = false, autofillSlow = 0, autofillStuck = 0;
+function showAutofill(view) {
+  autofillView = view;
+  clearTimeout(autofillSlow);
+  clearTimeout(autofillStuck);
+  $("autofill-wait").hidden = view !== "wait" && view !== "slow";
+  $("autofill-failed").hidden = view !== "failed";
+  $("autofill-unlock").hidden = view !== "unlock";
+  $("autofill-done").hidden = view !== "done";
+  if (!autofillDialog.open) autofillDialog.showModal();
+  if (view === "wait") {
+    $("autofill-wait-title").textContent = "Connecting pAutofill\u2026";
+    $("autofill-wait-hint").textContent = "This tab closes by itself when it's done.";
+    autofillSlow = setTimeout(() => showAutofill("slow"), 30000);
+  } else if (view === "slow") {
+    $("autofill-wait-title").textContent = "Still connecting\u2026";
+    $("autofill-wait-hint").textContent = "This is taking longer than usual. You can close this and try again from pAutofill.";
+  }
+}
+function autofillFailed(message) {
+  showAutofill("failed");
+  $("autofill-failed").textContent = message;
+}
 function askForKit() {
-  if (autofillDialog.open) return;
-  $("autofill-unlock").hidden = false;
-  $("autofill-done").hidden = true;
+  if (autofillView === "unlock" && autofillDialog.open) return;
+  showAutofill("unlock");
   $("autofill-status").textContent = "";
-  autofillDialog.showModal();
 }
 async function autofillUnlock(getKey) {
   $("autofill-status").textContent = "Opening your archive…";
   try {
     await unlockArchive(await getKey(), true);
-    $("autofill-status").textContent = sessionRecovery ? "Connecting the extension…" : "That didn't open this archive. Check the file or words.";
+    $("autofill-status").textContent = sessionRecovery ? "Connecting pAutofill\u2026" : "That didn't open this archive. Check the file or words.";
   } catch {
     $("autofill-status").textContent = "That didn't open this archive. Check the file or words.";
   }
@@ -1748,28 +1771,44 @@ $("autofill-words").onsubmit = (event) => {
   void autofillUnlock(async () => (await import("./recovery-kit.js")).restoreKey(words));
 };
 $("autofill-close").onclick = () => autofillDialog.close();
+autofillDialog.addEventListener("close", () => {
+  // Closed while waiting: don't open it again on pAutofill's next call.
+  if (autofillView === "wait" || autofillView === "slow") {
+    autofillDismissed = true;
+    clearTimeout(autofillSlow);
+  }
+});
 window.connectPapamoAutofill = async () => {
-  if (!subject) return {state:"loading"};
-  if (activeInbox) {
-    switchInbox(null);
-    return {state:"loading"};
+  if (!autofillView && !autofillDismissed) showAutofill("wait");
+  try {
+    if (!subject) return {state:"loading"};
+    if (activeInbox) {
+      switchInbox(null);
+      return {state:"loading"};
+    }
+    const account = subject;
+    const raw = sessionRecovery || await recall(account).catch(() => null);
+    if (!raw) {
+      askForKit();
+      return {state:"needs-key"};
+    }
+    const grant = await request("autofill-create", {subject:account});
+    // pAutofill now closes this tab or shows the confirmation. If neither happens, say so.
+    clearTimeout(autofillSlow);
+    clearTimeout(autofillStuck);
+    autofillStuck = setTimeout(() => autofillFailed("pAutofill didn't finish connecting. Close this and try again from pAutofill."), 15000);
+    return {state:"connected",personalKit:true,subject:String(account),key:raw,token:grant.token,username:grant.username};
+  } catch (error) {
+    autofillFailed("Couldn't connect pAutofill. Close this and try again from pAutofill.");
+    throw error;
   }
-  const account = subject;
-  const raw = sessionRecovery || await recall(account).catch(() => null);
-  if (!raw) {
-    askForKit();
-    return {state:"needs-key"};
-  }
-  const grant = await request("autofill-create", {subject:account});
-  return {state:"connected",personalKit:true,subject:String(account),key:raw,token:grant.token,username:grant.username};
 };
 // The extension saved the connection.
 window.papamoAutofillConnected = (username) => {
-  $("autofill-unlock").hidden = true;
-  $("autofill-done").hidden = false;
+  showAutofill("done");
   $("autofill-who").textContent = username ? "Signed in as " + username + "." : "";
-  if (!autofillDialog.open) autofillDialog.showModal();
 };
+if (location.hash === "#pautofill-connect") showAutofill("wait");
 
 $("restore-empty").onclick = () => {
   restoringEmpty = true;
