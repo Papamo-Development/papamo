@@ -11,9 +11,9 @@ const chromeStoreUrl = "https://chromewebstore.google.com/detail/psms-autofill/k
 
 const firefoxStoreUrl = "https://addons.mozilla.org/en-US/firefox/addon/pautofill/";
 
-const macVersion = "0.4.1";
+const macVersion = "0.4.2";
 
-const windowsVersion = "0.4.1";
+const windowsVersion = "0.4.2";
 
 const macDownloadUrl = `https://github.com/Papamo-Development/pAutofill/releases/download/desktop-v${macVersion}/pAutofill-${macVersion}-macos.dmg`;
 
