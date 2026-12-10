@@ -259,7 +259,7 @@ function drawThread(focus = false) {
     if (chatOf(selected) && !m.outgoing) {
       const from = document.createElement("small");
       from.className = "from";
-      from.textContent = cards.get(contactFor(m.sender))?.card?.fn || m.sender;
+      from.textContent = nameOf(m.sender);
       extras.push(from);
     }
     const quoted = m.replyTo && rows.find((x) => x.id === m.replyTo);
@@ -291,7 +291,7 @@ function drawThread(focus = false) {
     if (m.reactions.length) {
       const r = document.createElement("small");
       r.className = "reactions";
-      r.textContent = m.reactions.map((x) => (REACTIONS[x.kind] || "•") + " " + (x.from === "me" ? "You" : cards.get(contactFor(x.from))?.card?.fn || x.from)).join(" · ");
+      r.textContent = m.reactions.map((x) => (REACTIONS[x.kind] || "•") + " " + (x.from === "me" ? "You" : nameOf(x.from))).join(" · ");
       body.append(r);
     }
     li.append(t, body, star);
@@ -366,10 +366,10 @@ function announce(list) {
   const newest = Math.max(0, ...incoming.map((m) => m.time || 0));
   if (newestSeen !== null && notifyOn() && !(document.visibilityState === "visible" && document.hasFocus())) {
     for (const m of incoming.filter((m) => m.time > newestSeen).slice(0, 5)) {
-      const alert = new Notification(cardFor(m.sender)?.fn || m.sender, { body: m.body.slice(0, 180), tag: m.id, icon: "/sms/icon.svg" });
+      const alert = new Notification(cardFor(groupOf(m.sender))?.fn || m.sender, { body: m.body.slice(0, 180), tag: m.id, icon: "/sms/icon.svg" });
       alert.onclick = () => {
         window.focus();
-        selected = m.sender;
+        selected = groupOf(m.sender);
         draft = false;
         document.body.dataset.pane = "detail";
         drawList();
@@ -556,6 +556,30 @@ async function openEnvelope(envelope, cipher) {
   }
 }
 const REACTIONS = { love: "❤️", like: "👍", dislike: "👎", laugh: "😂", emphasize: "‼️", question: "❓" };
+// A phone number's last ten digits, so "+63 992 037 1891", "+639920371891" and "09920371891" are
+// one person. Senders that are not phone numbers (short codes, names, emails) have none. The same
+// rule as pSMS for Mac and the CLI (`phone_key`).
+function phoneKey(sender) {
+  if (!sender || !/^[+\d\s().\-]+$/.test(sender)) return null;
+  const digits = sender.replace(/\D/g, "");
+  return digits.length >= 7 ? digits.slice(-10) : null;
+}
+// The contact card that lists this number, for texts whose sender was written another way.
+function cardByNumber(sender) {
+  const key = phoneKey(sender);
+  if (!key) return null;
+  for (const entry of cards.values())
+    if (labeled(entry.card?.tel, "mobile").some((t) => phoneKey(t.value) === key)) return entry;
+  return null;
+}
+// The conversation a sender belongs to: the first spelling seen of the same number.
+function groupOf(sender) {
+  const key = phoneKey(sender);
+  if (!key) return sender;
+  for (const name of groups.keys()) if (phoneKey(name) === key) return name;
+  return sender;
+}
+const nameOf = (sender) => cards.get(contactFor(sender))?.card?.fn || cardByNumber(sender)?.card?.fn || sender;
 // Contact IDs as the shortcut computes them, to name people in group chats.
 const contactIds = new Map();
 function contactFor(sender) {
@@ -665,8 +689,12 @@ async function loadCards(cipher, ticket) {
     // Names fall back to the sender until the next load.
   }
 }
-const contactOf = (name) => (groups.get(name) || []).find((m) => m.contact)?.contact || null;
-const cardFor = (name) => (chatOf(name) ? null : cards.get(contactOf(name))?.card || null);
+// The conversation's contact ID: one that has a card, else the first.
+const contactOf = (name) => {
+  const ids = (groups.get(name) || []).map((m) => m.contact).filter(Boolean);
+  return ids.find((id) => cards.has(id)) || ids[0] || null;
+};
+const cardFor = (name) => (chatOf(name) ? null : cards.get(contactOf(name))?.card || cardByNumber(name)?.card || null);
 function avatar(card, name, big = false) {
   const el = document.createElement("span");
   el.className = "avatar" + (big ? " big" : "");
@@ -914,11 +942,15 @@ async function regroup(cipher, ticket) {
     if (starredOnly && !m.starred) continue;
     // Setup checks prove the Shortcut works; they count toward phone health, not as a chat.
     if (m.sender === SETUP_SENDER || m.sender === "pVault probe") continue;
-    const name = m.thread ? "chat:" + m.thread : m.sender;
+    const name = m.thread ? "chat:" + m.thread : groupOf(m.sender);
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(m);
   }
-  if (groups.has(sentTo)) sentTo = null;
+  if (sentTo && groups.has(groupOf(sentTo))) {
+    if (selected === sentTo) selected = groupOf(sentTo);
+    sentTo = null;
+  }
+  if (selected && !groups.has(selected) && groups.has(groupOf(selected))) selected = groupOf(selected);
   if (!groups.has(selected) && selected !== sentTo) selected = null;
   announce(list);
   if (!selected && !draft && !matchMedia("(max-width:650px)").matches)
