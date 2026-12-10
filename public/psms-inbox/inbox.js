@@ -22,7 +22,9 @@ applyTheme(savedTheme());
 const note = (text) => {
   $("status").textContent = text;
 };
-const SETUP_SENDER = "pVault setup";
+const SETUP_SENDER = "pSMS setup";
+// Setup checks the shortcut sends. The pVault spellings came from apps named pVault (0.1.34 to 0.1.36).
+const SETUP_SENDERS = new Set([SETUP_SENDER, "pSMS probe", "pVault setup", "pVault probe"]);
 let starredOnly = false, shownRows = [];
 // Starring syncs to every inbox and to the desktop and CLI through the archive API.
 async function toggleStar(m) {
@@ -389,7 +391,7 @@ function sinceText(at) {
   return ago.format(-Math.round(minutes / 1440), "day");
 }
 const replyable = (name) =>
-  chatOf(name) ? !!targetOf(name) : !!name && name !== SETUP_SENDER && /^[+\d][\d\s().-]{2,}$|@/.test(name);
+  chatOf(name) ? !!targetOf(name) : !!name && !SETUP_SENDERS.has(name) && /^[+\d][\d\s().-]{2,}$|@/.test(name);
 function statusText(r) {
   if (r.status === "queued" && r.sendAt && r.sendAt > Date.now() / 1000)
     return "Scheduled for " + new Date(r.sendAt * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -941,7 +943,7 @@ async function regroup(cipher, ticket) {
   for (const m of list) {
     if (starredOnly && !m.starred) continue;
     // Setup checks prove the Shortcut works; they count toward phone health, not as a chat.
-    if (m.sender === SETUP_SENDER || m.sender === "pVault probe") continue;
+    if (SETUP_SENDERS.has(m.sender)) continue;
     const name = m.thread ? "chat:" + m.thread : groupOf(m.sender);
     if (!groups.has(name)) groups.set(name, []);
     groups.get(name).push(m);
