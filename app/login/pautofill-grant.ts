@@ -10,7 +10,7 @@ export const autofillKey = (key: string) =>
 export type Player = { id: string | number; username: string };
 
 /**
- * What pAutofill keeps after signing in: a year-long session for one-time codes from pVault
+ * What pAutofill keeps after signing in: a year-long session for one-time codes from pSMS
  * and one for the pAutofill receiver. The desktop app gets it sealed through its loopback
  * hand-off; the app and the extension get it directly when they sign in with a password.
  */
@@ -22,7 +22,7 @@ export async function pautofillGrant(
     subject: player.id,
     username: player.username,
   });
-  if (!owner.ok) return { error: "Could not connect pVault.", status: 503 };
+  if (!owner.ok) return { error: "Could not connect pSMS.", status: 503 };
   const { token } = await owner.json();
   let plus = false,
     sms: { token: string; expires_at: number | null } | undefined,
@@ -41,7 +41,7 @@ export async function pautofillGrant(
       error:
         refused === 402
           ? "One-time codes are not included in your pVault plan."
-          : "Could not connect pVault.",
+          : "Could not connect pSMS.",
       status: refused,
     };
   const issued = await remote(autofillServer + "/v1/account/exchange", autofillKey(key), {

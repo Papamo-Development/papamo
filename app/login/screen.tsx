@@ -17,7 +17,7 @@ async function call(action: string, data: object = {}) {
   return value;
 }
 const purpose: Record<string, string> = {
-  psms: "Sign in to open your pVault inbox.",
+  psms: "Sign in to open your pSMS inbox.",
   "psms-plus": "Sign in to upgrade to pVault Plus.",
   pautofill: "Sign in to connect pAutofill.",
 };
@@ -91,7 +91,7 @@ export default function Login({
       }
       const attempt = ++sequence;
       const params = new URLSearchParams(window.location.hash.slice(1));
-      // pVault for Mac opens #desktop=port, the pAutofill app #pautofill-desktop=port.
+      // pSMS for Mac opens #desktop=port, the pAutofill app #pautofill-desktop=port.
       const app = params.has("desktop")
         ? "desktop"
         : params.has("pautofill-desktop")
@@ -166,7 +166,7 @@ export default function Login({
             One <em>account.</em>
           </p>
           <p className="identity-deck">
-            Play 1.6 Competitive, keep your texts in pVault and fill codes with
+            Play 1.6 Competitive, keep your texts in pSMS and fill codes with
             pAutofill, all with the same sign-in.
           </p>
         </div>

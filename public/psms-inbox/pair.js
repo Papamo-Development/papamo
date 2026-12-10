@@ -1,8 +1,8 @@
-// Reads the private pVault setup from the URL fragment, removes it from the address bar,
+// Reads the private pSMS setup from the URL fragment, removes it from the address bar,
 // and lets the user copy it into the pSMS shortcut's import question.
 const $ = (id) => document.getElementById(id);
 // A Mac adds the shortcut itself and syncs it to the iPhone through iCloud. An Android phone
-// uses the pVault for Android app instead of a shortcut.
+// uses the pSMS for Android app instead of a shortcut.
 // The inbox adds ?d=android when Android was chosen there, so the Android steps also show when
 // the link is opened on a computer first. &go=1 comes from the inbox's second code, for a phone
 // that already has the app: it goes straight to the app.
@@ -76,7 +76,7 @@ if (setup) {
   // longer holds the setup, so a reload does not download again.
   if (straightToApp) setTimeout(() => $("open-app").click(), 300);
   else if (onAndroid) setTimeout(() => location.assign($("android-download").href), 800);
-  $("android-status").textContent = onAndroid ? "Waiting for pVault on this phone…" : "Waiting for pVault on your phone…";
+  $("android-status").textContent = onAndroid ? "Waiting for pSMS on this phone…" : "Waiting for pSMS on your phone…";
   pickRegion(new URL(JSON.parse(setup).endpoint).hostname.split(".")[0]);
   void chooseRegion();
 }
@@ -102,12 +102,12 @@ const appLink = () => {
   const chosen = JSON.stringify({ ...JSON.parse(setup), endpoint: endpoint($("region").value) });
   return "psms://pair#s=" + btoa(chosen).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 };
-// For a phone that cannot open the link from here: paste it in pVault under Paste a setup instead.
+// For a phone that cannot open the link from here: paste it in pSMS under Paste a setup instead.
 $("copy-android").onclick = async () => {
   if (!setup) return;
   try {
     await navigator.clipboard.writeText(appLink());
-    $("android-copied").textContent = "Copied. In pVault for Android, tap Paste a setup instead and paste it. Then clear your clipboard.";
+    $("android-copied").textContent = "Copied. In pSMS for Android, tap Paste a setup instead and paste it. Then clear your clipboard.";
   } catch {
     $("android-copied").textContent = "Copying failed. Tap Copy pairing code again.";
   }
@@ -116,7 +116,7 @@ $("open-app").onclick = (event) => {
   event.preventDefault();
   if (!setup) return;
   location.href = appLink();
-  $("android-status").textContent = "If nothing opened, install pVault for Android first, then tap Open in pVault again.";
+  $("android-status").textContent = "If nothing opened, install pSMS for Android first, then tap Open in pSMS again.";
 };
 // Steps whose button was used tick themselves, like Copy setup above.
 for (const link of document.querySelectorAll('#steps a.button'))
@@ -125,7 +125,7 @@ window.addEventListener("pagehide", () => {
   setup = null;
 });
 
-// Once pVault stores its first message, tick off the finished steps and leave the automation open.
+// Once pSMS stores its first message, tick off the finished steps and leave the automation open.
 function finish() {
   const items = [...document.querySelectorAll("#steps > li")];
   for (const item of items.slice(0, -1)) item.classList.add("done");
@@ -169,7 +169,7 @@ async function waitForFirstRun() {
 let worked = false;
 function updateFinish() {
   $("finish").disabled = !(worked && $("auto-done").checked);
-  $("finish-note").textContent = !worked ? "Run pVault once first." : $("auto-done").checked ? "" : "Tick the box when the automation is saved.";
+  $("finish-note").textContent = !worked ? "Run pSMS once first." : $("auto-done").checked ? "" : "Tick the box when the automation is saved.";
 }
 $("auto-done").onchange = updateFinish;
 // Tells the computer's pairing dialog this phone is done, so it can show the recovery kit.

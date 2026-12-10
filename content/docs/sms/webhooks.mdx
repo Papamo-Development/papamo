@@ -3,13 +3,13 @@ title: "Webhooks"
 description: "Get an HTTPS request in your own service whenever a text arrives, is starred or is deleted."
 ---
 
-A webhook tells your service that something happened in your archive, so it doesn't have to keep asking. pVault sends a small JSON request to your URL; your service then fetches the message through the [API](/docs/sms/api) and [decrypts it](/docs/sms/decrypt) with the archive key.
+A webhook tells your service that something happened in your archive, so it doesn't have to keep asking. pSMS sends a small JSON request to your URL; your service then fetches the message through the [API](/docs/sms/api) and [decrypts it](/docs/sms/decrypt) with the archive key.
 
 Webhooks never contain message text or sender names. Only the message ID.
 
 There are two kinds:
 
-- **Self-hosted webhooks**, sent by pVault on your computer. Free and unlimited, but only sent while that computer is on and pVault is running.
+- **Self-hosted webhooks**, sent by pSMS on your computer. Free and unlimited, but only sent while that computer is on and pSMS is running.
 - **Managed webhooks on papamo.dev**, sent by Papamo for hosted and connected archives, with a delivery log and replay. They don't need your computer. Included in Plus and Enterprise.
 
 For one-time codes, where a late delivery is useless, use managed webhooks.
@@ -117,7 +117,7 @@ app.listen(8080);
 
 ## Retries
 
-If your service doesn't answer with 2xx in time, pVault tries again later, doubling the wait each time up to an hour between attempts. Self-hosted webhooks wait 10 seconds, then 20, 40 and so on; managed webhooks start at 20 seconds.
+If your service doesn't answer with 2xx in time, pSMS tries again later, doubling the wait each time up to an hour between attempts. Self-hosted webhooks wait 10 seconds, then 20, 40 and so on; managed webhooks start at 20 seconds.
 
 - **Self-hosted** keeps retrying until it succeeds or you remove the destination.
 - **Managed** stops after 10 attempts and marks the delivery **failed**. You can [replay it](#delivery-log-and-replay).
@@ -146,7 +146,7 @@ Or with the API and an owner token:
 | `POST /v1/webhooks/{id}/rotate` | Replace the secret. Returns the new one once. |
 | `DELETE /v1/webhooks/{id}` | Remove the destination and its pending deliveries |
 
-Destinations must use HTTPS. Each destination gets its own secret; pVault keeps it so it can send it, so protect the archive files and backups.
+Destinations must use HTTPS. Each destination gets its own secret; pSMS keeps it so it can send it, so protect the archive files and backups.
 
 ## Managed webhooks on papamo.dev
 

@@ -38,10 +38,10 @@ export default function Home() {
         <div className="home-hero__content shell">
           <div className="home-hero__edition" aria-hidden="true">INDEPENDENT STUDIO / PHILIPPINES</div>
           <h1><em>Papamo</em><br />software.</h1>
-          <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pVault.</p>
+          <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pSMS.</p>
           <div className="home-hero__actions">
             <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
-            <Link className="button button--ghost" href="/sms/inbox">Open pVault <Arrow /></Link>
+            <Link className="button button--ghost" href="/sms/inbox">Open pSMS <Arrow /></Link>
           </div>
         </div>
         <div className="home-hero__edge" aria-hidden="true">PAPAMO / EST. PHILIPPINES</div>

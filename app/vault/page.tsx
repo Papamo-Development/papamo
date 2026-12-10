@@ -21,10 +21,10 @@ const downloads = [
 ];
 const shots: [string, number, number, string][] = [
   ["inbox-web.webp", 2400, 1520, "Your inbox in any browser at papamo.dev"],
-  ["inbox-mac.webp", 1800, 1304, "pVault for Mac, replying through Messages"],
+  ["inbox-mac.webp", 1800, 1304, "pSMS for Mac, replying through Messages"],
   ["inbox-phone.webp", 780, 1560, "On your phone"],
 ];
-const description = "pVault keeps your texts and your authenticator accounts sealed with your own key. Read your phone's texts in any browser, in the desktop app for Mac, Windows and Linux, or on your phone, and reply from anywhere with pVault for Mac. Free on papamo.dev, or self-host the open-source vault.";
+const description = "pVault keeps your texts and your authenticator accounts sealed with your own key. Read your phone's texts in any browser, in the desktop app for Mac, Windows and Linux, or on your phone, and reply from anywhere with pSMS for Mac. Free on papamo.dev, or self-host the open-source vault.";
 export const metadata: Metadata = {
   title: "pVault — Your encrypted texts and authenticators",
   description,
@@ -62,8 +62,8 @@ export default async function SmsPage() {
       <div className="sms-intro-copy">
         <h2>Your texts and authenticators, sealed with your key.</h2>
         <p>Connect your iPhone and read your messages in a browser on your phone or computer. A free Papamo account keeps your latest 100 encrypted messages, deleting the oldest unstarred ones as new texts arrive. pAutofill fills their codes, and your own pVault server can also keep your authenticator accounts.</p>
-        <p className="sms-platforms">Works with iPhone and Android. pVault was called pSMS until December 2026.</p>
-        <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pVault inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <p className="sms-platforms">Works with iPhone and Android. Your texts live in pSMS, part of pVault.</p>
+        <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pSMS inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
           <Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pVault</a></div>
       </div>
     </section>
@@ -90,7 +90,7 @@ export default async function SmsPage() {
     </section>
     <section className="shell sms-gallery" aria-labelledby="sms-shots">
       <h2 id="sms-shots">Your texts, wherever you are.</h2>
-      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add pVault for Mac to reply from any of them: your Mac sends each reply through Messages.</p>
+      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add pSMS for Mac to reply from any of them: your Mac sends each reply through Messages.</p>
       <div className="sms-shots">
         {shots.map(([file, width, height, caption]) => <figure key={file} className={"sms-shot-" + file.slice(6, -5)}>
           <a className="sms-preview" href={"/images/psms/" + file}><Image src={"/images/psms/" + file} width={width} height={height} alt={caption} unoptimized /></a>

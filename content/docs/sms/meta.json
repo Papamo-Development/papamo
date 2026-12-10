@@ -1,5 +1,5 @@
 {
-  "title": "pVault",
+  "title": "pSMS",
   "description": "Encrypted text message inbox",
   "root": true,
   "pages": [
@@ -8,7 +8,7 @@
     "hosted-inbox",
     "self-host",
     "plans",
-    "---Use pVault---",
+    "---Use pSMS---",
     "replies",
     "mac-messages",
     "phone-health",

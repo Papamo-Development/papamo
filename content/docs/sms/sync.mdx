@@ -26,7 +26,7 @@ Stars and deletions follow the source. For several computers, pair each with its
 
 Choose how often in **Settings → Sync timing**: the default (every six hours), hourly, every six or twelve hours, or daily. `PSMS_SYNC_INTERVAL_SECONDS` sets the default.
 
-pVault waits until both computers have at least 192 MiB free and aren't busy, then sends batches of eight messages a second apart. Failed attempts retry after five minutes. Several edits to one message collapse into its latest state, and a late retry can never undo a newer change or bring back a deleted message. Keep separate backups if you need to go back in time.
+pSMS waits until both computers have at least 192 MiB free and aren't busy, then sends batches of eight messages a second apart. Failed attempts retry after five minutes. Several edits to one message collapse into its latest state, and a late retry can never undo a newer change or bring back a deleted message. Keep separate backups if you need to go back in time.
 
 ## Sync into your own database
 
@@ -34,7 +34,7 @@ Point the sync at your own HTTPS endpoint to store encrypted records in any data
 
 1. Run `psms sync pair --source home --public-url https://YOUR-RECEIVER --output home.pairing.json` on a trusted computer. Give your handler the bearer credential and source name from the file.
 2. Implement `POST /internal/sync/home`. Check the bearer credential before accepting anything.
-3. On the sending computer, run `psms sync connect home.pairing.json` and restart pVault.
+3. On the sending computer, run `psms sync connect home.pairing.json` and restart pSMS.
 
 Each request is a JSON array of changes:
 

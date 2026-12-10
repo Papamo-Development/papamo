@@ -5,7 +5,7 @@ import {
   randomBytes,
 } from "node:crypto";
 
-// Only the instance of pVault that opened this browser has the private key.
+// Only the instance of pSMS that opened this browser has the private key.
 export function desktopReturn(port: string, state: string, key: string) {
   if (
     !/^\d{4,5}$/.test(port) ||

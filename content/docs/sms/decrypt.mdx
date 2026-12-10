@@ -11,7 +11,7 @@ Each message's `sender` field says how it was sealed:
 
 | `sender` | `body` holds | Open it with |
 | --- | --- | --- |
-| `papamo:encrypted:v1` | A pVault envelope | The archive key, as below |
+| `papamo:encrypted:v1` | A pSMS envelope | The archive key, as below |
 | `papamo:openpgp:v1` | An ASCII-armored OpenPGP message (`-----BEGIN PGP MESSAGE-----`) | Your own PGP key and app. The archive key can't open it. |
 
 Skip any message that doesn't say `papamo:encrypted:v1` before you try the archive key.
@@ -20,7 +20,7 @@ Skip any message that doesn't say `papamo:encrypted:v1` before you try the archi
 
 The 12 words are a standard BIP39 English phrase. There's no password step or key derivation function:
 
-1. Decode the words with the BIP39 English word list into 16 bytes (the phrase's entropy). pVault ignores extra spaces and capital letters.
+1. Decode the words with the BIP39 English word list into 16 bytes (the phrase's entropy). pSMS ignores extra spaces and capital letters.
 2. Write those 16 bytes as 32 lowercase hex characters, for example `9d19cc308626be55b4a3f398f567b5fb`. This is the 32-character key.
 3. Use the 32 **characters** of that hex string, as ASCII bytes, as the AES-256 key. Don't decode the hex back into 16 bytes: the key is the text itself.
 
@@ -40,7 +40,7 @@ There's no associated data. The decrypted plaintext is UTF-8 JSON:
 {"sender": "+15550100", "body": "Your code is 482913"}
 ```
 
-Replies you sent also have `"direction": "out"`, with the other person as `sender`. Contact cards and queued replies use the same envelope. Messages copied by pVault for Mac can carry more fields, such as `attachments`, `thread`, `reply_to`, `service` and `source`; ignore the ones you don't need.
+Replies you sent also have `"direction": "out"`, with the other person as `sender`. Contact cards and queued replies use the same envelope. Messages copied by pSMS for Mac can carry more fields, such as `attachments`, `thread`, `reply_to`, `service` and `source`; ignore the ones you don't need.
 
 If decryption fails, the key is wrong or the envelope was changed. GCM checks both, so a message that opens is one sealed with your key.
 
@@ -67,7 +67,7 @@ export function archiveKey(backup) {
 // Opens a papamo:encrypted:v1 envelope. Returns {sender, body} (and "direction": "out" for replies).
 export function openEnvelope(key, envelope) {
   const bytes = Buffer.from(envelope, "base64");
-  if (bytes.length <= 28) throw new Error("Not a pVault envelope.");
+  if (bytes.length <= 28) throw new Error("Not a pSMS envelope.");
   const decipher = createDecipheriv("aes-256-gcm", key, bytes.subarray(0, 12));
   decipher.setAuthTag(bytes.subarray(-16));
   const clear = Buffer.concat([decipher.update(bytes.subarray(12, -16)), decipher.final()]);
@@ -130,7 +130,7 @@ def open_envelope(key: bytes, envelope: str) -> dict:
     """Opens a papamo:encrypted:v1 envelope. Returns {"sender", "body"}."""
     data = base64.b64decode(envelope)
     if len(data) <= 28:
-        raise ValueError("Not a pVault envelope.")
+        raise ValueError("Not a pSMS envelope.")
     clear = AESGCM(key).decrypt(data[:12], data[12:], None)
     return json.loads(clear)
 

@@ -174,13 +174,13 @@ export async function POST(
           subject: player.id,
           username: player.username,
         });
-        if (!grant.ok) return reply({ error: "Could not connect pVault." }, 503);
+        if (!grant.ok) return reply({ error: "Could not connect pSMS." }, 503);
         const { token } = await grant.json();
         return reply({ url: finish(token) });
       }
       if (action === "pautofill-desktop") {
         // The pAutofill desktop app signs in through this page and gets, sealed to its loopback
-        // key, a year-long session for one-time codes from pVault and one for the pAutofill receiver.
+        // key, a year-long session for one-time codes from pSMS and one for the pAutofill receiver.
         let finish: (payload: string) => string;
         try {
           finish = desktopReturn(data.port, data.state, data.key);
@@ -284,7 +284,7 @@ export async function POST(
         const sendAt = Number.isSafeInteger(data.send_at) ? data.send_at : undefined;
         const result = await call(archive + "/outbox", token, { envelope, send_at: sendAt });
         if (result.status === 402) return reply({ error: "Replies are not included in your plan. See papamo.dev/vault#plans." }, 402);
-        if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pVault on your Mac." }, 429);
+        if (result.status === 429) return reply({ error: "Too many replies are waiting. Open pSMS on your Mac." }, 429);
         if (!result.ok) return reply({ error: "Could not queue this reply." }, 503);
         out = reply(await result.json());
       }
@@ -383,7 +383,7 @@ export async function POST(
         if (!result.ok) return reply({ error: "That reply is already being sent." }, 409);
         out = reply({ ok: true });
       }
-      // Conversations and files from pVault for Mac, sealed with the archive key.
+      // Conversations and files from pSMS for Mac, sealed with the archive key.
       if (action === "chats") {
         const result = await call(archive + "/chats", token);
         out = reply({ chats: result.ok ? (await result.json()).chats : [] });

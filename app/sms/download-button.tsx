@@ -18,5 +18,5 @@ export function DownloadButton({className, fallback = "/vault#downloads"}:{class
     void detect();
     return () => { active = false; };
   }, []);
-  return <a className={className} href={asset ? releaseBase + asset : fallback}>Download pVault <Download size={19} aria-hidden="true"/></a>;
+  return <a className={className} href={asset ? releaseBase + asset : fallback}>Download pSMS <Download size={19} aria-hidden="true"/></a>;
 }

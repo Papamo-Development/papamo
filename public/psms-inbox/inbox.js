@@ -102,12 +102,12 @@ async function decode(rows, cipher) {
           m.body =
             "Setup check: this shortcut can reach your inbox. Incoming texts will appear as their own conversations.";
         }
-        // From pVault for Mac: the group chat, files, the message replied to and tapbacks.
+        // From pSMS for Mac: the group chat, files, the message replied to and tapbacks.
         const events = (await Promise.all((Array.isArray(row.reactions) ? row.reactions : []).map((r) => openEnvelope(r.envelope, cipher))))
           .filter((r) => r && typeof r.kind === "string");
         const isChange = (r) => r.kind === "edit" || r.kind === "unsend";
         const reactions = events.filter((r) => !isChange(r));
-        // Edited or unsent on the sender's device after pVault for Mac copied it.
+        // Edited or unsent on the sender's device after pSMS for Mac copied it.
         const change = events.filter(isChange).sort((a, b) => (b.at || 0) - (a.at || 0))[0];
         if (change?.kind === "edit" && typeof change.text === "string") m.body = change.text;
         const files = change?.kind === "unsend" ? [] : Array.isArray(m.attachments) ? m.attachments.filter((f) => f && typeof f === "object") : [];
@@ -339,7 +339,7 @@ function drawThread(focus = false) {
   if (focus) (draft ? $("to") : $("subject")).focus();
   markSeen(rows);
 }
-// Replies: sealed in this browser and queued for pVault for Mac, which sends them through Messages.
+// Replies: sealed in this browser and queued for pSMS for Mac, which sends them through Messages.
 let lastShown = "";
 // A new conversation being written, and where it went until the Mac stores the sent copy.
 let draft = false, draftTo = "", sentTo = null;
@@ -393,12 +393,12 @@ const replyable = (name) =>
 function statusText(r) {
   if (r.status === "queued" && r.sendAt && r.sendAt > Date.now() / 1000)
     return "Scheduled for " + new Date(r.sendAt * 1000).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
-  if (r.status === "failed") return "Not sent: " + (r.error || "pVault for Mac could not send it.");
+  if (r.status === "failed") return "Not sent: " + (r.error || "pSMS for Mac could not send it.");
   if (r.status === "sending") return "Sending from your Mac…";
-  if (hasComputer === false) return "Waiting for pVault for Mac";
-  // The Mac checks in every few seconds while pVault is open; queued texts wait for it safely.
+  if (hasComputer === false) return "Waiting for pSMS for Mac";
+  // The Mac checks in every few seconds while pSMS is open; queued texts wait for it safely.
   if (computerSeen && Date.now() / 1000 - computerSeen > 120)
-    return "Queued. Your Mac was last online " + sinceText(computerSeen) + "; it sends this when pVault is back.";
+    return "Queued. Your Mac was last online " + sinceText(computerSeen) + "; it sends this when pSMS is back.";
   return "Waiting for your Mac…";
 }
 async function loadOutbox() {
@@ -424,14 +424,14 @@ async function loadOutbox() {
   drawThread();
 }
 // Is the phone still sending? iOS sometimes turns automations off without saying so. The same
-// rules as pVault for Mac, from most to least certain.
-const FIX = "On your iPhone, open Shortcuts → Automation, turn pVault Capture back on and set it to Run Immediately.";
+// rules as pSMS for Mac, from most to least certain.
+const FIX = "On your iPhone, open Shortcuts → Automation, turn pSMS back on and set it to Run Immediately.";
 function healthWarning(h, now) {
   const phones = Array.isArray(h.phones) ? h.phones : [];
   const texts = phones.map((p) => p.last_message_at).filter(Number.isFinite);
   const newest = texts.length ? Math.max(...texts) : null;
   if (Number.isFinite(h.missed_at) && (newest === null || newest < h.missed_at))
-    return ["Your iPhone stopped sending texts to pVault", "A text reached your Mac but not pVault. " + FIX];
+    return ["Your iPhone stopped sending texts to pSMS", "A text reached your Mac but not pSMS. " + FIX];
   const late = phones.map((p) => p.checked_in_at).filter((t) => Number.isFinite(t) && now - t > 26 * 3600);
   if (late.length)
     return ["Your iPhone hasn't checked in for " + Math.floor((now - Math.max(...late)) / 3600) + " hours", "iOS may have turned its automations off. " + FIX];
@@ -523,7 +523,7 @@ function markSeen(rows) {
 function showUnread() {
   let unread = 0;
   for (const items of groups.values()) unread += items.filter((m) => !m.read && !markedRead.has(m.id)).length;
-  document.title = (unread ? "(" + unread + ") " : "") + "Inbox · pVault";
+  document.title = (unread ? "(" + unread + ") " : "") + "Inbox · pSMS";
 }
 // Times in the Messages style: "9:54 AM", "Yesterday", "Sunday", then a short date.
 const clock = new Intl.DateTimeFormat(undefined, { timeStyle: "short" });
@@ -569,7 +569,7 @@ function contactFor(sender) {
   });
   return null;
 }
-// Files from pVault for Mac: opened in this browser with the archive key. Photos show inline.
+// Files from pSMS for Mac: opened in this browser with the archive key. Photos show inline.
 const fileCache = new Map();
 async function openFile(id, index) {
   const slot = id + "/" + index;
@@ -623,7 +623,7 @@ function fileView(m, f, index) {
   };
   return save;
 }
-// Group chats from pVault for Mac: title, members and the Messages chat replies go to.
+// Group chats from pSMS for Mac: title, members and the Messages chat replies go to.
 let chats = new Map();
 const chatOf = (key) => (typeof key === "string" && key.startsWith("chat:") ? chats.get(key.slice(5)) || {} : null);
 const titleOf = (key) => {
@@ -975,7 +975,7 @@ async function load(append = false, quiet = false) {
       if (saved && !key) await unlockArchive(saved, false);
     }
     if (!key) drawThread();
-    // pVault for Mac opens the inbox with #connect to pair a phone here, with this account's key.
+    // pSMS for Mac opens the inbox with #connect to pair a phone here, with this account's key.
     if (location.hash === "#connect") {
       history.replaceState(null, "", location.pathname);
       openPairing();
@@ -1293,7 +1293,7 @@ const onIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.plat
 const onAndroid = /Android/i.test(navigator.userAgent);
 const onMac = !onIPhone && navigator.platform === "MacIntel";
 // Which phone is being connected. An iPhone uses the pSMS shortcut; an Android phone uses the
-// pVault for Android app. The code is the same: the setup page shows the steps for the phone
+// pSMS for Android app. The code is the same: the setup page shows the steps for the phone
 // that opens it.
 let pairDevice = onAndroid ? "android" : "iphone";
 // The setup, encoded for the link's fragment. The link also says which phone was chosen, so the
@@ -1314,10 +1314,10 @@ function showPairDevice() {
   if (pairEncoded) {
     phoneLink = pairLink();
     $("open-phone").href = $("open-mac").href = phoneLink;
-    $("pair-qr").replaceChildren(qrFor(phoneLink, `QR code that opens pVault setup on your ${phoneName()}`));
+    $("pair-qr").replaceChildren(qrFor(phoneLink, `QR code that opens pSMS setup on your ${phoneName()}`));
     // Once the app is installed, this second code opens it and pairs without the setup page.
     if (android && !onPhone)
-      $("pair-qr2").replaceChildren(qrFor(pairLink("&go=1"), "QR code that opens pVault for Android and pairs it"));
+      $("pair-qr2").replaceChildren(qrFor(pairLink("&go=1"), "QR code that opens pSMS for Android and pairs it"));
   }
   $("pair-again").hidden = !android || onPhone || !pairEncoded;
   $("qr-again-toggle").hidden = android && !onPhone;
@@ -1333,14 +1333,14 @@ function showPairDevice() {
   $("mac-here").hidden = android || !onMac || !phoneLink;
   $("scan-hint").hidden = !android && onMac;
   $("scan-hint").textContent = android
-    ? "Scan with your Android phone's camera. The pVault for Android download starts on the phone, and the page that opens pairs the app. This window moves on when the page opens."
+    ? "Scan with your Android phone's camera. The pSMS for Android download starts on the phone, and the page that opens pairs the app. This window moves on when the page opens."
     : "Scan with your iPhone Camera. This window moves on when the page opens.";
   $("cant-scan").textContent = android
     ? "Send the private link to your phone and open it in its browser."
     : "Send the private link to your iPhone, for example with AirDrop.";
   $("verify-title").textContent = `Continue on your ${phoneName()}`;
   $("verify-hint").textContent = android
-    ? "On the phone: open the downloaded file to install pVault for Android, then pair it. This moves on when the app is paired."
+    ? "On the phone: open the downloaded file to install pSMS for Android, then pair it. This moves on when the app is paired."
     : "Follow the setup page there. This moves on when you tap Next at the end.";
   $("pair-connected").textContent = `Your ${phoneName()} is connected`;
 }
@@ -1351,7 +1351,7 @@ for (const button of $("pair-device").children)
   };
 // The step shown once the phone has stored its first message.
 const worksNote = () =>
-  pairDevice === "android" ? "pVault works." : "pVault works. Finish the automation on your iPhone, then choose Next.";
+  pairDevice === "android" ? "pSMS works." : "pSMS works. Finish the automation on your iPhone, then choose Next.";
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
 function clearFiles() {
   pairAttempt++;
@@ -1369,7 +1369,7 @@ function clearFiles() {
   $("kit-saved").checked = false;
   kitDownloaded = false;
   $("to-confirm").disabled = true;
-  verifyStep("verify-text", "waiting", "Waiting for pVault…");
+  verifyStep("verify-text", "waiting", "Waiting for pSMS…");
   showStep(1, "reset");
 }
 let furthestStep = 1;
@@ -1468,7 +1468,7 @@ for (const id of ["open-mac", "open-phone"])
 // Setting up from this Mac: the setup page runs in another tab here, not on a phone.
 $("open-mac").addEventListener("click", () => {
   $("verify-title").textContent = "Continue in the new tab";
-  $("verify-hint").textContent = "Add the shortcut on this Mac and turn on its automation on your iPhone. When pVault works, choose Next here.";
+  $("verify-hint").textContent = "Add the shortcut on this Mac and turn on its automation on your iPhone. When pSMS works, choose Next here.";
 });
 // Once the shortcut has stored a message, the person can move on from here too, without
 // waiting for Next on the setup page (which may be on another device or already closed).
@@ -1502,7 +1502,7 @@ async function watchScan(attempt) {
         worked = true;
         verifyStep("verify-text", "done", worksNote());
         canFinish();
-        // pVault for Android can pair straight from the code without its setup page, so nothing
+        // pSMS for Android can pair straight from the code without its setup page, so nothing
         // reports the page as opened or finished. Its first message is the end of setup.
         if (!state.ready && pairDevice === "android") {
           if (!advanced) {
@@ -1556,7 +1556,7 @@ async function watchPairing(attempt, raw) {
         return;
       }
       if (fresh.length)
-        verifyStep("verify-text", "problem", pairDevice === "android" ? "A message arrived that this key can't open. Unpair this server in pVault for Android and scan again." : "A message arrived that this key can't open. Delete older pSMS shortcuts on the iPhone and scan again.");
+        verifyStep("verify-text", "problem", pairDevice === "android" ? "A message arrived that this key can't open. Unpair this server in pSMS for Android and scan again." : "A message arrived that this key can't open. Delete older pSMS shortcuts on the iPhone and scan again.");
     } catch {
       if (!live()) return;
     }

@@ -3,7 +3,7 @@ import Link from "next/link";
 export type Plan = { id: string; name: string; monthly_price_cents: number; price_label: string | null; perks: string[]; available: boolean };
 // Plans come from the archive service, cached for five minutes and refreshed when an admin saves.
 const fallbackPlans: Plan[] = [
-  { id: "free", name: "Free", monthly_price_cents: 0, price_label: null, available: true, perks: ["Your latest 100 encrypted messages; the oldest unstarred ones make room for new texts", "Up to 3 phones", "Reply from anywhere with pVault for Mac", "Contact cards, read status and stars", "Browser autofill for one-time codes", "100 API calls every 30 minutes"] },
+  { id: "free", name: "Free", monthly_price_cents: 0, price_label: null, available: true, perks: ["Your latest 100 encrypted messages; the oldest unstarred ones make room for new texts", "Up to 3 phones", "Reply from anywhere with pSMS for Mac", "Contact cards, read status and stars", "Browser autofill for one-time codes", "100 API calls every 30 minutes"] },
   { id: "plus", name: "Plus", monthly_price_cents: 300, price_label: null, available: true, perks: ["Your latest 5,000 messages; the oldest unstarred ones make room for new texts", "Connect a self-hosted archive: phones need no tunnel, with a sealed off-site backup and restore", "Read and reply from any browser, even while your Mac is off; replies send when it is back", "Team inboxes for shared numbers", "Managed webhooks with retries, a delivery log and replay", "Unlimited phones, Macs and API calls", "Everything in Free"] },
   { id: "enterprise", name: "Enterprise", monthly_price_cents: 0, price_label: "Contact us", available: false, perks: ["Everything in Plus", "Message capacity sized to your team", "Priority support"] },
 ];
@@ -26,9 +26,9 @@ function price(plan: Plan) {
 }
 function planAction(plan: Plan) {
   if (plan.id === "plus") return <Link className="sms-primary" href="/login?product=psms-plus" prefetch={false}>Get Papamo Plus</Link>;
-  if (plan.id === "free") return <Link className="sms-primary" href="/sms/inbox">Open pVault inbox</Link>;
-  if (plan.id === "enterprise") return <a href={contact + encodeURIComponent("pVault " + plan.name)}>Contact sales</a>;
-  return <a href={contact + encodeURIComponent("pVault " + plan.name)}>{plan.available ? "Upgrade" : "Join the waitlist"}</a>;
+  if (plan.id === "free") return <Link className="sms-primary" href="/sms/inbox">Open pSMS inbox</Link>;
+  if (plan.id === "enterprise") return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>Contact sales</a>;
+  return <a href={contact + encodeURIComponent("pSMS " + plan.name)}>{plan.available ? "Upgrade" : "Join the waitlist"}</a>;
 }
 
 // The hosted plans, shared by papamo.dev and papamo.dev/vault.

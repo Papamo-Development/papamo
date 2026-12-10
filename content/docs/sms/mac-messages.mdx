@@ -1,9 +1,9 @@
 ---
 title: "Photos and groups from your Mac"
-description: "Let pVault for Mac copy photos, group chats, tapbacks, replies and iMessages from Messages into your encrypted inbox."
+description: "Let pSMS for Mac copy photos, group chats, tapbacks, replies and iMessages from Messages into your encrypted inbox."
 ---
 
-The iPhone Shortcut can only send the sender and text of each message. **pVault for Mac** can read the Messages app on your Mac instead, the way BlueBubbles does, and copy what the Shortcut can't:
+The iPhone Shortcut can only send the sender and text of each message. **pSMS for Mac** can read the Messages app on your Mac instead, the way BlueBubbles does, and copy what the Shortcut can't:
 
 - photos, GIFs and other files
 - group chats, with their name and members
@@ -16,14 +16,14 @@ Everything is sealed with your recovery key on your Mac before it's stored. papa
 ## Turn it on
 
 1. On your iPhone, open **Settings → Apps → Messages → Text Message Forwarding** and turn on your Mac, so SMS reach it too.
-2. On the Mac, open **System Settings → Privacy & Security → Full Disk Access** and turn on **pVault** (named **pSMS** before version 0.1.34). macOS keeps your Messages history behind this switch.
-3. In pVault, open **Settings → Messages on this Mac** and choose:
-   - **Photos & groups**: keep the iPhone Shortcut for plain texts and add what it can't send. If both send the same text, pVault keeps the richer copy.
+2. On the Mac, open **System Settings → Privacy & Security → Full Disk Access** and turn on **pSMS** (listed as **pSMS** in versions 0.1.34 and later). macOS keeps your Messages history behind this switch.
+3. In pSMS, open **Settings → Messages on this Mac** and choose:
+   - **Photos & groups**: keep the iPhone Shortcut for plain texts and add what it can't send. If both send the same text, pSMS keeps the richer copy.
    - **Everything**: copy every iMessage and text in both directions. You can turn off the Shortcut's automation if you like.
 
-pVault starts from the moment you turn it on. Your older Messages history stays where it is.
+pSMS starts from the moment you turn it on. Your older Messages history stays where it is.
 
-The Mac needs to be on with pVault open (or [opening at login](/docs/sms/replies)) to copy new messages. Unlock your archive in pVault, or connect it to your papamo.dev inbox, so it can seal them.
+The Mac needs to be on with pSMS open (or [opening at login](/docs/sms/replies)) to copy new messages. Unlock your archive in pSMS, or connect it to your papamo.dev inbox, so it can seal them.
 
 ## What you see
 
@@ -34,13 +34,13 @@ On the web, the desktop app and your phone:
 - tapbacks appear under the message, like "❤️ You · 👍 Mika"
 - a reply shows the message it answers
 
-Reply in a group as you would anywhere else; pVault for Mac sends it to that group in Messages. On the Mac you can also attach a photo or file with **+**.
+Reply in a group as you would anywhere else; pSMS for Mac sends it to that group in Messages. On the Mac you can also attach a photo or file with **+**.
 
 ## Limits
 
 - Files up to 1.5 MB are copied. Bigger photos are shrunk; bigger videos and files are listed but not copied. papamo.dev keeps up to 100 MB of files per account.
 - Edits, unsends, read receipts and group renames aren't copied yet.
-- Sending tapbacks, typing indicators and editing or unsending need Apple's private APIs, which only work with macOS's System Integrity Protection turned off. pVault doesn't ask you to do that.
+- Sending tapbacks, typing indicators and editing or unsending need Apple's private APIs, which only work with macOS's System Integrity Protection turned off. pSMS doesn't ask you to do that.
 
 ## CLI and AI clients
 
