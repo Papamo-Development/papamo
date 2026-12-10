@@ -1,5 +1,5 @@
-import { createHmac } from "node:crypto";
 import { desktopReturn } from "../../desktop-return";
+import { autofillKey, autofillServer, pautofillGrant } from "../../pautofill-grant";
 import { NextRequest, NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import {
@@ -13,10 +13,6 @@ import {
   productCookie,
   cookieOptions,
 } from "../../service";
-const autofillServer = "https://autofill.papamo.dev";
-// The pAutofill receiver trusts this site with a key derived from the pVault exchange key.
-const autofillKey = (key: string) =>
-  createHmac("sha256", key).update("pautofill-account-exchange-v1").digest("hex");
 function reply(data: object, status = 200) {
   return NextResponse.json(data, {
     status,
@@ -191,73 +187,9 @@ export async function POST(
         } catch {
           return reply({ error: "Invalid desktop sign-in request." }, 400);
         }
-        const owner = await remote(archive + "/auth/exchange", key, {
-          subject: player.id,
-          username: player.username,
-        });
-        if (!owner.ok) return reply({ error: "Could not connect pVault." }, 503);
-        const { token } = await owner.json();
-        let plus = false,
-          sms: { token: string; expires_at: number | null } | undefined,
-          refused = 503;
-        try {
-          const me = await remote(archive + "/me", token).catch(() => null);
-          if (me?.ok)
-            plus = ["plus", "enterprise"].includes((await me.json()).plan?.id);
-          const issued = await remote(archive + "/computers", token, {
-            client: "pAutofill",
-          });
-          if (issued.ok) sms = await issued.json();
-          else refused = issued.status === 402 ? 402 : 503;
-        } finally {
-          await remote(archive + "/auth/session", token, undefined, "DELETE").catch(
-            () => null,
-          );
-        }
-        if (!sms || typeof sms.token !== "string")
-          return reply(
-            {
-              error:
-                refused === 402
-                  ? "One-time codes are not included in your pVault plan."
-                  : "Could not connect pVault.",
-            },
-            refused,
-          );
-        const grant = await remote(
-          autofillServer + "/v1/account/exchange",
-          autofillKey(key),
-          { subject: String(player.id), plus, desktop: true },
-        ).catch(() => null);
-        const account = grant?.ok ? await grant.json() : null;
-        if (typeof account?.token !== "string") {
-          await remote(archive + "/auth/session", sms.token, undefined, "DELETE").catch(
-            () => null,
-          );
-          return reply({ error: "Could not connect pAutofill." }, 503);
-        }
-        return reply({
-          url: finish(
-            JSON.stringify({
-              version: 1,
-              username: player.username,
-              subject: String(player.id),
-              plus,
-              autofill: {
-                server: autofillServer,
-                token: account.token,
-                expires: account.expires,
-                plus: account.plus === true,
-                plus_expires: account.plus_expires ?? null,
-              },
-              sms: {
-                server: archive,
-                token: sms.token,
-                expires: sms.expires_at === null ? null : sms.expires_at * 1000,
-              },
-            }),
-          ),
-        });
+        const made = await pautofillGrant(player, key);
+        if ("error" in made) return reply({ error: made.error }, made.status);
+        return reply({ url: finish(JSON.stringify(made.grant)) });
       }
       const stored = unseal(
         "product",
