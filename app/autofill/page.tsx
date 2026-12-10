@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { loadPlans, PlansSection } from "../sms/plans";
-import Slideshow from "./slideshow";
 import DemoVideo from "./demo-video";
 import { DesktopButtons, HeroDesktopLink } from "./desktop-download";
 import styles from "./page.module.css";
@@ -66,10 +65,6 @@ export default async function AutofillPage() {
           moments={[{ show: 3.6, press: 4.3, release: 4.6, hide: 5.6, mac: ["⇥ Tab"], pc: ["⇥ Tab"] }]}
         />
       </div>
-    </section>
-    <section className={`shell ${styles.guide}`}>
-      <h2>In the browser</h2>
-      <Slideshow />
     </section>
     <section className={`shell ${styles.guide}`}>
       <h2>Set it up</h2>
