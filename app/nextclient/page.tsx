@@ -10,8 +10,11 @@ const packageVersion = "1.0.0";
 // once that archive (tools/nextclient-installer/base_linux.go) is hosted there.
 const linuxPublished = false;
 
-const downloads: { os: string; kind: string; file: string; published: boolean }[] = [
-  { os: "Windows", kind: "64-bit · installer", file: "pNextClient-Setup.exe", published: true },
+// The Windows installer is an asset of the newest pNextClient release; this link follows it.
+const windowsInstaller = repo + "/releases/latest/download/CounterStrike-pNextClient-Setup.exe";
+
+const downloads: { os: string; kind: string; file: string; published: boolean; url?: string }[] = [
+  { os: "Windows", kind: "Setup wizard", file: "CounterStrike-pNextClient-Setup.exe", published: true, url: windowsInstaller },
   { os: "Linux", kind: "x86-64 · DEB", file: `pnextclient_${packageVersion}_amd64.deb`, published: linuxPublished },
   { os: "Linux", kind: "x86-64 · RPM", file: `pnextclient-${packageVersion}-1.x86_64.rpm`, published: linuxPublished },
 ];
@@ -58,10 +61,11 @@ export default function NextClientPage() {
           <li>Downloads the stock Counter-Strike 1.6 game files (the <code>steam_legacy</code> build, about 340 MB) from the 1.6 Competitive download servers.</li>
           <li>Downloads the latest pNextClient release from GitHub and lays it over those files.</li>
           <li>Checks both downloads against their SHA-256 before unpacking anything.</li>
-          <li>Installs into its own folder in your user profile, outside Steam&rsquo;s folders. Steam&rsquo;s copy of the game is not changed.</li>
-          <li>Checks for a newer pNextClient release each time you run it.</li>
+          <li>Installs into a folder you choose, outside Steam&rsquo;s folders. Steam&rsquo;s copy of the game is not changed.</li>
+          <li>Adds a <strong>Counter Strike</strong> shortcut to your desktop and Start menu.</li>
+          <li>Checks for a newer pNextClient release each time you start the game from that shortcut, and updates first.</li>
         </ul>
-        <p>An existing <code>config.cfg</code> is never read, changed or removed. To uninstall, delete the folder.</p>
+        <p>An existing <code>config.cfg</code> is never read, changed or removed. On Windows, uninstall it from Installed apps; your settings, maps and demos stay in the folder.</p>
       </div>
     </section>
 
@@ -112,12 +116,12 @@ export default function NextClientPage() {
             <p>Then start it from your applications menu, or run:</p><pre><code>pnextclient</code></pre>
           </details>
         </div>
-        <ul id="packages">{downloads.map(({ os, kind, file, published }) => <li key={file}>
+        <ul id="packages">{downloads.map(({ os, kind, file, published, url }) => <li key={file}>
           {published
-            ? <a href={files + file} download aria-label={`Download pNextClient for ${os} ${kind}`}><strong>{os}</strong><span>{kind}</span><Download aria-hidden="true" size={20} /></a>
+            ? <a href={url ?? files + file} download aria-label={`Download pNextClient for ${os} ${kind}`}><strong>{os}</strong><span>{kind}</span><Download aria-hidden="true" size={20} /></a>
             : <div className={styles.pending}><strong>{os}</strong><span>{kind}</span><span>Not available yet</span></div>}
         </li>)}</ul>
-        <div className="sms-links"><a href={files + "SHA256SUMS"}>SHA-256 checksums</a><a href={repo + "/releases"}>pNextClient releases</a><a href={repo + "#readme"}>README</a><a href="/16competitive">1.6 Competitive</a></div>
+        <div className="sms-links"><a href={repo + "/releases"}>pNextClient releases</a><a href={repo + "#readme"}>README</a><a href="/16competitive">1.6 Competitive</a></div>
       </div>
     </section>
     <SiteFooter showValveNotice />
