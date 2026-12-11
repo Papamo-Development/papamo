@@ -90,11 +90,11 @@
 .signin__title { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: -.01em; }
 .signin__hint { margin: 6px 0 20px; color: #4d5b58; font-size: 15px; }
 .signin__field { position: relative; display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
-.signin__digit { display: grid; place-items: center; height: 66px; border: 2px solid #b8c3bf; background: #fff; color: transparent; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; transition: color .12s, border-color .12s, background .12s, transform .12s; }
+.signin__digit { position: relative; display: grid; place-items: center; height: 66px; border: 2px solid #b8c3bf; background: #fff; color: transparent; font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; transition: color .12s, border-color .12s, background .12s, transform .12s; }
 .signin__digit.is-on { color: var(--pm-ink); border-color: var(--pm-ink); background: #f1fbdc; transform: translateY(-2px); }
 .fill:not([data-step="wait"]) .signin__digit:not(.is-on):first-child,
 .fill:not([data-step="wait"]) .signin__digit.is-on + .signin__digit:not(.is-on) { border-color: var(--pm-cyan); box-shadow: 0 0 0 3px rgba(85,201,238,.35); }
-.signin__digit:not(.is-on):first-child::after, .signin__digit.is-on + .signin__digit:not(.is-on)::after { content: ""; width: 2px; height: 28px; background: var(--pm-ink); animation: pm-caret 1s steps(1) infinite; }
+.signin__digit:not(.is-on):first-child::after, .signin__digit.is-on + .signin__digit:not(.is-on)::after { content: ""; position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: 2px; height: 28px; background: var(--pm-ink); animation: pm-caret 1s steps(1) infinite; }
 @keyframes pm-caret { 50% { opacity: 0; } }
 .signin__caret { display: none; }
 .signin__suggest { position: absolute; z-index: 2; left: 30px; right: 30px; top: 176px; border: 2px solid var(--pm-ink); background: #fff; box-shadow: 6px 6px 0 rgba(11,21,24,.85); opacity: 0; transform: translateY(-8px); transition: opacity .2s, transform .2s; pointer-events: none; }
