@@ -1,0 +1,59 @@
+---
+title: "Progress indicators"
+description: "Show, refresh, and clear server-controlled progress for a single player from AMX Mod X."
+---
+
+Use a progress indicator for an interaction with a measurable value, such as capturing a point or repairing equipment. Each client has one progress slot. The latest snapshot replaces the previous one. Your plugin owns the timer, completion rules, and cancellation.
+
+## Initialize once
+
+Download [papamovgui2.inc](/downloads/papamovgui2.inc) into your AMXX scripting include directory. Call the initializer from the plugin that sends updates. The native display requires a compatible cosmetic module in an authorized CS 1.6 session. NextClient also requires a host that supports the progress handshake.
+
+```c
+#include <papamovgui2>
+
+public plugin_init() {
+    papamovgui2_progress_init();
+}
+```
+
+## Send a snapshot
+
+```c
+bool:papamovgui2_progress(id, percent, segments = 12,
+    red = 145, green = 220, blue = 255, ttlTenths = 4,
+    PapamoProgressStyle:style = PapamoProgressClassic);
+```
+
+| Argument | Accepted values |
+| --- | --- |
+| id | Connected player slot with a current progress handshake |
+| percent | Integer from 0 to 100. Zero shows an empty indicator |
+| segments | 1 to 24 |
+| red, green, blue | Each channel from 0 to 255 |
+| ttlTenths | 1 to 20 tenths of a second. The default expires after 400 ms |
+| style | `PapamoProgressClassic` (default) or `PapamoProgressWinter`. Clients with the original progress handshake receive the classic appearance. |
+
+For example, call this function every 100 ms while a capture is active. The plugin computes progress from its own elapsed time. Updates are per player and may be dropped, so send the current value on each refresh, including while the value is steady.
+
+```c
+stock show_capture(id, Float:elapsed, Float:duration) {
+    if (duration <= 0.0) return;
+    new fraction = floatround(100.0 * floatclamp(elapsed / duration, 0.0, 1.0),
+                              floatround_floor);
+    if (!papamovgui2_progress(id, fraction, 10, 90, 195, 240, 4)) {
+        set_hudmessage(90, 195, 240, -1.0, 0.72, 0, 0.0, 0.2);
+        show_hudmessage(id, "Capturing  %d%%", fraction);
+    }
+}
+```
+
+A true return means AMXX queued the update. False means the client was unavailable or an argument was outside the accepted range. To check the capability separately, call `papamovgui2_progress_available(id)`. The client acknowledges after its panel is ready and renews that acknowledgment while authorized.
+
+## End the interaction
+
+```c
+papamovgui2_progress_clear(id);
+```
+
+Clear on completion, interruption, or death for immediate dismissal. Clearing returns true when the server queues the reliable clear message. If updates stop first, the last snapshot expires on its own. An expired handshake falls back to the plugin's normal HUD path.
