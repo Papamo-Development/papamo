@@ -447,6 +447,20 @@ if [ -z "$RUN" ]; then
     exit 1
 fi
 
+# The game authenticates through the running Steam client and exits without it.
+if ! pgrep -x steam >/dev/null 2>&1 && ! pgrep -f steamwebhelper >/dev/null 2>&1; then
+    message='Steam is not running. Start Steam, sign in to an account that owns Counter-Strike 1.6, then start pNextClient again.'
+    echo "pnextclient: $message" >&2
+    if command -v zenity >/dev/null 2>&1; then
+        zenity --error --title=pNextClient --text="$message" 2>/dev/null
+    elif command -v kdialog >/dev/null 2>&1; then
+        kdialog --title pNextClient --error "$message" 2>/dev/null
+    elif command -v notify-send >/dev/null 2>&1; then
+        notify-send pNextClient "$message"
+    fi
+    exit 1
+fi
+
 # Snap's Steam lives in its own HOME; steamclient.so looks for the running Steam there.
 export HOME="$STEAM_HOME"
 # With SteamAppId set the engine skips steam_appid.txt and servers reject the ticket.

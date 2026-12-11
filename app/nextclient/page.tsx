@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Download } from "lucide-react";
 import { SiteFooter, SiteHeader } from "../site-chrome";
+import { CopyCommand } from "./copy-command";
 import styles from "./page.module.css";
 
 const repo = "https://github.com/keenplify/pNextClient";
@@ -73,7 +74,7 @@ export default function NextClientPage() {
         <h3>All systems</h3>
         <ul>
           <li>A purchased copy of Counter-Strike 1.6 on Steam.</li>
-          <li>The Steam client running and signed in while you play.</li>
+          <li>The Steam client running and signed in while you play. Without it the game stops with &ldquo;Failed to initialize authentication interface&rdquo;.</li>
           <li>About 1.3 GB of free disk space during setup.</li>
           <li>For the advanced radar: OpenGL 2.1 with framebuffer object support.</li>
         </ul>
@@ -109,7 +110,7 @@ export default function NextClientPage() {
           <h2 id="downloads">Download pNextClient</h2>
           <p>Each installer fetches the game files and the latest pNextClient release.</p>
           <p>On Linux, run this in a terminal as your normal user:</p>
-          <pre className={styles.command}><code>{linuxCommand}</code></pre>
+          <CopyCommand command={linuxCommand} />
           <p>Then start it from your applications menu, or run <code>pnextclient</code>. You can <a className={styles.link} href={linuxScript}>read the script</a> first.</p>
         </div>
         <ul id="packages">{downloads.map(({ os, kind, url, download }) => <li key={os}>
