@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=pNextClient
+GenericName=Counter-Strike 1.6 client
+Comment=Counter-Strike 1.6 with pNextClient. Needs Steam running.
+Exec=pnextclient
+Icon=applications-games
+Terminal=true
+Categories=Game;ActionGame;
+Keywords=counter-strike;cs;nextclient;

@@ -1,0 +1,47 @@
+pNextClient
+===========
+
+pNextClient is a Counter-Strike 1.6 client based on NextClient
+(https://github.com/keenplify/pNextClient).
+
+This package installs one command, `pnextclient`, and a desktop entry. The
+first run downloads the stock Counter-Strike 1.6 game files (steam_legacy
+build, about 340 MB) and the latest pNextClient release, checks both against
+their SHA-256, and unpacks them into ~/.local/share/pnextclient/game. Later
+runs check for a newer pNextClient release, then start the game.
+
+    pnextclient                  install or update, then play
+    pnextclient -- -windowed     pass arguments to the game
+    pnextclient --no-launch      install or update only
+    pnextclient --version        print the installed release
+
+Requirements
+------------
+
+- Steam installed and running, signed in to an account that owns
+  Counter-Strike.
+- "Steam Linux Runtime 1.0 (scout)" installed from the Tools section of the
+  Steam library. Current Steam clients no longer carry the old runtime the
+  game needs at its former path; the scout tool provides it.
+- 32-bit glibc 2.43 or later, 32-bit libstdc++ with GLIBCXX_3.4.32 or later,
+  and 32-bit libgcc. The package depends on these.
+- 32-bit OpenGL drivers for your graphics card.
+
+Starting the game through the scout runtime has been verified on one Fedora 44
+machine only.
+
+Anti-cheat
+----------
+
+pNextClient changes the game client. It makes no claim of compatibility with
+VAC or with any other anti-cheat. It is kept in its own folder because putting
+NextClient into the game folder Steam manages risks a VAC ban. Play on servers
+you trust and at your own risk.
+
+Removing
+--------
+
+Removing the package leaves the game folder in place, with your settings in
+it. Delete ~/.local/share/pnextclient yourself if you no longer want it.
+
+config.cfg is yours: this program never reads, writes or removes it.

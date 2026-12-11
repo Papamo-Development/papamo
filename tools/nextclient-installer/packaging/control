@@ -1,0 +1,23 @@
+Package: pnextclient
+Version: @VERSION@
+Architecture: amd64
+Maintainer: Papamo Software <info@papamo.dev>
+Installed-Size: @SIZE@
+Depends: libc6:i386 (>= 2.43), libstdc++6:i386 (>= 13.2), libgcc-s1:i386, bash
+Recommends: libgl1:i386, libgl1-mesa-dri:i386, libsdl2-2.0-0:i386
+Suggests: steam-installer | steam-launcher | steam
+Section: games
+Priority: optional
+Homepage: https://www.papamo.dev/nextclient
+Description: Counter-Strike 1.6 with pNextClient
+ Installs the pnextclient command. On first run it downloads the stock
+ Counter-Strike 1.6 game files and the latest pNextClient release, a client
+ based on NextClient, verifies both against their SHA-256 and unpacks them
+ into the user's home folder. Later runs update pNextClient and start the game.
+ .
+ Steam must be installed and running, signed in to an account that owns
+ Counter-Strike, with the "Steam Linux Runtime 1.0 (scout)" tool installed.
+ The game is a 32-bit program: enable the i386 architecture first with
+ "dpkg --add-architecture i386".
+ .
+ No claim of compatibility with VAC or any other anti-cheat is made.
