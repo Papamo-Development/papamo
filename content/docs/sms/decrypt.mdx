@@ -92,9 +92,11 @@ Fetch a message from a self-hosted archive and open it:
 import { archiveKey, openEnvelope, findCode } from "./psms-decrypt.mjs";
 
 const key = archiveKey(process.env.PSMS_RECOVERY_WORDS);
-const message = await fetch(`${process.env.PSMS_API}/messages/${messageId}`, {
+const res = await fetch(`${process.env.PSMS_API}/messages/${messageId}`, {
   headers: { authorization: `Bearer ${process.env.PSMS_TOKEN}` },
-}).then((r) => r.json());
+});
+if (!res.ok) throw new Error(`GET /messages/${messageId}: ${res.status}`);
+const message = await res.json();
 
 if (message.sender === "papamo:encrypted:v1") {
   const { sender, body } = openEnvelope(key, message.body);
