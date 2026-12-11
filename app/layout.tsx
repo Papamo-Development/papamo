@@ -23,11 +23,11 @@ export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: { default: "Papamo Software | Indie Games & Software from the Philippines", template: "%s — Papamo Software" },
   description:
-    "Papamo Software builds pVault, a self-hosted message archive, and 1.6 Competitive, a Counter-Strike matchmaking platform.",
+    "Papamo Software makes 1.6 Competitive, ranked Counter-Strike 1.6, and pAutofill, which fills sign-in codes from your texts, email and authenticator.",
   alternates: { canonical: "/" },
   openGraph: {
     title: "Papamo Software | Indie Games & Software from the Philippines",
-    description: "Explore pVault and 1.6 Competitive from Papamo Software in the Philippines.",
+    description: "Explore 1.6 Competitive and pAutofill from Papamo Software in the Philippines.",
     url: SITE_URL,
     images: ["/images/papamo-hero.webp"],
   },

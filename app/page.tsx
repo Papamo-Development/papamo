@@ -1,8 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { SiteFooter, SiteHeader } from "./site-chrome";
 import { ArrowUpRight } from "lucide-react";
+import { SiteFooter, SiteHeader } from "./site-chrome";
 import { SITE_URL } from "./site-url";
+import HomeMotion from "./home-motion";
+import "./scrollcraft.css";
+import "./home.css";
 
 const Arrow = () => <ArrowUpRight aria-hidden="true" size={16} strokeWidth={2.4} />;
 
@@ -27,70 +30,127 @@ const structuredData = {
   ],
 };
 
+/* Sample code shown in the pAutofill demo. Not a real code. */
+const CODE = "482916";
+
 export default function Home() {
   return (
-    <main className="neo-home">
+    <main className="pm-home neo-home" id="top">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }} />
-      <section className="home-hero" id="top">
-        <Image src="/images/papamo-hero.webp" alt="Retro computers, cables, and tropical plants in a late-night workshop" fill priority sizes="100vw" className="home-hero__image" />
-        <div className="home-hero__shade" />
-        <SiteHeader action={<Link href="/login">Account</Link>} />
-        <div className="home-hero__content shell">
-          <div className="home-hero__edition" aria-hidden="true">INDEPENDENT STUDIO / PHILIPPINES</div>
-          <h1><em>Papamo</em><br />software.</h1>
-          <p className="hero-deck">Independent software from the Philippines. Play ranked Counter-Strike 1.6, or keep an encrypted archive of your messages with pSMS.</p>
-          <div className="home-hero__actions">
-            <Link className="button button--light" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
-            <Link className="button button--ghost" href="/sms/inbox">Open pSMS <Arrow /></Link>
+      <HomeMotion />
+      <noscript><style>{".pm-home [data-sc-cue],.pm-home [data-sc-in],.pm-home [data-sc-stagger]>*{opacity:1!important;transform:none!important}"}</style></noscript>
+      <span data-sc-progress aria-hidden="true" />
+
+      {/* Act 1: the studio, then a push through the CRT into the game. */}
+      <section className="dive" data-sc-act="pin" data-sc-span="3.2" aria-labelledby="dive-title">
+        <div data-sc-stage className="dive__stage">
+          {/* The clip's source. Full size behind the opaque plate: Safari pauses autoplay video it considers invisible. */}
+          <video className="dive__source" src="/videos/home-lobby.mp4" poster="/images/home/lobby-frame.jpg" autoPlay muted loop playsInline preload="auto" aria-hidden="true" tabIndex={-1} data-dive-video />
+          <div className="dive__scene" data-dive-scene>
+            <Image src="/images/papamo-hero.webp" alt="" fill priority sizes="250vw" className="dive__plate" />
+            <div className="dive__screen" data-dive-screen>
+              {/* Safari drops the perspective from a warped <video>, so the clip is painted into a canvas, which warps everywhere. */}
+              <canvas width={606} height={720} aria-hidden="true" data-dive-canvas />
+              <span className="dive__glass" aria-hidden="true" />
+            </div>
+          </div>
+          <Image src="/images/home/lobby-frame.jpg" alt="" fill sizes="100vw" className="dive__still" data-dive-still />
+          <div className="dive__shade" data-dive-shade aria-hidden="true" />
+
+          <div className="dive__chrome" data-dive-chrome>
+            <SiteHeader action={<Link href="/login">Account</Link>} />
+          </div>
+
+          <div className="dive__intro shell" data-sc-cue="0 0.26 0" data-dive-intro>
+            <h1 id="dive-title"><em>Papamo</em><br />software.</h1>
+            <p className="dive__deck">We make games worth playing and software that gets out of your way.</p>
+            <div className="dive__actions">
+              <Link className="button button--cyan" href="/16competitive">Play 1.6 Competitive <Arrow /></Link>
+              <Link className="button button--light" href="/autofill">Get pAutofill <Arrow /></Link>
+            </div>
+          </div>
+
+          <div className="game shell" id="releases">
+            <div className="game__copy" data-sc-cue="0.62" data-dive-game>
+              <Image className="game__logo" src="/images/16competitive/logo.svg" alt="" width={96} height={96} unoptimized />
+              <h2>1.6 Competitive</h2>
+              <p>Ranked 5v5 Counter-Strike 1.6, with matchmaking and weapon skins.</p>
+              <ul className="pm-tags" aria-label="Platforms"><li>Browser</li><li>Windows</li><li>Linux</li></ul>
+              <Link className="button button--cyan" href="/16competitive">Play now <Arrow /></Link>
+              <p className="game__more">
+                <Link href="/16competitive/programs#partners">Partner communities</Link>
+                <Link href="/16competitive/programs#creators">Skin creators</Link>
+              </p>
+            </div>
           </div>
         </div>
-        <div className="home-hero__edge" aria-hidden="true">PAPAMO / EST. PHILIPPINES</div>
       </section>
 
-      <section className="home-programs" aria-labelledby="home-programs-title">
-        <div className="shell home-programs__heading">
-          <h2 id="home-programs-title">Make the next match yours.</h2>
-          <p>Build a community around the game or release a skin players can equip.</p>
-        </div>
-        <div className="shell home-programs__grid">
-          <Link href="/16competitive/programs#partners" className="home-programs__item">
-            <span>Partner communities</span><strong>Bring your players together.</strong><Arrow />
-          </Link>
-          <Link href="/16competitive/programs#creators" className="home-programs__item">
-            <span>Skin creators</span><strong>Put your work in the game.</strong><Arrow />
-          </Link>
-        </div>
-      </section>
+      {/* Act 2: pAutofill. Scrolling fills a sample sign-in code. */}
+      <section className="fill" data-sc-act="pin" data-sc-span="2.6" aria-labelledby="fill-title" data-fill>
+        <div data-sc-stage className="fill__stage">
+          <div className="fill__grid shell">
+            <div className="fill__copy">
+              <h2 id="fill-title"><Image src="/images/pautofill/icon.png" width={64} height={64} alt="" />pAutofill</h2>
+              <p>The code you were sent, in the field that asks for it. One click.</p>
+              <ul className="pm-tags" aria-label="Works in"><li>Chrome</li><li>Firefox</li><li>Windows</li><li>Mac</li></ul>
+              <Link className="button button--ink" href="/autofill">Get pAutofill <Arrow /></Link>
+            </div>
 
-      <section className="releases" id="releases">
-        <div className="shell section-heading">
-          <div><h2>Our releases</h2></div>
-        </div>
-        <Link className="release-card shell" href="/16competitive">
-          <div className="release-card__visual">
-            <Image src="/images/16competitive/dust.jpg" alt="A classic desert combat arena" fill sizes="(max-width: 800px) 100vw, 58vw" />
-            <div className="release-card__scanlines" />
-            <Image className="release-card__logo" src="/images/16competitive/logo.svg" alt="1.6 Competitive logo" width={160} height={160} unoptimized />
+            <figure className="signin" aria-label="Sample: pAutofill offers a texted code under a sign-in field and fills it">
+              <div className="signin__toast" aria-hidden="true">
+                <strong>New text</strong>
+                <span>Your sign-in code is {CODE}</span>
+              </div>
+              <div className="signin__card" aria-hidden="true">
+                <span className="signin__sample">Sample</span>
+                <p className="signin__title">Verify it&apos;s you</p>
+                <p className="signin__hint">Enter the 6-digit code we sent to your phone.</p>
+                <div className="signin__field">
+                  {CODE.split("").map((digit, i) => <span key={i} className="signin__digit" data-digit={i}>{digit}</span>)}
+                </div>
+                <div className="signin__suggest">
+                  <div className="signin__row signin__row--hot">
+                    <Image src="/images/pautofill/icon.png" width={22} height={22} alt="" />
+                    <b>{CODE.slice(0, 3)} {CODE.slice(3)}</b><small>Text message · now</small>
+                  </div>
+                  <div className="signin__row">
+                    <Image src="/images/pautofill/icon.png" width={22} height={22} alt="" />
+                    <b>105 337</b><small>Authenticator</small>
+                  </div>
+                </div>
+                <div className="signin__button"><span className="signin__verify">Verify</span><span className="signin__done">Signed in ✓</span></div>
+              </div>
+              <figcaption>Codes from texts, email and authenticators.</figcaption>
+            </figure>
           </div>
-          <div className="release-card__copy">
-            <div><span className="status-dot" /> Available now</div>
-            <h3>Classic aim.<br />Modern competition.</h3>
-            <p>Counter-Strike 1.6 with modern matchmaking, ranked 5v5, and weapon skins. Play in your browser or get the Windows and Linux launcher.</p>
-            <div className="release-meta"><span>Tactical FPS</span><span>Windows / Linux / Web</span></div>
-            <span className="text-link">View 1.6 Competitive <Arrow /></span>
-          </div>
-        </Link>
-        <Link className="sms-release shell" href="/vault"><div><h3><Image src="/images/psms/icon.svg" width={48} height={48} alt="" unoptimized />pVault</h3><p>An open-source, encrypted vault for your texts and authenticators. Use it in your browser or host it yourself.</p></div><span className="text-link">Explore pVault <Arrow /></span></Link>
-        <Link className="sms-release shell" href="/autofill"><div><h3><Image src="/images/pautofill/icon.png" width={48} height={48} alt="" />pAutofill</h3><p>Fill sign-in codes from your texts, email, or authenticator in Chrome, Firefox, and apps on Windows and Mac.</p></div><span className="text-link">Explore pAutofill <Arrow /></span></Link>
+        </div>
       </section>
 
-      <section className="manifesto">
-        <div className="shell manifesto__grid">
+      {/* Act 3: the rest of the shelf. */}
+      <section className="more" aria-labelledby="more-title">
+        <div className="shell">
+          <h2 id="more-title" className="more__title" data-sc-in>Also from Papamo</h2>
+          <div className="more__grid" data-sc-in data-sc-stagger="90">
+            <Link href="/vault" className="more__item">
+              <Image src="/images/psms/icon.svg" width={56} height={56} alt="" unoptimized />
+              <span><strong>pVault</strong>An open-source, encrypted vault for texts and authenticators.</span>
+              <Arrow />
+            </Link>
+          </div>
+        </div>
+      </section>
 
-          <div>
-            <h2>Who made it?<br />Papamo.</h2>
-            <p>Papamo is a tiny independent software studio from the Philippines. No grand thesis. We release useful tools, good games, and the occasional weird idea that refused to leave us alone.</p>
-            <p>Our first game project, 1.6 Competitive, brings ranked 5v5 matchmaking and weapon skins to Counter-Strike 1.6. Players can join from a browser or use the Windows and Linux launcher. We also work with player communities and skin creators who want to contribute to the game.</p>
+      {/* Close: the two headliners, side by side. */}
+      <section className="close" aria-labelledby="close-title" data-close>
+        <div className="close__stage">
+          <div className="shell close__inner">
+            <h2 id="close-title"><span className="close__line close__line--a">Play a match.</span><span className="close__line close__line--b">Skip the typing.</span></h2>
+            <div className="close__actions close__rise">
+              <Link className="button button--cyan button--big" href="/16competitive" data-sc-magnet="0.22">Play 1.6 Competitive <Arrow /></Link>
+              <Link className="button button--light button--big" href="/autofill" data-sc-magnet="0.22">Get pAutofill <Arrow /></Link>
+            </div>
+            <p className="close__studio close__rise">Made by a tiny independent studio in the Philippines.</p>
           </div>
         </div>
       </section>
