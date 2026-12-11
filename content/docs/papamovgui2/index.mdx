@@ -5,19 +5,7 @@ description: "A VGUI2 framework for animated Counter-Strike 1.6 HUD components."
 
 PAPAMOVGUI2 draws inside the game using `VGUI_ivgui006`, `VGUI_Panel007` and `VGUI_Surface026`. It combines reusable animation primitives, worker-prepared artwork and a bounded native panel backend.
 
-Its first animated component is the **kill-spree card fan**: rotating card entrances, animated reflow, fades, glow beams, pulse bars, impact rays and an ace flourish.
-
-![Offline PAPAMOVGUI2 card animation samples in blue and gold palettes](/images/docs/papamovgui2-kill-cards.png)
-
-*Offline keyframes emitted by the native renderer test, not an in-game screenshot or performance measurement.*
-
-## Why VGUI2?
-
-The old card pipeline rendered Canvas in Electron, encoded PNGs, wrote them to disk, decoded them in the native module and uploaded textures. PAPAMOVGUI2 sends state changes and draws cached textured geometry instead.
-
-Assets and text are prepared off the game thread. A monotonic timeline computes movement at the game's own paint cadence. Faster animation does not require faster server messages.
-
-This architecture removes the per-animation-frame image-transfer pipeline. Actual FPS and frame-time improvements must be measured in game, especially on low-end integrated graphics.
+In 1.6 Competitive matches, the server selects a stock HUD sprite for the current kill streak. Players control visibility in **In-game appearance → Kill cards**.
 
 ## Start here
 
@@ -31,7 +19,3 @@ PAPAMOVGUI2 is display-only. Your server or platform retains responsibility for 
 ## Customize your scoreboard
 
 Use the [scoreboard interface](/docs/papamovgui2/scoreboard) to define columns, team labels/scores, colors, fonts and per-viewer statistics from your AMXX plugin. The [setup guide](/docs/setup) includes installation, compilation and troubleshooting.
-
-## Enable automatic kill sprees
-
-Follow [Enable kill sprees](/docs/papamovgui2/kill-sprees) for a downloadable gameplay-driven plugin, team/FFA settings, reset rules and deployment checks.

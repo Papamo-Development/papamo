@@ -3,6 +3,7 @@
   "pages": [
     "index",
     "setup",
+    "papamo-sms",
     "papamovgui2",
     "cosmetics"
   ]

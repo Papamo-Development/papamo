@@ -18,12 +18,12 @@ PAPAMOVGUI2 currently targets 32-bit GoldSrc CS 1.6 with the required VGUI2 inte
 
 ## Release status
 
-The animated component, customizable partner scoreboard and public `.inc` transport are new source work. The existing production helper may lack them. The `papamovgui2_v1` module capability identifies framework support; `papamovgui2_scoreboard_v1` identifies the customizable board receiver; `papamo_persistent_session_v1` identifies the persistent-session lifecycle. Capability markers do not replace signed manifests, exact hash verification or registry approval.
+The customizable partner scoreboard and public `.inc` transport are new source work. The existing production helper may lack them. The `papamovgui2_v1` module capability identifies framework support; `papamovgui2_scoreboard_v1` identifies the customizable board receiver; `papamo_persistent_session_v1` identifies the persistent-session lifecycle. Capability markers do not replace signed manifests, exact hash verification or registry approval.
 
 A release must coordinate the launcher/session helper, native module, NextClient host where applicable, and server plugin. Do not install an arbitrary DLL from these docs or bypass verification to enable a feature.
 
 ## Validation before deployment
 
-Use isolated installations and test Linux and Windows, including NextClient where offered: rapid kills, ace/reset/death, stale feeds, expired partner snapshots, resolution changes, reconnects, another endpoint, repeated sessions and normal shutdown. Confirm that unknown local DLL changes are preserved during updates. Measure actual game frame times; a successful build or offline preview does not establish runtime smoothness.
+Use isolated installations and test Linux and Windows, including NextClient where offered: stale feeds, expired partner snapshots, resolution changes, reconnects, another endpoint, repeated sessions and normal shutdown. Confirm that unknown local DLL changes are preserved during updates. Measure actual game frame times; a successful build or offline preview does not establish runtime smoothness.
 
 Do not run 1.6 Competitive alongside another client-side anti-cheat. Close the managed game and launcher before switching clients. No third-party anti-cheat compatibility is claimed.

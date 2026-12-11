@@ -3,9 +3,9 @@
   "pages": [
     "index",
     "quickstart",
-    "kill-sprees",
     "api",
     "scoreboard",
+    "progress",
     "architecture",
     "compatibility"
   ]

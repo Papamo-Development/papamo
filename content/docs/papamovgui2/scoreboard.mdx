@@ -7,7 +7,7 @@ description: "Define native columns, fonts, colors and viewer-specific statistic
 
 Partner servers can define a native table through [papamovgui2_scoreboard.inc](/downloads/papamovgui2_scoreboard.inc): title, footer, team names and scores, player rows, up to eight statistic columns, column widths/alignment, six RGBA colors, row height, font size and bold text. The renderer uses its bundled font and fixed table structure. It does not execute server scripts, load arbitrary fonts or accept model/file paths.
 
-This interface is new source work requiring `papamovgui2_scoreboard_v1` and a matching NextClient host where applicable. It is not enabled by a card-only capability. Complete the [setup guide](/docs/setup) first. The platform's authenticated 1.6 Competitive match scoreboard cannot be replaced through partner messages.
+This interface is new source work requiring `papamovgui2_scoreboard_v1` and a matching NextClient host where applicable. Complete the [setup guide](/docs/setup) first. The platform's authenticated 1.6 Competitive match scoreboard cannot be replaced through partner messages.
 
 ## Example and lifecycle
 
@@ -88,6 +88,6 @@ Native strings must be valid UTF-8 without control characters. The renderer clip
 
 ## Transport and rendering
 
-The dedicated capability command is `papamovgui2_board 1`. `16CBoard` messages are variable length, at most 190 bytes. Their header is version 1, operation byte and little-endian 16-bit transaction revision. The include handles packing. Stock clients and card-only clients receive no board packets unless they advertise the separate capability. Capability is display-only and can be falsified by clients.
+The dedicated capability command is `papamovgui2_board 1`. `16CBoard` messages are variable length, at most 190 bytes. Their header is version 1, operation byte and little-endian 16-bit transaction revision. The include handles packing. Clients receive no board packets unless they advertise the separate capability. Capability is display-only and can be falsified by clients.
 
 The owned input worker builds text and cached geometry only when committed layout data changes. Tab visibility does not require Electron screenshots or repeated atlas transfers. The native panel rechecks the live lease, endpoint, immutable prepared content and absolute snapshot expiry before delayed painting. In-game performance and platform coverage still require release validation.

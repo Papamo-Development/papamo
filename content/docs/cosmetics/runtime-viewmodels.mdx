@@ -21,6 +21,16 @@ Native Linux x86 GoldSrc build 10211 has recorded runtime tests for all three dr
 
 The P/W tests used debug controls in private sessions. They demonstrate local runtime substitution after map load, not a completed production pipeline for every weapon, host or late-joining player. The recorded Windows test also demonstrated an unprecached first-person knife. Windows P/W, NextClient P/W, dynamic player/item mapping, drop/pickup continuity and map transitions need their own runtime validation.
 
+## World-relative chrome on first-person weapons
+
+The development helper can make the highlight on a first-person weapon move when the player turns. A chrome blade can catch a different part of its reflection texture while the knife stays idle. Swinging the knife also moves the highlight through GoldSrc's normal animation. The reflection uses fixed world axes and the model's embedded artwork. Nearby lamps and walls are not sampled.
+
+For a model author, the blade and handle can share one viewmodel. Assign the blade a separate 64 Ã— 64 indexed texture with the GoldSrc chrome flag (`0x02`) or chrome plus additive blending (`0x22`). Keep the handle and glove textures ordinary. The helper supports up to four eligible chrome textures per model. Models exceeding that budget use their original chrome. The effect runs on the authorized first-person replacement in the managed recipe flow. Players do not need an additional OpenGL plugin.
+
+**How to check the effect.** Stand still with the knife equipped, turn slowly through 90 degrees, then face the starting direction again. Follow one bright feature on the blade. It should move as you turn and return to the same spot in the same idle pose. Hold the view steady and swing once to check the animation separately. The handle pattern should stay attached to the handle in both tests.
+
+**Verification so far.** The Windows CS 1.6 build 4554 private test loaded the experimental knife on `de_dust2` and preserved the server model index during the local draw. The first live test showed stock chrome. Inspection of the running helper found its camera callback unset. Build 4554 used the named `V_CalcRefdef` export, which forwarded directly to the original client. The revised Windows module also observes the camera through that export. In a second build 4554 session with the same knife, the live counter advanced from 109 to 182 to 308 as the view changed. This counter increments after the helper issues the OpenGL texture update for a changed camera heading. It verifies the upload path; the visible strength of the highlight is a separate visual check. A separate Windows OpenGL texture readback found that 517 of the blade map's 4,096 texels changed after a 90-degree turn. A full turn reproduced the original map exactly. The check also verified restoration of the texture binding and model texture IDs. In-game visual acceptance, Linux and NextClient playback, and low-end frame cost remain open. This feature is in development.
+
 ## Approved delivery flow
 
 1. The backend decides the player's entitlement and required cosmetic recipe.
