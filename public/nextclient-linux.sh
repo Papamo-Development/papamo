@@ -3,6 +3,9 @@
 #
 #   curl -fsSL https://www.papamo.dev/nextclient-linux.sh | sh
 #
+# pNextClient runs without the Steam client: a bundled Steam API emulator answers the game's
+# Steam checks when Steam is not running (VAC-secured servers still need real Steam).
+#
 # What it does, in order:
 #   1. Installs the 32-bit libraries the game needs with your package manager
 #      (asks for sudo only when something is missing).
@@ -26,6 +29,7 @@ BASE_SIZE=354553996
 BASE_PATH="downloads/goldsrc/$BASE_SHA256/HalfLife-CS16-steam_legacy-linux.tar.zst"
 SERVERS="${PNEXTCLIENT_SERVERS:-https://16competitive.papamo.dev https://euw.16competitive.papamo.dev https://na.16competitive.papamo.dev https://sa.16competitive.papamo.dev}"
 MARKER=".pnextclient-install"
+EMULATOR_MARKER="platform/steam/pnextclient-emulator.marker"
 NEEDED_KB=1400000
 
 say() { printf '%s\n' "$*"; }
@@ -281,6 +285,19 @@ apply_release() {
     tar -xzf "$WORK/release.tar.gz" -C "$1" --no-same-owner
 }
 
+# The release replaces libsteam_api.so with the NextClient steam_api proxy, which keeps
+# forwarding to the original library while Steam runs and switches to the bundled emulator when
+# it does not. Rename the stock library first so the proxy can still forward to it. The release
+# ships a marker that records the rename; without it a later update would rename the proxy
+# itself. Older releases have neither libsteam_api.so nor the marker, and are left alone.
+prepare_steam_api_proxy() {
+    grep -Eq '(^|/)libsteam_api\.so$' "$WORK/release.names" || return 0
+    if [ -f "$1/libsteam_api.so" ] && [ ! -e "$1/libsteam_api_orig.so" ] &&
+       [ ! -e "$1/$EMULATOR_MARKER" ]; then
+        mv "$1/libsteam_api.so" "$1/libsteam_api_orig.so"
+    fi
+}
+
 # ------------------------------------------------------------------ game files
 
 free_space() {
@@ -371,6 +388,7 @@ install_game() {
         die "The game files contain a config.cfg, which this installer never handles. Nothing was installed."
     fi
     step "Adding pNextClient $TAG"
+    prepare_steam_api_proxy "$stage"
     apply_release "$stage"
     verify_game "$stage"
     printf 'tag=%s\nsha256=%s\nsource=%s\n' "$TAG" "$RELEASE_SHA256" "$SOURCE" >"$stage/$MARKER"
@@ -390,6 +408,7 @@ update_game() {
     fetch_release
     step "Updating to pNextClient $TAG"
     # Only the files the release ships are replaced; everything else stays as it is.
+    prepare_steam_api_proxy "$GAME"
     apply_release "$GAME"
     verify_game "$GAME"
     source_kind=$(sed -n 's/^source=//p' "$GAME/$MARKER")
@@ -402,6 +421,9 @@ verify_game() {
     for file in cstrike.exe hw.so hl_linux nitro_api2.dll cstrike/liblist.gam cstrike/cl_dlls/client_mini.dll; do
         [ -s "$1/$file" ] || die "The installation is incomplete: $file is missing."
     done
+    if [ -e "$1/$EMULATOR_MARKER" ] && [ ! -s "$1/libsteam_api.so" ]; then
+        die "The installation is incomplete: libsteam_api.so is missing."
+    fi
     chmod +x "$1/cstrike.exe" "$1/hl_linux"
     [ ! -f "$1/nextclient.sh" ] || chmod +x "$1/nextclient.sh"
 }
@@ -412,7 +434,8 @@ write_launcher() {
     mkdir -p "$BIN" "$HOME/.local/share/applications"
     cat >"$ROOT/pnextclient" <<'LAUNCHER'
 #!/bin/sh
-# Starts pNextClient through the Steam runtime. Steam has to be running.
+# Starts pNextClient through the Steam runtime. Steam does not have to be running: without it the
+# bundled emulator in libsteam_api_gbe.so answers the Steam checks, so the game starts anyway.
 # Arguments go to the game, for example: pnextclient -windowed
 #   pnextclient --update    install the newest release
 GAME="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)/game"
@@ -447,18 +470,10 @@ if [ -z "$RUN" ]; then
     exit 1
 fi
 
-# The game authenticates through the running Steam client and exits without it.
+# With Steam running the game keeps the real identity, avatars and VAC tickets; without it the
+# steam_api proxy falls back to the bundled emulator (VAC-secured servers reject emulated play).
 if ! pgrep -x steam >/dev/null 2>&1 && ! pgrep -f steamwebhelper >/dev/null 2>&1; then
-    message='Steam is not running. Start Steam, sign in to an account that owns Counter-Strike 1.6, then start pNextClient again.'
-    echo "pnextclient: $message" >&2
-    if command -v zenity >/dev/null 2>&1; then
-        zenity --error --title=pNextClient --text="$message" 2>/dev/null
-    elif command -v kdialog >/dev/null 2>&1; then
-        kdialog --title pNextClient --error "$message" 2>/dev/null
-    elif command -v notify-send >/dev/null 2>&1; then
-        notify-send pNextClient "$message"
-    fi
-    exit 1
+    echo 'pnextclient: Steam is not running; the bundled emulator is used.' >&2
 fi
 
 # Snap's Steam lives in its own HOME; steamclient.so looks for the running Steam there.
@@ -500,7 +515,8 @@ finish() {
         *) say "($BIN is not on your PATH, so use the full path above.)" ;;
     esac
     say ""
-    say "Before you play: Steam must be running and signed in to an account that owns Counter-Strike 1.6."
+    say "Steam does not have to be running: without it the bundled emulator starts the game."
+    say "With Steam running you keep your real identity, avatars and access to VAC-secured servers."
     if ! has_runtime; then
         say ""
         say "One more step: in Steam, open Library, switch the filter to Tools, and install"

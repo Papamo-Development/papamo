@@ -18,7 +18,7 @@ const downloads: { os: string; kind: string; url: string; download: boolean }[] 
 ];
 
 const description =
-  "pNextClient is a bleeding-edge NextClient release for Counter-Strike 1.6: the latest NextClient with the 1.6 Competitive upgrades, including a CS2-style crosshair, an advanced radar and widescreen fixes. Installers for Windows and Linux.";
+  "pNextClient is a non-Steam Counter-Strike 1.6 client: the latest NextClient with the 1.6 Competitive upgrades, including a CS2-style crosshair, an advanced radar and widescreen fixes. It runs without the Steam client thanks to a bundled emulator. Installers for Windows and Linux.";
 
 export const metadata: Metadata = {
   title: "pNextClient — NextClient for Counter-Strike 1.6",
@@ -33,10 +33,10 @@ export default function NextClientPage() {
     <section className="shell sms-intro">
       <h1 className={styles.name}>pNextClient</h1>
       <div className="sms-intro-copy">
-        <h2>Counter-Strike 1.6 with a newer client.</h2>
+        <h2>Counter-Strike 1.6 with a newer client — no Steam required.</h2>
         <p>pNextClient is a bleeding-edge <a className={styles.link} href="https://github.com/CS-NextClient/NextClient">NextClient</a> release. We take the latest NextClient, add the 1.6 Competitive upgrades and publish it. It runs the classic game on Windows and Linux and adds a CS2-style crosshair, an advanced radar and widescreen fixes.</p>
         <p>Bleeding edge means it follows NextClient&rsquo;s newest development code, ahead of its stable releases, so expect rough edges.</p>
-        <p className="sms-platforms">You need Steam running, signed in to an account that owns Counter-Strike 1.6.</p>
+        <p className="sms-platforms">Steam is not required to play: a bundled Steam API emulator starts the game without the Steam client. With Steam running you keep your real identity, avatars and VAC access.</p>
         <div className="sms-actions"><a className="sms-primary" href="#downloads">Download <Download size={17} aria-hidden="true" /></a><a href={repo}>Source on GitHub</a></div>
       </div>
     </section>
@@ -73,8 +73,8 @@ export default function NextClientPage() {
         <h2 id="requirements">Requirements</h2>
         <h3>All systems</h3>
         <ul>
-          <li>A purchased copy of Counter-Strike 1.6 on Steam.</li>
-          <li>The Steam client running and signed in while you play. Without it the game stops with &ldquo;Failed to initialize authentication interface&rdquo;.</li>
+          <li>A purchased copy of Counter-Strike 1.6 on Steam (the installers fetch the stock game files; the license remains Steam&rsquo;s).</li>
+          <li>No Steam client required. Without Steam the bundled emulator takes over and the game starts normally; emulated play cannot join VAC-secured servers.</li>
           <li>About 1.3 GB of free disk space during setup.</li>
           <li>For the advanced radar: OpenGL 2.1 with framebuffer object support.</li>
         </ul>
@@ -89,7 +89,7 @@ export default function NextClientPage() {
         <ul>
           <li>x86-64 Linux that can run 32-bit programs, with 32-bit glibc 2.43 or later.</li>
           <li>32-bit C++ runtime libraries: <code>libstdc++</code> with <code>GLIBCXX_3.4.32</code> or later, and <code>libgcc</code>. The install script installs these for you.</li>
-          <li>Steam installed and running, with <strong>Steam Linux Runtime 1.0 (scout)</strong> installed from the Tools section of your Steam library.</li>
+          <li>Steam installed with <strong>Steam Linux Runtime 1.0 (scout)</strong> from the Tools section of your Steam library; it provides the runtime libraries the game needs. The Steam client itself does not have to run.</li>
           <li>32-bit OpenGL drivers for your graphics card. The script installs Mesa; NVIDIA&rsquo;s 32-bit libraries come from your driver packages.</li>
         </ul>
         <p>glibc 2.43 means a recent distribution, such as Fedora 44, Ubuntu 26.04 or an up-to-date Arch. The script recognises Fedora, Debian, Ubuntu, Arch and openSUSE and their derivatives, and asks for <code>sudo</code> only when a package is missing. Flatpak Steam is not supported.</p>
@@ -100,6 +100,7 @@ export default function NextClientPage() {
     <section className={`shell ${styles.notice}`} aria-labelledby="anticheat">
       <h2 id="anticheat">Anti-cheat notice</h2>
       <p>pNextClient changes the game client. We make no claim that it is compatible with VAC or with any other anti-cheat, and it has not been approved by Valve.</p>
+      <p>Playing without Steam uses an emulated Steam API: the game starts, but there are no real authentication tickets, so VAC-secured servers reject the connection. Only servers that do not enforce VAC accept emulated players.</p>
       <p>The NextClient project warns that installing it into the game folder Steam manages risks a VAC ban. The installer keeps pNextClient in a separate folder for that reason. Do not copy its files into Steam&rsquo;s folder.</p>
       <p>Some antivirus engines flag NextClient files, because the client hooks engine functions while the game runs. The project <a className={styles.link} href={repo + "/blob/main/docs/reporting-av-false-positives.md"}>documents these detections</a>. Use it on servers you trust, at your own risk.</p>
     </section>
