@@ -8,7 +8,7 @@ const files = "/downloads/nextclient/";
 const packageVersion = "1.0.0";
 // The Linux packages fetch their game files from the 1.6 Competitive download servers. Set this
 // once that archive (tools/nextclient-installer/base_linux.go) is hosted there.
-const linuxPublished = false;
+const linuxPublished = true;
 
 const downloads: { os: string; kind: string; file: string; published: boolean }[] = [
   { os: "Windows", kind: "64-bit · installer", file: "pNextClient-Setup.exe", published: true },
