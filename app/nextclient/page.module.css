@@ -10,7 +10,5 @@
 .notice { margin-block:8px 56px; padding:clamp(20px,3vw,36px); border:3px solid #0b1518; background:#fffdf3; box-shadow:6px 6px 0 #0b1518; font-size:19px; line-height:1.45; }
 .notice p { max-width:75ch; margin:0 0 12px; }
 .notice p:last-child { margin-bottom:0; }
-.pending { display:grid; grid-template-columns:1fr 1fr auto; gap:14px; align-items:center; padding:14px 10px; border-bottom:1px solid #53605f; font-size:20px; color:#9aa5a2; }
-.pending strong { font-size:24px; line-height:1.1; }
-.pending span { font-size:17px; }
+.command { margin:10px 0; padding:14px 16px; border:1px solid #53605f; background:#0b1518; color:#f3f1e4; font-size:16px; line-height:1.4; overflow-x:auto; user-select:all; }
 @media(max-width:700px){ .columns { grid-template-columns:minmax(0,1fr); } .notice { box-shadow:4px 4px 0 #0b1518; } }
