@@ -43,7 +43,8 @@ export default function NextClientPage() {
       <h1 className={styles.name}>pNextClient</h1>
       <div className="sms-intro-copy">
         <h2>Counter-Strike 1.6 with a newer client.</h2>
-        <p>The latest <a className={styles.link} href="https://github.com/CS-NextClient/NextClient">NextClient</a> with the 1.6 Competitive upgrades, for Windows and Linux.</p>
+        <p><a className={styles.link} href="https://github.com/CS-NextClient/NextClient">NextClient</a> is a Counter-Strike 1.6 modification that adds new features for players and for AMX Mod X server developers.</p>
+        <p>pNextClient is its bleeding-edge build, with upgrades made for 1.6 Competitive.</p>
         <div className="sms-actions"><a className="sms-primary" href="#downloads">Download <Download size={17} aria-hidden="true" /></a><a href={repo}>Source on GitHub</a></div>
       </div>
     </section>
