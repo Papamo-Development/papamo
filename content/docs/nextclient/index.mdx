@@ -1,0 +1,73 @@
+---
+title: "pNextClient"
+description: "What pNextClient is, what its installers do, what it needs, and the anti-cheat notice."
+---
+
+pNextClient is a bleeding-edge [NextClient](https://github.com/CS-NextClient/NextClient) release for Counter-Strike 1.6. We take the latest NextClient, add the 1.6 Competitive upgrades and publish it. Bleeding edge means it follows NextClient's newest development code, ahead of its stable releases, so expect rough edges.
+
+[Download it from the pNextClient page](/nextclient#downloads). The source is on [GitHub](https://github.com/keenplify/pNextClient).
+
+## What it adds
+
+- A CS2-style crosshair mode. Paste a CS:GO or CS2 share code to import yours.
+- An advanced radar with generated maps, player names and a full-map view.
+- A field of view fix for 16:9 screens, with a separate setting for the weapon model.
+- Viewmodel options: position, bob, sway and weapon inspecting.
+- A richer kill feed, with icons for wallbangs, smoke kills and more on servers that send them.
+- Protection from malicious commands sent by a server.
+
+The full list of features, console variables and commands is in the [project README](https://github.com/keenplify/pNextClient#readme).
+
+## What the installer does
+
+- Downloads the stock Counter-Strike 1.6 game files (the `steam_legacy` build, about 340 MB) from the 1.6 Competitive download servers. On Linux, when the servers do not have them, it copies your own Steam game instead.
+- Downloads the latest pNextClient release from GitHub and lays it over those files.
+- Checks both downloads against their SHA-256 before unpacking anything.
+- Installs outside Steam's folders: a folder you choose on Windows, `~/.local/share/pnextclient` on Linux. Steam's copy of the game is not changed.
+- Adds a shortcut: desktop and Start menu on Windows, the applications menu and a `pnextclient` command on Linux.
+- On Windows, checks for a newer pNextClient release each time you start the game from that shortcut. On Linux, run `pnextclient --update`.
+
+An existing `config.cfg` is never read, changed or removed. On Windows, uninstall it from Installed apps; your settings, maps and demos stay in the folder.
+
+## Install on Linux
+
+Run this in a terminal as your normal user:
+
+```sh
+curl -fsSL https://www.papamo.dev/nextclient-linux.sh | sh
+```
+
+Then start it from your applications menu, or run `pnextclient`. You can [read the script](/nextclient-linux.sh) first.
+
+## Requirements
+
+### All systems
+
+- A purchased copy of Counter-Strike 1.6 on Steam.
+- The Steam client running and signed in while you play. Without it the game stops with "Failed to initialize authentication interface".
+- About 1.3 GB of free disk space during setup.
+- For the advanced radar: OpenGL 2.1 with framebuffer object support.
+
+### Windows
+
+- 64-bit Windows 10 or later.
+- The installer is not code-signed, so Windows SmartScreen may warn before it runs.
+
+### Linux
+
+- x86-64 Linux that can run 32-bit programs, with 32-bit glibc 2.43 or later.
+- 32-bit C++ runtime libraries: `libstdc++` with `GLIBCXX_3.4.32` or later, and `libgcc`. The install script installs these for you.
+- Steam installed and running, with **Steam Linux Runtime 1.0 (scout)** installed from the Tools section of your Steam library.
+- 32-bit OpenGL drivers for your graphics card. The script installs Mesa; NVIDIA's 32-bit libraries come from your driver packages.
+
+glibc 2.43 means a recent distribution, such as Fedora 44, Ubuntu 26.04 or an up-to-date Arch. The script recognises Fedora, Debian, Ubuntu, Arch and openSUSE and their derivatives, and asks for `sudo` only when a package is missing. Flatpak Steam is not supported.
+
+Starting the game through the scout runtime has been verified on one Fedora 44 machine so far.
+
+## Anti-cheat notice
+
+pNextClient changes the game client. We make no claim that it is compatible with VAC or with any other anti-cheat, and it has not been approved by Valve.
+
+The NextClient project warns that installing it into the game folder Steam manages risks a VAC ban. The installer keeps pNextClient in a separate folder for that reason. Do not copy its files into Steam's folder.
+
+Some antivirus engines flag NextClient files, because the client hooks engine functions while the game runs. The project [documents these detections](https://github.com/keenplify/pNextClient/blob/main/docs/reporting-av-false-positives.md). Use it on servers you trust, at your own risk.

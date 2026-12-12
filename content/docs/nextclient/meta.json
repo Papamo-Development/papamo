@@ -1,0 +1,6 @@
+{
+  "title": "pNextClient",
+  "description": "Install, requirements and notices",
+  "root": true,
+  "pages": ["index"]
+}
