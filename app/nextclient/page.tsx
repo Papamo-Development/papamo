@@ -44,7 +44,6 @@ export default function NextClientPage() {
       <div className="sms-intro-copy">
         <h2>Counter-Strike 1.6 with a newer client.</h2>
         <p>The latest <a className={styles.link} href="https://github.com/CS-NextClient/NextClient">NextClient</a> with the 1.6 Competitive upgrades, for Windows and Linux.</p>
-        <p className="sms-platforms">Needs Steam running on an account that owns Counter-Strike 1.6.</p>
         <div className="sms-actions"><a className="sms-primary" href="#downloads">Download <Download size={17} aria-hidden="true" /></a><a href={repo}>Source on GitHub</a></div>
       </div>
     </section>
