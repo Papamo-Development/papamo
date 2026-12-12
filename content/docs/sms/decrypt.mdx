@@ -20,7 +20,7 @@ Skip any message that doesn't say `papamo:encrypted:v1` before you try the archi
 
 The 12 words are a standard BIP39 English phrase. There's no password step or key derivation function:
 
-1. Decode the words with the BIP39 English word list into 16 bytes (the phrase's entropy). pSMS ignores extra spaces and capital letters.
+1. Decode the words with the BIP39 English word list into 16 bytes (the phrase's entropy). pSMS ignores capital letters and treats anything that isn't a letter as a gap between words, so the numbered list copied from a recovery kit (`01view02rocket…`) works as well as words separated by spaces.
 2. Write those 16 bytes as 32 lowercase hex characters, for example `9d19cc308626be55b4a3f398f567b5fb`. This is the 32-character key.
 3. Use the 32 **characters** of that hex string, as ASCII bytes, as the AES-256 key. Don't decode the hex back into 16 bytes: the key is the text itself.
 
@@ -57,7 +57,8 @@ import { wordlist } from "@scure/bip39/wordlists/english.js";
 export function archiveKey(backup) {
   const value = backup.trim();
   if (value.length === 32 && !/\s/.test(value)) return Buffer.from(value, "ascii");
-  const phrase = value.toLowerCase().split(/\s+/).join(" ");
+  // Anything but letters separates words, so "01view02rocket…" from a kit works too.
+  const phrase = value.toLowerCase().split(/[^a-z]+/).filter(Boolean).join(" ");
   const entropy = mnemonicToEntropy(phrase, wordlist);
   if (entropy.length !== 16) throw new Error("Expected 12 recovery words.");
   const hex = Buffer.from(entropy).toString("hex"); // 32 lowercase hex characters
@@ -122,7 +123,8 @@ def archive_key(backup: str) -> bytes:
     value = backup.strip()
     if len(value) == 32 and not any(c.isspace() for c in value):
         return value.encode("ascii")
-    phrase = " ".join(value.lower().split())
+    # Anything but letters separates words, so "01view02rocket…" from a kit works too.
+    phrase = " ".join(re.findall(r"[a-z]+", value.lower()))
     entropy = Mnemonic("english").to_entropy(phrase)
     if len(entropy) != 16:
         raise ValueError("Expected 12 recovery words.")
