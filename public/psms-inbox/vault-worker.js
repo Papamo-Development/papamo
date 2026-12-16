@@ -133,7 +133,9 @@ async function passwords() {
   const r = await request("read");
   if (r.headers.get("x-pvault-subject") !== subject)
     throw "Account changed. Sign in again.";
-  const tag = r.headers.get("etag");
+  // The CDN can weaken response ETags. Still require the exact revision
+  // from the authenticated backup header, including its quotes.
+  const tag = r.headers.get("etag")?.replace(/^W\//, "");
   if (r.status === 204 && tag === '"0"')
     return { file: Vault.create(), rev: 0 };
   const bytes = await readLimited(r, 33554432);

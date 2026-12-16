@@ -11,6 +11,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
     page.setDefaultTimeout(15000);
     let pageError = false,
       conflict = false,
+      wrongRevision = false,
       breachQueries = 0;
     page.on("pageerror", () => {
       pageError = true;
@@ -58,7 +59,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
           headers: {
             "x-pvault-subject": owner,
             etag: snapshot.length
-              ? '"' + Number(snapshot.readBigUInt64BE(8)) + '"'
+              ? 'W/"' + (snapshot.readBigUInt64BE(8) + BigInt(wrongRevision)) + '"'
               : '"0"',
           },
           body: snapshot,
@@ -209,6 +210,10 @@ const { chromium } = createRequire(import.meta.url)("playwright");
       await btn("Messages");
       await btn("Lock");
       await btn("Passwords");
+      wrongRevision = true;
+      await unlock();
+      await page.getByText("Invalid backup revision.", { exact: true }).waitFor();
+      wrongRevision = false;
       await unlock();
       await page.waitForSelector(".pv-detail");
       await page.setViewportSize({ width: 390, height: 820 });
