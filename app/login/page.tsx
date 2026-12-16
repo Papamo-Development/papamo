@@ -19,7 +19,7 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
   if (username && params.product === "pautofill")
     redirect("/autofill/connected");
   if (username && params.product === "psms-plus") return <PlusBilling />;
-  if (username && params.product === "psms") redirect("/sms/inbox");
+  if (username && params.product === "psms") redirect("/vault?tab=messages");
   return (
     <Login
       username={username}

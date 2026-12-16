@@ -98,7 +98,7 @@ export default function Login({
           ? "pautofill-desktop"
           : null;
       if (!app) {
-        window.location.replace("/sms/inbox");
+        window.location.replace("/vault?tab=messages");
         return;
       }
       const name = app === "desktop" ? "pVault" : "pAutofill";
@@ -186,7 +186,7 @@ export default function Login({
                 "One account for 1.6 Competitive, pVault and pAutofill."}
           </p>
           {username ? (
-            <a href="/sms/inbox">Continue to inbox</a>
+            <a href="/vault?tab=messages">Continue to inbox</a>
           ) : step ? (
             <>
               <p>
