@@ -11,6 +11,7 @@ const eslintConfig = defineConfig([
     ".next/**",
     "public/psms-inbox/wasm/**",
     "public/psms-inbox/recovery-kit.js",
+    "public/psms-inbox/read-qr.js",
     ".vercel/**",
     "out/**",
     "build/**",

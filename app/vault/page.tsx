@@ -58,12 +58,12 @@ export default async function SmsPage() {
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
     <SiteHeader dark githubUrl={repo} />
     <section className="shell sms-intro">
-      <h1 className="vault-wordmark"><Image src="/images/psms/icon.svg" width={128} height={128} alt="" priority unoptimized />pVault</h1>
+      <h1 className="vault-wordmark"><Image src="/vault/icon.svg" width={128} height={128} alt="" priority unoptimized />pVault</h1>
       <div className="sms-intro-copy">
         <h2>Your passwords, texts and authenticators, sealed with your key.</h2>
         <p>Read your texts in a browser and fill verification codes with pAutofill. In the desktop preview, you can also sync passwords for free and see which ones need changing.</p>
         <p className="sms-platforms">Your pSMS recovery words unlock all three in the desktop preview.</p>
-        <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pSMS inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
+        <div className="sms-actions"><Link className="sms-primary" href="/login?product=pvault">Open pVault <ArrowUpRight size={17} aria-hidden="true" /></Link>
           <a href="#password-health">Check password health</a><Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pVault</a></div>
       </div>
     </section>

@@ -1,3 +1,4 @@
+import { startVault } from "./startup.js";
 import { createVault } from "./vault.js";
 import { remember, recall, forget } from "./device-key.js";
 import { renderSVG } from "./qr.js";
@@ -67,6 +68,7 @@ let activeInbox = null;
 try { activeInbox = Number(localStorage.getItem("psms-inbox")) || null; } catch {}
 const vault = () => subject + (activeInbox ? ":inbox:" + activeInbox : "");
 const pv = createVault({
+  pair: openPairing,
   canCreate: () => total === 0 && !sessionRecovery && !activeInbox,
   async unlock(words) {
     const ticket = generation;
@@ -86,7 +88,7 @@ const pv = createVault({
   }
 });
 const ownOnly = /^(team|admin-)/;
-async function request(action, data = {}, deviceKey = sessionRecovery) {
+async function request(action, data = {}, deviceKey = sessionRecovery, signal) {
   if (activeInbox && !ownOnly.test(action)) data = { ...data, inbox: activeInbox };
   const headers = { "content-type": "application/json" };
   if (deviceKey?.length === 64) {
@@ -94,6 +96,7 @@ async function request(action, data = {}, deviceKey = sessionRecovery) {
     headers["x-pvault-writer"] = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
   }
   const res = await fetch("/login/api/" + action, {
+    signal,
     method: "POST",
     credentials: "same-origin",
     redirect: "error",
@@ -993,12 +996,12 @@ async function regroup(cipher, ticket) {
   void loadHealth();
   return list.length;
 }
-async function load(append = false, quiet = false) {
+async function load(append = false, quiet = false, signal) {
   if (loading) return;
   loading = true;
   $("older").disabled = true;
   try {
-    const data = await request("inbox", { offset: append ? next : 0 });
+    const data = await request("inbox", { offset: append ? next : 0 }, sessionRecovery, signal);
     if (subject && subject !== data.subject) { location.reload(); return; }
     subject = data.subject;
     const unique = new Map((append ? records : []).map((r) => [r.id, r]));
@@ -1041,12 +1044,12 @@ async function load(append = false, quiet = false) {
     // pSMS for Mac opens the inbox with #connect to pair a phone here, with this account's key.
     if (location.hash === "#connect") {
       history.replaceState(null, "", location.pathname);
-      openPairing();
+      void startup.then(openPairing);
     }
     if (!quiet) note(total === 0 ? "Waiting for your first message." : append ? "Older messages loaded." : "");
     listen();
   } catch (e) {
-    note(e.message);
+    note(e.name === "TimeoutError" ? "Loading timed out. Reload the page to try again." : e.message);
   } finally {
     loading = false;
     $("older").disabled = false;
@@ -1117,9 +1120,15 @@ async function unlockArchive(raw, persist, entropy = null) {
     const count = await regroup(imported, ticket);
     if (ticket !== generation) return;
     if (count || (total === 0 && subject)) {
-      sessionRecovery = raw;
-      if (entropy && !activeInbox) await pv.unlock(subject, entropy, raw);
+      if (entropy && !activeInbox && !(await pv.unlock(subject, entropy, raw)) && !count) {
+        if (ticket === generation) {
+          key = sessionRecovery = null;
+          drawThread();
+        }
+        return;
+      }
       if (ticket !== generation) return;
+      sessionRecovery = raw;
       if (persist && subject) await remember(vault(), raw).catch(() => note("Browser storage unavailable. Keep your backup key."));
 
     }
@@ -1325,7 +1334,10 @@ $("kit-file").onchange = async () => {
     const {keyFromKit, vaultEntropy} = await import("./recovery-kit.js");
     let entropy;
     const raw = await keyFromKit(await file.arrayBuffer(), words => { entropy = vaultEntropy(words); });
-    if (ticket === generation) await unlockArchive(raw, $("trust-unlock").checked, entropy);
+    if (ticket !== generation) return;
+    const vaultTab = !$("pv-body").hidden;
+    if (vaultTab && !entropy) throw Error("Use the 24-word pVault recovery PDF.");
+    await unlockArchive(raw, !vaultTab && $("trust-unlock").checked, entropy);
   } catch (error) {
     unlockFailed(error.message || "Could not read that file.");
   }
@@ -1455,6 +1467,7 @@ function clearFiles() {
 }
 let furthestStep = 1;
 function showStep(step, focus = false) {
+  $("pair-back").hidden = step === 3 && kitDue;
   furthestStep = step === 1 && focus === "reset" ? 1 : Math.max(furthestStep, step);
   for (const section of document.querySelectorAll(".pair-step"))
     section.hidden = section.dataset.step !== String(step);
@@ -1492,6 +1505,12 @@ $("qr-again-toggle").onclick = () => {
 // The kit is offered once, when the archive's key is made. Connecting another phone later ends
 // without it. The reminder survives closing the dialog before the kit was saved.
 let kitDue = true;
+$("pair-back").onclick = () => {
+  const current = Number($("pair-steps").querySelector('[aria-current="step"]')?.dataset.step);
+  if (current === 3 && kitDue) return;
+  if (current > 1) showStep(current - 1, true);
+  else $("pair-dialog").close();
+};
 const kitMark = () => "psms-kit-due:" + subject;
 const updateDone = () => {
   $("to-confirm").disabled = kitDue && !(kitDownloaded || $("kit-saved").checked);
@@ -1521,6 +1540,7 @@ $("to-confirm").addEventListener("click", async () => {
   try { localStorage.removeItem(kitMark()); } catch {}
   $("pair-dialog").close();
   note("Phone connected.");
+  pv.paired();
 });
 $("copy-link").onclick = async () => {
   if (!phoneLink) return;
@@ -1653,8 +1673,6 @@ function openPairing() {
   void createPairing();
 }
 $("pair").onclick = $("setup-phone").onclick = openPairing;
-for (const button of document.querySelectorAll("#pair-dialog [data-close]"))
-  button.onclick = () => $("pair-dialog").close();
 $("pair-dialog").addEventListener("close", clearFiles);
 async function createPairing() {
   const attempt = pairAttempt;
@@ -1715,7 +1733,11 @@ async function createPairing() {
   }
 }
 drawThread();
-void load();
+// A stalled initial request must eventually release the modal and show the error.
+const firstVisit = !location.hash || location.hash === "#passwords";
+const startup = startVault(load(false, false, AbortSignal.timeout(30000)).then(() => {
+  if (firstVisit && !activeInbox && total === 0 && !key) pv.onboard();
+}));
 
 $("reader").addEventListener("focus", () => {
   if ($("reader").matches(":focus-visible") && graphic) {
@@ -1747,10 +1769,10 @@ $("browser-revoke").onclick = async () => {
     if (attempt === accessAttempt) $("browser-revoke").disabled = false;
   }
 };
-if (location.hash === "#autofill") openAccess();
+if (location.hash === "#autofill") void startup.then(openAccess);
 window.addEventListener("pagehide", () => {
   accessAttempt++;
-  clearAccess();
+  browserDialog.close();
 });
 
 const account = $("account");
@@ -1768,7 +1790,7 @@ $("sign-out").onclick = async () => {
   try {
     await request("logout");
     lock();
-    location.replace("/login");
+    location.replace("/login?product=pvault");
   } catch (error) {
     note(error.message);
   } finally {
@@ -1868,7 +1890,9 @@ window.papamoAutofillConnected = (username) => {
   showAutofill("done");
   $("autofill-who").textContent = username ? "Signed in as " + username + "." : "";
 };
-if (location.hash === "#pautofill-connect") showAutofill("wait");
+if (location.hash === "#pautofill-connect") void startup.then(() => {
+  if (!autofillDialog.open) showAutofill("wait");
+});
 
 $("restore-empty").onclick = () => {
   restoringEmpty = true;

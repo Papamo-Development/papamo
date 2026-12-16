@@ -4,7 +4,7 @@ import { Download } from "lucide-react";
 import { chooseDownload, releaseBase } from "./download-target";
 
 type Hints = { platform: string; mobile: boolean; getHighEntropyValues?: (keys: string[]) => Promise<{architecture?:string; bitness?:string}> };
-export function DownloadButton({className, fallback = "/vault#downloads"}:{className:string;fallback?:string}) {
+export function DownloadButton({className, fallback = "/vault#downloads", label = "Download pVault"}:{className:string;fallback?:string;label?:string}) {
   const [asset, setAsset] = useState<string | null>(null);
   useEffect(() => {
     let active = true;
@@ -18,5 +18,5 @@ export function DownloadButton({className, fallback = "/vault#downloads"}:{class
     void detect();
     return () => { active = false; };
   }, []);
-  return <a className={className} href={asset ? releaseBase + asset : fallback}>Download pSMS <Download size={19} aria-hidden="true"/></a>;
+  return <a className={className} href={asset ? releaseBase + asset : fallback}>{label} <Download size={19} aria-hidden="true"/></a>;
 }

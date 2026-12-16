@@ -1,5 +1,7 @@
 // One isolated worker per unlock. Termination discards keys, KDBX and pending responses.
 import init, { Vault, weak } from "./wasm/pvault_web.js";
+import { keepassLink } from "./keepass-otp.js";
+import { readQR } from "./read-qr.js";
 import { parse, generate } from "./vault-otp.js";
 const ready = init(),
   enc = new TextEncoder(),
@@ -266,19 +268,30 @@ async function snapshot() {
   summary = JSON.parse(db.summary());
   accounts = [];
   let skipped = 0;
+  const legacy = new Set();
   async function add(id, uri, kind) {
     try {
-      const parsed = await parse(uri);
+      const parsed = await parse(uri, false, kind === "KDBX");
       accounts.push({ ...parsed, id, kind });
     } catch {
       skipped++;
     }
   }
   for (const r of portable?.rows || []) await add(r.id, r.uri, "pAutofill");
-  for (const r of summary.entries.filter((r) => r.otp && !r.trash))
-    await add(r.id, db.secret(r.id, "otp"), "KDBX");
+  for (const entry of summary.entries.filter(e => !e.trash)) {
+    try {
+      const uri = keepassLink(db, entry);
+      if (uri) {
+        if (!entry.otp) legacy.add(entry.id);
+        await add(entry.id, uri, "KDBX");
+      }
+    } catch {
+      skipped++;
+    }
+  }
   return {
     ...summary,
+    entries: summary.entries.map(e => e.otp || !legacy.has(e.id) ? e : {...e, otp: true}),
     managed: !!portable,
     source,
     revision,
@@ -318,6 +331,45 @@ async function changeCode({ uri, id, remove }) {
     if (rows.length > portable.limit)
       throw "Your authenticator plan limit has been reached.";
   }
+  return saveCodes(rows, items);
+}
+function existingLinks() {
+  const seen = new Set(portable?.rows.map(row => row.uri));
+  for (const entry of summary.entries.filter(e => !e.trash)) {
+    try {
+      const link = keepassLink(db, entry);
+      if (link) seen.add(link);
+    } catch { /* An unrelated malformed entry cannot be a valid duplicate. */ }
+  }
+  return seen;
+}
+async function importCodes(text) {
+  if (!portable) throw "Unlock with your Papamo recovery phrase.";
+  if (typeof text !== "string" || utf(text).length > 1048576)
+    throw "Choose a text file up to 1 MiB.";
+  const links = text.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+  if (!links.length) throw "Choose a text file or paste a setup link.";
+  if (links.length + portable.rows.length > portable.limit)
+    throw "This import exceeds your authenticator plan limit.";
+  const seen = existingLinks();
+  const rows = portable.rows.slice(), items = portable.items.slice();
+  for (const uri of links) {
+    if (seen.has(uri)) throw "Remove duplicate or already imported setup links.";
+    seen.add(uri);
+    try {
+      if (utf(uri).length > 8192) throw Error();
+      await parse(uri);
+    } catch {
+      throw "Use valid time-based setup links, one per line.";
+    }
+    const row = { id: crypto.randomUUID(), uri, sites: [] };
+    rows.push(row);
+    items.push(await seal(row));
+  }
+  // Commit the batch once, after all links pass validation.
+  return saveCodes(rows, items);
+}
+async function saveCodes(rows, items) {
   await request(
     "save-codes",
     JSON.stringify({ revision: portable.revision, items }),
@@ -325,9 +377,29 @@ async function changeCode({ uri, id, remove }) {
   portable = { ...portable, rows, items, revision: portable.revision + 1 };
   return snapshot();
 }
-async function change({ command, bytes, password, keyfile }) {
+async function addProtectedCode(next, otp) {
+  if (existingLinks().has(otp)) throw "This authenticator is already in your vault.";
+  let parsed;
+  try { parsed = await parse(otp, false, true); }
+  catch { throw "Use a valid time-based authenticator setup link."; }
+  next.apply(JSON.stringify({
+    op: "save", title: parsed.name, folder: summary.groups[0].id,
+    user: "", password: "", url: "", notes: "", tags: "", expiry: "", otp,
+  }), empty);
+}
+async function change({ command, bytes, password, keyfile, image }) {
   const next = db.fork();
   try {
+    // Clear old plugin fields only when replacing or removing that account.
+    // Otherwise a legacy seed would take precedence over the updated OTP.
+    if (command.id && (command.otp || command.op === "link" ||
+        (command.op === "field" && command.key === "otp"))) {
+      const entry = summary.entries.find(e => e.id === command.id);
+      for (const key of entry?.fields || []) {
+        if (["TOTP Seed", "TOTP Settings", "TimeOtp-Secret-Base32", "TimeOtp-Algorithm", "TimeOtp-Length", "TimeOtp-Period"].includes(key))
+          next.apply(JSON.stringify({op: "field", id: command.id, key, value: null}), empty);
+      }
+    }
     if (command.otp) {
       try {
         await parse(command.otp);
@@ -336,7 +408,15 @@ async function change({ command, bytes, password, keyfile }) {
       }
     }
     let selected;
-    if (command.op === "merge") {
+    if (command.op === "import-qr") {
+      const uri = await readQR(image);
+      if (portable) {
+        let compatible = false;
+        try { await parse(uri); compatible = true; } catch { /* KeePass-specific settings */ }
+        if (compatible) return {state: await importCodes(uri)};
+      }
+      await addProtectedCode(next, uri);
+    } else if (command.op === "merge") {
       const other = Vault.open(bytes, password, keyfile || empty);
       try {
         next.merge(other);
@@ -355,7 +435,10 @@ async function change({ command, bytes, password, keyfile }) {
         }),
         empty,
       );
-    } else selected = next.apply(JSON.stringify(command), bytes || empty);
+    } else if (!(command.op === "field" && command.key === "otp" && command.value === null &&
+      summary.entries.some(e => e.id === command.id && !e.otp))) {
+      selected = next.apply(JSON.stringify(command), bytes || empty);
+    }
     const encrypted = next.export(inner, localKey);
     if (portable) await upload(encrypted);
     db.free();
@@ -463,6 +546,8 @@ async function run(m) {
           kind: a.kind,
         })),
       );
+    case "import-codes":
+      return importCodes(m.text);
     case "auth":
       return changeCode(m);
     case "change":
