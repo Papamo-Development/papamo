@@ -176,6 +176,25 @@ export async function POST(
         });
         if (!grant.ok) return reply({ error: "Could not connect pSMS." }, 503);
         const { token } = await grant.json();
+        if (data.sync === true) {
+          // Both services receive the verified personal subject. Never trust a subject from the fragment.
+          try {
+            const me = await remote(archive + "/me", token);
+            if (!me.ok) throw new Error();
+            const plus = ["plus", "enterprise"].includes((await me.json()).plan?.id);
+            const subject = String(player.id);
+            const response = await remote(autofillServer + "/v1/account/exchange", autofillKey(key), {
+              subject, plus,
+            });
+            if (!response.ok) throw new Error();
+            const { token: authenticator } = await response.json();
+            if (typeof authenticator !== "string") throw new Error();
+            return reply({ url: finish(JSON.stringify({ version: 2, subject, token, authenticator })) });
+          } catch {
+            await remote(archive + "/auth/session", token, undefined, "DELETE").catch(() => null);
+            return reply({ error: "Could not connect pVault sync. Try signing in again." }, 503);
+          }
+        }
         return reply({ url: finish(token) });
       }
       if (action === "pautofill-desktop") {
@@ -199,7 +218,11 @@ export async function POST(
       // A team member can open an inbox shared with them; the archive checks membership.
       const inbox = Number.isSafeInteger(data.inbox) && data.inbox > 0 ? String(data.inbox) : null;
       const call = (url: string, tok?: string, body?: object, method?: string) =>
-        remote(url, tok, body, method, inbox ? { "x-psms-inbox": inbox } : undefined);
+        remote(url, tok, body, method, {
+          ...(inbox ? { "x-psms-inbox": inbox } : {}),
+          ...(url.startsWith(archive + "/") && /^[0-9a-f]{64}$/.test(req.headers.get("x-pvault-writer") ?? "")
+            ? { "x-pvault-writer": req.headers.get("x-pvault-writer")! } : {}),
+        });
       let me = token ? await call(archive + "/me", token) : null;
       if (!me || me.status === 401) {
         const r = await call(archive + "/auth/exchange", key, {
@@ -248,7 +271,9 @@ export async function POST(
         });
       }
       if (action === "phone-pair") {
-        const result = await call(archive + "/pair", token, {});
+        const result = await call(archive + (data.sharedKit === true ? "/pair/shared-kit" : "/pair"), token, {});
+        if (result.status === 409)
+          return reply({ error: "This recovery kit is incompatible with the archive. Use its original kit to pair a phone." }, 409);
         if (!result.ok)
           return reply(
             { error: "Could not create the phone upload token." },
@@ -443,7 +468,9 @@ export async function POST(
         out = reply({ ok: true });
       }
       if (action === "archive-erase") {
-        const result = await call(archive + "/archive", token, undefined, "DELETE");
+        const result = data.confirmedReset === true && !inbox
+          ? await remote(archive + "/archive", token, undefined, "DELETE", { "x-pvault-reset": "2" })
+          : await call(archive + "/archive", token, undefined, "DELETE");
         if (!result.ok) return reply({ error: "Could not erase the archive." }, 503);
         out = reply({ ok: true });
       }

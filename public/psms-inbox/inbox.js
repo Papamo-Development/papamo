@@ -1,5 +1,8 @@
 import { remember, recall, forget } from "./device-key.js";
 import { renderSVG } from "./qr.js";
+function smsKeyBytes(raw) {
+  return /^[0-9a-f]{64}$/.test(raw) ? Uint8Array.from(raw.match(/../g), b => parseInt(b,16)) : new TextEncoder().encode(raw);
+}
 const $ = (id) => document.getElementById(id);
 // Appearance is a per-browser preference: "system", "light" or "dark".
 const darkQuery = matchMedia("(prefers-color-scheme: dark)");
@@ -63,14 +66,19 @@ let activeInbox = null;
 try { activeInbox = Number(localStorage.getItem("psms-inbox")) || null; } catch {}
 const vault = () => subject + (activeInbox ? ":inbox:" + activeInbox : "");
 const ownOnly = /^(team|admin-)/;
-async function request(action, data = {}) {
+async function request(action, data = {}, deviceKey = sessionRecovery) {
   if (activeInbox && !ownOnly.test(action)) data = { ...data, inbox: activeInbox };
+  const headers = { "content-type": "application/json" };
+  if (deviceKey?.length === 64) {
+    const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("pVault/sms-writer/v2:" + deviceKey));
+    headers["x-pvault-writer"] = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
+  }
   const res = await fetch("/login/api/" + action, {
     method: "POST",
     credentials: "same-origin",
     redirect: "error",
     cache: "no-store",
-    headers: { "content-type": "application/json" },
+    headers,
     body: JSON.stringify(data),
   });
   if (res.status === 401) {
@@ -852,7 +860,7 @@ $("card-photo-remove").onclick = () => {
 };
 // Seals a value with the archive key, in the same envelope as messages and cards.
 async function seal(value) {
-  const cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(sessionRecovery), "AES-GCM", false, ["encrypt"]);
+  const cipher = await crypto.subtle.importKey("raw", smsKeyBytes(sessionRecovery), "AES-GCM", false, ["encrypt"]);
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const sealed = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, cipher, new TextEncoder().encode(JSON.stringify(value))));
   const bytes = new Uint8Array(12 + sealed.length);
@@ -1053,7 +1061,7 @@ $("unlock").onsubmit = async (e) => {
   e.preventDefault();
   try {
     const {restoreKey} = await import("./recovery-kit.js");
-    await unlockArchive(restoreKey($("key").value), $("trust-unlock").checked);
+    await unlockArchive(await restoreKey($("key").value), $("trust-unlock").checked);
   } catch (error) { unlockFailed(error.message); }
 };
 // A wrong key must be obvious where the person is looking, not only in the footer status.
@@ -1064,15 +1072,15 @@ function unlockFailed(text) {
 }
 async function unlockArchive(raw, persist) {
   $("unlock-error").hidden = true;
-  if (raw.length !== 32) {
-    unlockFailed("Enter the 32-character recovery key.");
+  if (raw.length !== 32 && !/^[0-9a-f]{64}$/.test(raw)) {
+    unlockFailed("Enter your recovery kit or device key.");
     return;
   }
   const ticket = ++generation;
   try {
     const imported = await crypto.subtle.importKey(
       "raw",
-      new TextEncoder().encode(raw),
+      smsKeyBytes(raw),
       "AES-GCM",
       false,
       ["decrypt"],
@@ -1140,6 +1148,10 @@ async function loadPhones() {
           ? "Last message " + when.format(new Date(phone.last_message_at * 1000))
           : "No messages yet") +
           (phone.checked_in_at ? " · checked in " + when.format(new Date(phone.checked_in_at * 1000)) : " · no daily check-in yet");
+      if (!mac) {
+        if (phone.supports_shared_kit) meta.textContent += " · supports 24-word kits";
+        else if (phone.client === "iPhone") meta.textContent += " · Actions uses the original SMS kit";
+      }
       remove.textContent = mac ? "Revoke" : "Disconnect";
       remove.onclick = async () => {
         if (!confirm(mac ? "Revoke access for this API key or computer?" : "Disconnect this phone? It stops sending messages until you connect it again.")) return;
@@ -1257,7 +1269,7 @@ $("archive-erase").onclick = async () => {
   $("archive-erase").disabled = true;
   $("erase-note").textContent = "Erasing…";
   try {
-    await request("archive-erase");
+    await request("archive-erase", {confirmedReset: true});
     if (subject) await forget(vault()).catch(() => {});
     try { localStorage.removeItem("psms-kit-due:" + subject); } catch {}
     location.reload();
@@ -1380,6 +1392,10 @@ function showPairDevice() {
 }
 for (const button of $("pair-device").children)
   button.onclick = () => {
+    if (button.dataset.device === "iphone" && pairRecovery.length === 64) {
+      $("pair-status").textContent = "The iPhone Actions shortcut requires a legacy SMS archive. This archive uses a 24-word kit.";
+      return;
+    }
     pairDevice = button.dataset.device;
     showPairDevice();
   };
@@ -1572,7 +1588,7 @@ async function watchPairing(attempt, raw) {
   const live = () => attempt === pairAttempt && $("pair-dialog").open;
   let cipher, seen = null;
   try {
-    cipher = await crypto.subtle.importKey("raw", new TextEncoder().encode(raw), "AES-GCM", false, ["decrypt"]);
+    cipher = await crypto.subtle.importKey("raw", smsKeyBytes(raw), "AES-GCM", false, ["decrypt"]);
   } catch { return; }
   while (live()) {
     try {
@@ -1619,39 +1635,52 @@ async function createPairing() {
       $("pair-status").textContent = "Unlock your archive first, then connect another phone.";
       return;
     }
-    const grant = await request("phone-pair", {subject});
+    if (known?.length === 64 && onIPhone) {
+      $("pair-status").textContent = "The iPhone Actions shortcut uses a 12-word SMS kit. Pair an Android phone with this 24-word archive.";
+      return;
+    }
+    const grant = await request("phone-pair", {subject, sharedKit: known?.length === 64}, known);
     if (attempt !== pairAttempt || !$("pair-dialog").open) return;
     if (!/^[0-9a-f]{64}$/.test(grant.token)) throw Error();
-    const recovery = known || Array.from(
+    const kitMaterial = known || Array.from(
       crypto.getRandomValues(new Uint8Array(16)),
       (b) => b.toString(16).padStart(2, "0"),
     ).join("");
+    const {recoveryPdf,recoveryWords} = await import("./recovery-kit.js");
+    const recovery = kitMaterial;
+    if (recovery.length === 64) pairDevice = "android";
     try {
       if (!known) localStorage.setItem(kitMark(), "1");
-      kitDue = !known || localStorage.getItem(kitMark()) === "1";
+      kitDue = !known || (known.length === 32 && localStorage.getItem(kitMark()) === "1");
     } catch {
       kitDue = !known;
     }
     showKitStep();
-    const {recoveryPdf,recoveryWords} = await import("./recovery-kit.js");
-    const kit = await recoveryPdf(recovery, grant.username);
+    // A paired SMS device knows only its derived key. It cannot recreate a shared kit.
+    const canPrint = !known || recovery.length === 32;
+    const kit = canPrint ? await recoveryPdf(kitMaterial, grant.username) : null;
     if (attempt !== pairAttempt) return;
     const setup = JSON.stringify({endpoint:"https://na.sms.papamo.dev/free/v1/messages",token:grant.token,key:recovery});
     pairEncoded = btoa(setup).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     phoneToken = grant.token;
     pairRecovery = recovery;
     showPairDevice();
-    const kitUrl = URL.createObjectURL(new Blob([kit], { type: "application/pdf" }));
-    urls.push(kitUrl);
-    $("recovery").href = kitUrl;
-    $("paper-key").textContent = recoveryWords(recovery)?.map((w,i) => (i+1)+". "+w).join("   ") || recovery;
+    if (kit) {
+      const kitUrl = URL.createObjectURL(new Blob([kit], {type:"application/pdf"}));
+      urls.push(kitUrl);
+      $("recovery").href = kitUrl;
+      $("paper-key").textContent = recoveryWords(kitMaterial)?.map((w,i) => (i+1)+". "+w).join("   ") || recovery;
+    } else {
+      $("recovery").removeAttribute("href");
+      $("paper-key").textContent = "Keep the original 24-word recovery kit.";
+    }
     sessionRecovery = recovery;
     $("pair-status").textContent = "";
     void watchScan(attempt);
     void watchPairing(attempt, recovery);
-  } catch {
+  } catch (error) {
     if (attempt !== pairAttempt) return;
-    $("pair-status").textContent = "Could not prepare the code. Close and try again.";
+    $("pair-status").textContent = error.message || "Could not prepare the code. Close and try again.";
   }
 }
 drawThread();

@@ -148,3 +148,5 @@
 
 .sms-intro h1.vault-wordmark {display:flex;align-items:center;gap:.14em;font-size:clamp(64px,10vw,150px);max-width:none;}
 .sms-intro h1.vault-wordmark img {width:.78em;height:auto;flex:none;}
+
+.sms-autofill[aria-labelledby="password-health"] p {margin:14px 0 20px;}

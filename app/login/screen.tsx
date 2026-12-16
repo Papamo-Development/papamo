@@ -105,6 +105,7 @@ export default function Login({
       try {
         const { url } = await call(app, {
           port: params.get(app),
+          sync: app === "desktop" && params.get("sync") === "2",
           state: params.get("state"),
           key: params.get("key"),
         });
