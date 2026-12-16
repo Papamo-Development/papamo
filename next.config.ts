@@ -3,7 +3,17 @@ import { createMDX } from "fumadocs-mdx/next";
 
 const nextConfig: NextConfig = {
   async rewrites() {
-    return [{ source: '/docs/:slug*.md', destination: '/llms.mdx/docs/:slug*/content.md' }];
+    return {
+      beforeFiles: [
+        {
+          source: "/vault",
+          has: [{ type: "query", key: "tab", value: "messages" }],
+          destination: "/sms/inbox",
+        },
+      ],
+      afterFiles: [{ source: "/docs/:slug*.md", destination: "/llms.mdx/docs/:slug*/content.md" }],
+      fallback: [],
+    };
   },
   async redirects() {
     return [
@@ -25,7 +35,7 @@ const nextConfig: NextConfig = {
       },
       // The docs split into one section per product.
       { source: "/docs/papamo-sms", destination: "/docs/sms", permanent: true },
-      { source: "/sms", destination: "/vault", permanent: true },
+      { source: "/sms", destination: "/vault?tab=messages", permanent: false },
       { source: "/pvault", destination: "/vault", permanent: true },
       { source: "/docs/setup", destination: "/docs/16competitive/setup", permanent: true },
       { source: "/docs/setup.md", destination: "/docs/16competitive/setup.md", permanent: true },

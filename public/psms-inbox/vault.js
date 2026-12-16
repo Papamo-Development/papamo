@@ -1280,7 +1280,7 @@ export function createVault(session) {
       tool("Change master password", () => local("Change password"));
     tool("Open another vault in a new tab", () =>
       window.open(
-        location.pathname + "#passwords",
+        "/sms/inbox#passwords",
         "_blank",
         "noopener,noreferrer",
       ),
