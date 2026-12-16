@@ -1,0 +1,1345 @@
+import { generator } from "./vault-generator.js";
+const by = (id) => document.getElementById(id);
+function el(tag, css = "", ...children) {
+  const n = document.createElement(tag);
+  n.className = css;
+  n.append(...children);
+  return n;
+}
+const row = (...items) => el("div", "pv-actions", ...items);
+function button(label, action, css = "") {
+  const b = el("button", css, label);
+  b.type = "button";
+  b.onclick = () => Promise.resolve().then(action).catch(failure);
+  return b;
+}
+function note(text, error = false) {
+  const n = by("pv-message");
+  n.dataset.error = String(error);
+  n.textContent = text;
+}
+class Problem extends Error {}
+const message = (e) =>
+  e instanceof Problem
+    ? e.message
+    : "Could not complete this action. Check the file, recovery phrase or connection.";
+function failure(e) {
+  note(message(e), true);
+}
+async function copy(value) {
+  await navigator.clipboard.writeText(value);
+  note("Copied.");
+  const hash = async (s) =>
+    new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)),
+    );
+  const fingerprint = await hash(value);
+  value = "";
+  setTimeout(async () => {
+    try {
+      if (
+        (await navigator.permissions.query({ name: "clipboard-read" }))
+          .state !== "granted"
+      )
+        return;
+      const current = await hash(await navigator.clipboard.readText());
+      if (current.every((v, i) => fingerprint[i] === v))
+        await navigator.clipboard.writeText("");
+    } catch {
+      /* Clipboard access varies by browser. */
+    }
+  }, 30000);
+}
+function download(data, name) {
+  const a = el("a");
+  a.download = name.replace(/[\\/:*?"<>|\x00-\x1f]/g, "_");
+  const url = URL.createObjectURL(
+    new Blob([data], { type: "application/octet-stream" }),
+  );
+  a.href = url;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+async function bytes(f, max = 32) {
+  if (!f) return;
+  if (f.size > max * 1024 * 1024)
+    throw new Problem("Choose a file up to " + max + " MiB.");
+  return new Uint8Array(await f.arrayBuffer());
+}
+function form(title, action, fields, submit) {
+  const d = el("dialog", "pv-dialog"),
+    f = el("form"),
+    warning = el("p");
+  d.setAttribute("aria-label", title);
+  warning.setAttribute("role", "alert");
+  const inputs = {};
+  for (const [
+    key,
+    label,
+    kind = "text",
+    value = "",
+    required = false,
+  ] of fields) {
+    const i = (inputs[key] = el(
+      Array.isArray(kind) ? "select" : kind === "notes" ? "textarea" : "input",
+    ));
+    if (Array.isArray(kind))
+      for (const x of kind) i.add(new Option(x.name || x.title, x.id));
+    else if (i.tagName === "INPUT")
+      i.type = kind === "generate" ? "password" : kind;
+    if (value) i.value = value;
+    i.required = required;
+    i.autocomplete = "off";
+    i.spellcheck = false;
+    i.setAttribute("aria-label", label);
+    const l = el("label", "", label, i);
+    if (kind === "generate") {
+      const g = button("⟳", () => generator(i, copy));
+      g.title = "Generate password";
+      g.setAttribute("aria-label", g.title);
+      l.append(el("div", "pv-secret", i, g));
+    }
+    f.append(l);
+  }
+  const save = el("button", "primary", action);
+  f.append(
+    warning,
+    row(
+      button("Cancel", () => d.close()),
+      save,
+    ),
+  );
+  f.onsubmit = async (e) => {
+    e.preventDefault();
+    if (save.disabled) return;
+    save.disabled = true;
+    warning.textContent = "";
+    try {
+      const values = Object.fromEntries(
+        Object.entries(inputs).map(([k, i]) => [
+          k,
+          i.type === "file" ? i.files[0] : i.value,
+        ]),
+      );
+      await submit(values, () => d.isConnected);
+      d.close();
+    } catch (e) {
+      warning.textContent = message(e);
+    } finally {
+      save.disabled = false;
+    }
+  };
+  d.append(el("h2", "", title), f);
+  document.body.append(d);
+  d.onclose = () => d.remove();
+  d.showModal();
+}
+export function createVault(session) {
+  const root = by("pv-body");
+  let resultsFor,
+    matched,
+    searchTimer,
+    lastDaily = 0;
+  let handle,
+    fingerprint,
+    saving = false;
+  let tab = "messages",
+    owner,
+    team,
+    state,
+    worker,
+    serial = 0,
+    filter = "",
+    query = "",
+    selected,
+    report,
+    sort = "title",
+    order = 1,
+    idle,
+    reading,
+    epoch = 0;
+  const pending = new Map(),
+    icons = new Map();
+  let iconMode = "auto",
+    requests = new AbortController();
+  try {
+    iconMode = localStorage.getItem("pv-icons") || "auto";
+  } catch {}
+  function lock() {
+    handle = fingerprint = null;
+    saving = false;
+    epoch++;
+    clearTimeout(idle);
+    clearTimeout(searchTimer);
+    resultsFor = matched = null;
+    lastDaily = 0;
+    worker?.terminate();
+    worker = state = report = selected = reading = null;
+    for (const p of pending.values()) p.reject(new Problem("Vault locked."));
+    pending.clear();
+    query = filter = "";
+    requests.abort();
+    requests = new AbortController();
+    icons.clear();
+    document.querySelectorAll(".pv-dialog").forEach((d) => {
+      d.close();
+      d.remove();
+    });
+    note("");
+    render();
+  }
+  function activity() {
+    clearTimeout(idle);
+    if (worker) idle = setTimeout(session.lock, 300000);
+  }
+  for (const event of ["pointerdown", "keydown", "input", "wheel"])
+    document.addEventListener(event, activity, { passive: true });
+  function start() {
+    lock();
+    worker = new Worker(new URL("./vault-worker.js", import.meta.url), {
+      type: "module",
+    });
+    worker.onmessage = ({ data }) => {
+      const p = pending.get(data.id);
+      if (!p) return;
+      pending.delete(data.id);
+      if (data.error) p.reject(new Problem(data.error));
+      else p.resolve(data.result);
+    };
+    worker.onerror = () => {
+      lock();
+      note("Vault engine unavailable. Reload this page.", true);
+    };
+    activity();
+    note("Opening vault…");
+  }
+  function call(op, args = {}) {
+    if (!worker) throw new Problem("Unlock your vault first.");
+    const ticket = ++serial;
+    return new Promise((resolve, reject) => {
+      pending.set(ticket, { resolve, reject });
+      worker.postMessage({ ...args, op, ticket });
+    });
+  }
+  function show(s) {
+    state = s;
+    report = null;
+    resultsFor = matched = null;
+    render();
+    note(
+      s.managed
+        ? "Synced with Papamo"
+        : handle
+          ? "Local file · Changes save to the open database."
+          : "Local file · Changes download as encrypted copies.",
+    );
+  }
+  async function unlock(subject, entropy, sms) {
+    if (!subject || team || subject !== owner) return;
+    start();
+    const token = epoch;
+    try {
+      show(await call("unlock", { owner, entropy, sms }));
+      void daily().catch(failure);
+    } catch (e) {
+      if (token === epoch) {
+        lock();
+        failure(e);
+      }
+    } finally {
+      entropy.fill(0);
+    }
+  }
+  function account(subject, shared) {
+    if (owner !== subject || team !== shared) {
+      owner = subject;
+      team = shared;
+      lock();
+    }
+  }
+  function switchTo(next) {
+    tab = next;
+    query = filter = "";
+    selected = null;
+    by("foot").hidden = by("workspace").hidden = next !== "messages";
+    by("pv-message").hidden = root.hidden = next === "messages";
+    for (const b of document.querySelectorAll("#pv-tabs button"))
+      b.setAttribute("aria-pressed", String(b.dataset.tab === next));
+    render();
+  }
+  for (const b of document.querySelectorAll("#pv-tabs button"))
+    b.onclick = () => switchTo(b.dataset.tab);
+  by("pv-lock").onclick = session.lock;
+  async function openFile() {
+    if (!window.showOpenFilePicker) return local("Open");
+    const token = epoch;
+    try {
+      const [picked] = await window.showOpenFilePicker({
+        types: [
+          {
+            description: "KeePass database",
+            accept: { "application/octet-stream": [".kdbx"] },
+          },
+        ],
+      });
+      const writable =
+        (await picked.requestPermission({ mode: "readwrite" })) === "granted";
+      const file = await picked.getFile();
+      if (token === epoch) local("Open", file, writable ? picked : null);
+    } catch (e) {
+      if (e.name !== "AbortError" && token === epoch) local("Open");
+    }
+  }
+  const hash = async (data) =>
+    new Uint8Array(await crypto.subtle.digest("SHA-256", data));
+  async function persist(data) {
+    if (!handle) return download(data, state.source);
+    const token = epoch,
+      file = handle;
+    let stream;
+    try {
+      stream = await file.createWritable({ mode: "exclusive" });
+      const current = await hash(await bytes(await file.getFile()));
+      if (token !== epoch) {
+        await stream.abort();
+        return;
+      }
+      if (!current.every((b, i) => b === fingerprint[i]))
+        throw new Problem("File changed.");
+      const next = await hash(data);
+      await stream.write(data);
+      if (token !== epoch) {
+        await stream.abort();
+        return;
+      }
+      await stream.close();
+      fingerprint = next;
+    } catch {
+      await stream?.abort().catch(() => {});
+      if (token !== epoch) return;
+      handle = null;
+      download(data, "Edited-" + state.source);
+      note(
+        "The original file changed or could not be saved. Your edits downloaded separately. Reopen the latest file before continuing.",
+        true,
+      );
+    }
+  }
+  function local(mode, file, picked) {
+    const open = ["Open", "Merge"].includes(mode),
+      rotate = mode === "Change password";
+    const fields = [];
+    if (open && !file)
+      fields.push(["file", "Database (.kdbx)", "file", "", true]);
+    if (rotate) fields.push(["current", "Current password", "password"]);
+    fields.push([
+      "password",
+      open ? "Master password" : "New master password",
+      open ? "password" : "generate",
+      "",
+      !open,
+    ]);
+    if (!open)
+      fields.push(["repeat", "Confirm password", "password", "", true]);
+    if (!rotate) fields.push(["key", "Optional key file", "file"]);
+    form(mode + (rotate ? "" : " database"), mode, fields, async (v, live) => {
+      if (!open && v.password !== v.repeat)
+        throw new Problem("Passwords do not match.");
+      const chosen = file || v.file;
+      const args = {
+        bytes: await bytes(chosen),
+        keyfile: await bytes(v.key, 16),
+        password: v.password,
+        name: chosen?.name || "Personal.kdbx",
+      };
+      const initial = picked ? await hash(args.bytes) : null;
+      if (!live()) return;
+      if (v.key && !args.keyfile.length)
+        throw new Problem("The selected key file is empty.");
+      if (mode === "Merge") return change({ op: "merge" }, args);
+      if (mode === "Export")
+        return download(await call("export", args), "Vault.kdbx");
+      if (rotate)
+        return persist(await call("rotate", { ...args, current: v.current }));
+      start();
+      const token = epoch;
+      try {
+        const result = await call("local", args);
+        handle = picked;
+        fingerprint = initial;
+        show(result.state);
+        if (result.download) download(result.download, state.source);
+      } catch (e) {
+        if (token === epoch) {
+          lock();
+          failure(e);
+        }
+      }
+    });
+  }
+  async function change(command, args = {}) {
+    if (saving) throw new Problem("Wait for the previous save to finish.");
+    const token = epoch;
+    saving = true;
+    try {
+      note("Saving…");
+      const r = await call("change", { command, ...args });
+
+      selected = r.selected || selected;
+      if (command.op === "save" || command.op === "restore")
+        filter = query = "";
+      show(r.state);
+      if (r.download) await persist(r.download);
+    } finally {
+      if (token === epoch) saving = false;
+    }
+  }
+  async function newKit() {
+    const token = epoch;
+    const probe = (action) =>
+      fetch("/api/vault", {
+        method: "POST",
+        cache: "no-store",
+        redirect: "error",
+        headers: { "x-vault-action": action, "x-pvault-subject": owner },
+        signal: requests.signal,
+      });
+    const [backup, auths] = await Promise.all([probe("read"), probe("codes")]);
+    if (
+      backup.status !== 204 ||
+      backup.headers.get("etag") !== '"0"' ||
+      backup.headers.get("x-pvault-subject") !== owner ||
+      !auths.ok ||
+      (await auths.json()).revision !== 0
+    )
+      throw new Problem(
+        "Could not verify an empty account. Use your existing 24-word kit or check the connection.",
+      );
+    const { recoveryWords, recoveryPdf } = await import("./recovery-kit.js");
+    if (epoch !== token || !session.canCreate()) return;
+    const raw = crypto.getRandomValues(new Uint8Array(32));
+    const hex = Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join(
+      "",
+    );
+    raw.fill(0);
+    const words = recoveryWords(hex).join(" ");
+    const pdf = await recoveryPdf(hex, by("account-name").textContent);
+    if (epoch !== token) return;
+    const d = el("dialog", "pv-dialog");
+    d.setAttribute("aria-label", "New recovery kit");
+    const proceed = button(
+      "I saved my kit",
+      async () => {
+        d.close();
+        await session.unlock(words);
+      },
+      "primary",
+    );
+    proceed.disabled = true;
+    d.append(
+      el("h2", "", "Save your recovery kit"),
+      el(
+        "p",
+        "",
+        "Only you can recover this vault. Store the PDF somewhere safe. A new kit cannot open existing backups.",
+      ),
+      row(
+        button("Download PDF", () => {
+          download(pdf, "pVault-Recovery-Kit.pdf");
+          proceed.disabled = false;
+        }),
+        proceed,
+        button("Cancel", () => d.close()),
+      ),
+    );
+    d.onclose = () => d.remove();
+    document.body.append(d);
+    d.showModal();
+  }
+  function locked() {
+    const box = el(
+      "div",
+      "pv-empty",
+      el("h2", "", team ? "Personal vault" : "Unlock pVault"),
+      el(
+        "p",
+        "",
+        team
+          ? "Switch to your own inbox in Settings to use your Papamo vault."
+          : "Use your 24 recovery words to open passwords, authenticators and messages together.",
+      ),
+    );
+    if (!team) {
+      const input = el("input");
+      input.type = "password";
+      input.autocomplete = "off";
+      input.required = true;
+      input.placeholder = "24 recovery words";
+      input.setAttribute("aria-label", input.placeholder);
+      const submit = el("button", "primary", "Unlock");
+      submit.disabled = !owner;
+      const f = el("form", "pv-actions", input, submit);
+      f.onsubmit = async (e) => {
+        e.preventDefault();
+        submit.disabled = true;
+        try {
+          await session.unlock(input.value);
+        } catch {
+          note("Check your 24 words and account.", true);
+        } finally {
+          submit.disabled = false;
+        }
+      };
+      box.append(
+        f,
+        row(button("Use recovery PDF", () => by("kit-file").click())),
+      );
+      if (owner && session.canCreate())
+        box.append(row(button("Create a 24-word kit", newKit)));
+    }
+    box.append(
+      el(
+        "p",
+        "",
+        "Or work with a local KeePass database. Allow file access to save in place. Otherwise, edits download as encrypted copies.",
+      ),
+      row(
+        button("Open KDBX", openFile),
+        button("New KDBX", () => local("Create")),
+      ),
+    );
+    root.append(box);
+  }
+  const folders = () => state.groups.filter((g) => !g.trash);
+  function edit(e = {}, requireOtp = false) {
+    const fields = [
+      ["title", "Title", "text", e.title, true],
+      ["user", "Username", "text", e.user],
+      [
+        "password",
+        e.id ? "New password (blank keeps current)" : "Password",
+        "generate",
+      ],
+      ["url", "Website", "text", e.url],
+    ];
+    if (!e.id)
+      fields.push([
+        "folder",
+        "Group",
+        folders(),
+        folders().find((g) => g.id === filter)?.id,
+      ]);
+    fields.push(
+      ["tags", "Tags", "text", e.tags?.join(", ")],
+      ["expiry", "Expires", "date", e.expiry?.slice(0, 10)],
+      [
+        "otp",
+        e.otp ? "Replace authenticator (optional)" : "Authenticator setup link",
+        "password",
+        "",
+        requireOtp,
+      ],
+      ["notes", "Notes", "notes", e.notes],
+    );
+    form(e.id ? "Edit login" : "New login", "Save", fields, (v) =>
+      change({ op: "save", id: e.id, ...v }),
+    );
+  }
+  function auth(a) {
+    if (!state.managed || a?.kind === "KDBX")
+      return edit(
+        state.entries.find((e) => e.id === a?.id),
+        true,
+      );
+    form(
+      a ? "Replace authenticator" : "Add authenticator",
+      "Save",
+      [["uri", "Time-based setup link (otpauth://)", "password", "", true]],
+      async ({ uri }) => show(await call("auth", { uri, id: a?.id })),
+    );
+  }
+  function move(id, group = false) {
+    form(
+      "Move to group",
+      "Move",
+      [
+        [
+          "target",
+          "Destination",
+          folders().filter((g) => g.id !== id),
+          "",
+          true,
+        ],
+      ],
+      (v) => change({ op: "move", group, id, ...v }),
+    );
+  }
+  function remove(e, group = false) {
+    const op = e.trash || !state.binEnabled ? "purge" : "trash";
+    if (
+      confirm(
+        op === "purge"
+          ? "Delete permanently, including any contents?"
+          : "Move to the recycle bin?",
+      )
+    ) {
+      filter = "";
+      return change({ op, id: e.id, group });
+    }
+  }
+  function groupForm(g, create = false) {
+    form(
+      create ? "New group" : "Rename group",
+      "Save",
+      [["name", "Name", "text", create ? "" : g.name, true]],
+      (v) =>
+        change({
+          op: create ? "create" : "rename",
+          group: true,
+          id: g.id,
+          ...v,
+        }),
+    );
+  }
+  function setIcons(mode) {
+    iconMode = mode;
+    try {
+      localStorage.setItem("pv-icons", mode);
+    } catch {}
+    if (mode === "off") {
+      requests.abort();
+      requests = new AbortController();
+      icons.clear();
+    }
+    render();
+  }
+  function mark(e) {
+    const box = el("span", "pv-mark", e.title.slice(0, 1).toUpperCase());
+    if (!e.url || iconMode === "off") return box;
+    let host;
+    try {
+      const url = new URL(e.url.includes("://") ? e.url : "https://" + e.url);
+      if (
+        !["http:", "https:"].includes(url.protocol) ||
+        !url.hostname.includes(".") ||
+        url.username ||
+        url.password
+      )
+        return box;
+      host = url.hostname;
+    } catch {
+      return box;
+    }
+    if (!icons.has(host))
+      icons.set(
+        host,
+        fetch("/api/vault", {
+          method: "POST",
+          headers: { "x-vault-action": "icon" },
+          body: host,
+          signal: requests.signal,
+          redirect: "error",
+          referrerPolicy: "no-referrer",
+        })
+          .then((r) =>
+            r.ok && r.headers.get("content-type") === "image/png"
+              ? r.blob()
+              : null,
+          )
+          .catch(() => null),
+      );
+    icons.get(host).then((blob) => {
+      if (!blob || !box.isConnected) return;
+      const img = el("img");
+      img.alt = "";
+      img.src = URL.createObjectURL(blob);
+      img.onload = img.onerror = () => URL.revokeObjectURL(img.src);
+      box.replaceChildren(img);
+    });
+    return box;
+  }
+  function details(e) {
+    const id = e.id,
+      dl = el("dl"),
+      actions = row(),
+      panel = el(
+        "section",
+        "pv-detail",
+        el("div", "pv-heading", el("h2", "", e.title), actions),
+        dl,
+      );
+    const line = (name, ...vs) =>
+      dl.append(el("dt", "", name), el("dd", "", ...vs));
+    if (e.trash) {
+      actions.append(
+        button("Restore", () => change({ op: "restore", id })),
+        button("Delete permanently", () => remove(e), "pv-danger"),
+      );
+      return panel;
+    }
+    const secret = (key) => call("secret", { id, key });
+    const field = (key, value) => change({ op: "field", id, key, value });
+    const protect = (key) => {
+      const mask = el("span", "", "••••••••");
+      const reveal = button("Show", async () => {
+        if (reveal.textContent === "Show") {
+          mask.textContent = await secret(key);
+          reveal.textContent = "Hide";
+          setTimeout(() => {
+            mask.textContent = "••••••••";
+            reveal.textContent = "Show";
+          }, 15000);
+        } else {
+          mask.textContent = "••••••••";
+          reveal.textContent = "Show";
+        }
+      });
+      return row(
+        mask,
+        reveal,
+        button("Copy", async () => copy(await secret(key))),
+      );
+    };
+    actions.append(
+      button("Edit", () => edit(e), "primary"),
+      button("Copy password", async () => copy(await secret("Password"))),
+      button("Move", () => move(id)),
+      button("Duplicate", () => change({ op: "duplicate", id })),
+      button("Delete", () => remove(e), "pv-danger"),
+    );
+    if (e.user)
+      line(
+        "Username",
+        row(
+          e.user,
+          button("Copy", () => copy(e.user)),
+        ),
+      );
+    line("Password", protect("Password"));
+    if (e.url)
+      line(
+        "Website",
+        row(
+          e.url,
+          button("Copy", () => copy(e.url)),
+        ),
+      );
+    if (e.otp)
+      line(
+        "Authenticator",
+        row(
+          button("View codes", () => switchTo("authenticators")),
+          button(
+            "Remove",
+            () => confirm("Remove this authenticator?") && field("otp", null),
+          ),
+        ),
+      );
+    if (e.tags.length) line("Tags", e.tags.join(", "));
+    if (e.expiry) line("Expires", e.expiry.slice(0, 10));
+    if (e.notes) line("Notes", e.notes);
+    for (const key of e.fields) {
+      const r = protect(key);
+      r.append(
+        button(
+          "Remove",
+          () => confirm("Remove this field?") && field(key, null),
+        ),
+      );
+      line(key, r);
+    }
+    e.attachments.forEach((a, index) =>
+      line(
+        "File",
+        row(
+          button(a.name + " (" + a.size + " B)", async () =>
+            download(await call("attachment", { id, index }), a.name),
+          ),
+          button(
+            "Remove",
+            () =>
+              confirm("Remove this file?") &&
+              change({ op: "detach", id, index }),
+          ),
+        ),
+      ),
+    );
+    line(
+      "Add",
+      row(
+        button("Protected field", () =>
+          form(
+            "Protected field",
+            "Save",
+            [
+              ["key", "Field name", "text", "", true],
+              ["value", "Value", "password", "", true],
+            ],
+            (v) => {
+              if (v.key.trim().toLowerCase() === "otp")
+                throw new Problem("Use Edit to set up an authenticator.");
+              if (!e.fields.includes(v.key) || confirm("Replace this field?"))
+                return field(v.key, v.value);
+            },
+          ),
+        ),
+        button("Attach file", () =>
+          form(
+            "Attach up to 10 MiB",
+            "Attach",
+            [["file", "File", "file", "", true]],
+            async ({ file }, live) => {
+              const data = await bytes(file, 10);
+              if (live())
+                await change(
+                  { op: "attach", id, name: file.name },
+                  { bytes: data },
+                );
+            },
+          ),
+        ),
+      ),
+    );
+    if (e.history.length) {
+      const h = el(
+        "details",
+        "",
+        el("summary", "", e.history.length + " previous versions"),
+      );
+      e.history.forEach((v, index) =>
+        h.append(
+          row(
+            el(
+              "details",
+              "",
+              el("summary", "", v.title + " · " + v.date),
+              el(
+                "p",
+                "",
+                [
+                  v.user,
+                  v.url,
+                  v.files + " attachments",
+                  v.fields + " fields",
+                ].join(" · "),
+              ),
+            ),
+            button(
+              "Restore",
+              () =>
+                confirm("Restore this version?") &&
+                change({ op: "version", id, index }),
+            ),
+          ),
+        ),
+      );
+      line("History", h);
+    }
+    return panel;
+  }
+  function matches(s) {
+    return s.toLowerCase().includes(query.toLowerCase());
+  }
+  function passwords() {
+    const sidebar = el("div", "pv-sidebar"),
+      entries = state.entries;
+    const active = entries.filter((e) => !e.trash),
+      expired = active.filter(
+        (e) => e.expiry && Date.parse(e.expiry) <= Date.now(),
+      );
+    let items = active;
+    function option(key, label, list) {
+      const b = button(label, () => {
+        filter = key;
+        selected = null;
+        render();
+      });
+      b.append(el("span", "", String(list.length)));
+      b.setAttribute("aria-pressed", String(key === filter));
+      sidebar.append(b);
+      if (filter === key) items = list;
+    }
+    option("", "All logins", active);
+    option("expired", "Expired", expired);
+    if (report)
+      for (const [key, label] of [
+        ["weak", "Weak"],
+        ["reused", "Reused"],
+        ["exposed", "Exposed"],
+      ]) {
+        if (report[key])
+          option(
+            key,
+            label,
+            active.filter((e) => report[key].includes(e.id)),
+          );
+      }
+    sidebar.append(el("h3", "", "Groups"));
+    for (const g of state.groups) {
+      option(
+        g.id,
+        "　".repeat(Math.min(g.depth, 6)) + (g.bin ? "Recycle bin" : g.name),
+        entries.filter((e) => (g.bin ? e.trash : e.folder === g.id)),
+      );
+    }
+    const group = state.groups.find((g) => g.id === filter);
+    if (!group?.trash)
+      sidebar.append(
+        button("+ New group", () => groupForm(group || folders()[0], true)),
+      );
+    if (group && !group.bin) {
+      if (group.trash)
+        sidebar.append(
+          button("Restore group", () =>
+            change({ op: "restore", id: group.id, group: true }),
+          ),
+        );
+      else sidebar.append(button("Rename", () => groupForm(group)));
+      if (group.depth) {
+        if (!group.trash)
+          sidebar.append(button("Move group", () => move(group.id, true)));
+        sidebar.append(button("Delete group", () => remove(group, true)));
+      }
+    }
+    items = items
+      .filter((e) => !query || (resultsFor === query && matched?.has(e.id)))
+      .sort((a, b) => order * a[sort].localeCompare(b[sort]));
+    const content = el("div", "pv-content"),
+      grid = el("div", "pv-grid", sidebar, content);
+    if (!items.length) {
+      content.append(
+        el(
+          "div",
+          "pv-empty",
+          el(
+            "h2",
+            "",
+            query || filter ? "No matching logins" : "No logins yet",
+          ),
+          el(
+            "p",
+            "",
+            query || filter
+              ? "Try another group or search."
+              : "Add a login or merge an existing KeePass database.",
+          ),
+          row(
+            button("New login", () => edit(), "primary"),
+            button("Merge KDBX", () => local("Merge")),
+          ),
+        ),
+      );
+      return grid;
+    }
+    const head = el("tr"),
+      body = el("tbody"),
+      list = el(
+        "div",
+        "pv-list",
+        el("table", "pv-table", el("thead", "", head), body),
+      );
+    content.append(list);
+    for (const [key, title] of [
+      ["title", "Title"],
+      ["user", "Username"],
+      ["url", "Website"],
+      ["notes", "Notes"],
+    ]) {
+      head.append(
+        el(
+          "th",
+          "",
+          button(
+            title + (sort === key ? (order === 1 ? " ↑" : " ↓") : ""),
+            () => {
+              order = sort === key ? -order : 1;
+              sort = key;
+              render();
+            },
+          ),
+        ),
+      );
+    }
+    function select(e, tr) {
+      selected = e.id;
+      body
+        .querySelector("[aria-selected=true]")
+        ?.setAttribute("aria-selected", "false");
+      tr.setAttribute("aria-selected", "true");
+      content.querySelector(".pv-detail")?.remove();
+      content.append(details(e));
+    }
+    for (const e of items) {
+      const name = button(
+        "",
+        () => {
+          if (selected === e.id && !e.trash) edit(e);
+          else select(e, tr);
+        },
+        "pv-brand",
+      );
+      name.append(mark(e), el("span", "", e.title || "Untitled"));
+      const tr = el(
+        "tr",
+        "",
+        el("td", "", name),
+        ...[e.user, e.url, e.notes].map((v) => el("td", "", v)),
+      );
+      tr.onclick = (event) => {
+        if (!event.target.closest("button")) select(e, tr);
+      };
+      tr.ondblclick = () => {
+        if (!e.trash && !document.querySelector(".pv-dialog")) edit(e);
+      };
+      body.append(tr);
+      if (e.id === selected) select(e, tr);
+    }
+    if (!content.querySelector(".pv-detail")) select(items[0], body.firstChild);
+    return grid;
+  }
+  function authenticators() {
+    const grid = el("div", "pv-codes");
+    for (const a of state.accounts.filter((a) => matches(a.name))) {
+      const output = el("output", "", "…"),
+        left = el("small", "pv-remaining"),
+        bar = el("progress");
+      bar.max = a.period;
+      bar.value = 0;
+      const controls = row(
+        button("Copy code", async () => {
+          const code = (await call("codes")).find(
+            (c) => c.id === a.id && c.kind === a.kind,
+          );
+          if (code && code.expires > Date.now()) await copy(code.code);
+        }),
+        button("Replace", () => auth(a)),
+      );
+      if (a.kind === "pAutofill")
+        controls.append(
+          button("Copy to login", () =>
+            form(
+              "Copy authenticator to login",
+              "Copy",
+              [
+                [
+                  "id",
+                  "Login",
+                  state.entries.filter((e) => !e.trash),
+                  "",
+                  true,
+                ],
+              ],
+              ({ id }) => {
+                if (
+                  !state.entries.find((e) => e.id === id)?.otp ||
+                  confirm("Replace the existing authenticator?")
+                )
+                  return change({ op: "link", account: a.id, id });
+              },
+            ),
+          ),
+        );
+      controls.append(
+        button(
+          "Remove",
+          async () => {
+            if (!confirm("Remove this authenticator?")) return;
+            if (a.kind === "KDBX")
+              await change({ op: "field", id: a.id, key: "otp", value: null });
+            else show(await call("auth", { id: a.id, remove: true }));
+          },
+          "pv-danger",
+        ),
+      );
+      const card = el(
+        "article",
+        "pv-code",
+        el(
+          "div",
+          "pv-heading",
+          el("strong", "", a.name),
+          el("small", "", a.kind),
+        ),
+        el("div", "pv-heading", output, left),
+        bar,
+        controls,
+      );
+      card.dataset.key = a.kind + a.id;
+      grid.append(card);
+    }
+    if (!grid.childElementCount)
+      grid.append(
+        el(
+          "div",
+          "pv-empty",
+          el("h2", "", query ? "No results" : "No authenticators yet"),
+          el(
+            "p",
+            "",
+            "Add a time-based setup link to see rotating codes here.",
+          ),
+        ),
+      );
+    if (state.skipped)
+      grid.append(
+        el(
+          "p",
+          "",
+          state.skipped + " unsupported setup links could not be displayed.",
+        ),
+      );
+    return grid;
+  }
+  async function tick() {
+    if (tab !== "authenticators" || !state || document.hidden) return;
+    for (const card of root.querySelectorAll(".pv-code")) {
+      if (Number(card.dataset.expires) <= Date.now()) {
+        card.querySelector("output").textContent = "…";
+        card.querySelector("progress").value = 0;
+        card.querySelector(".pv-remaining").textContent = "";
+      }
+    }
+    if (reading) return;
+    const token = (reading = worker);
+    try {
+      const snapshot = state;
+      const codes = await call("codes");
+      if (token !== worker || snapshot !== state || document.hidden) return;
+      for (const card of root.querySelectorAll(".pv-code")) {
+        const c = codes.find((x) => x.kind + x.id === card.dataset.key);
+        if (!c) continue;
+        const remaining = Math.max(
+          0,
+          Math.ceil((c.expires - Date.now()) / 1000),
+        );
+        card.dataset.expires = String(c.expires);
+        card.querySelector("output").textContent = remaining ? c.code : "…";
+        card.querySelector("progress").value = remaining;
+        card.querySelector(".pv-remaining")?.replaceChildren(remaining + "s");
+      }
+    } catch (e) {
+      if (token === worker) failure(e);
+    } finally {
+      if (reading === token) reading = null;
+    }
+  }
+  setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden)
+      root.querySelectorAll("output").forEach((o) => (o.textContent = "…"));
+    else void tick();
+  });
+  async function history(record) {
+    const slot = "pv-health-" + owner;
+    const data = await call("history", {
+      payload: localStorage.getItem(slot),
+      record,
+    });
+    if (record) localStorage.setItem(slot, data);
+    return data;
+  }
+  async function daily() {
+    if (!state?.managed || document.hidden || Date.now() - lastDaily < 86400000)
+      return;
+    const info = await history();
+    if (!info.daily || Date.now() - (info.scans[0]?.date || 0) < 86400000)
+      return;
+    lastDaily = Date.now();
+    await health(true, true);
+  }
+  setInterval(() => {
+    if (!pending.size && !document.querySelector(".pv-dialog"))
+      void daily().catch(failure);
+  }, 3600000);
+  async function healthHistory() {
+    const info = await history();
+    const d = el("dialog", "pv-dialog", el("h2", "", "Password health"));
+    d.setAttribute("aria-label", "Password health");
+    d.append(
+      el(
+        "p",
+        "",
+        "Breach checks send five-character hash prefixes to Have I Been Pwned. Up to 30 summaries are encrypted on this browser. Daily checks run only while unlocked.",
+      ),
+    );
+    const toggle = button(
+      info.daily ? "Disable daily checks" : "Enable daily checks",
+      async () => {
+        await history({ daily: !info.daily });
+        d.close();
+        lastDaily = 0;
+        if (!info.daily) await daily();
+      },
+    );
+    d.append(
+      row(
+        toggle,
+        button("Close", () => d.close()),
+      ),
+    );
+    for (const r of info.scans)
+      d.append(
+        el(
+          "small",
+          "",
+          new Date(r.date).toLocaleString() +
+            " · " +
+            r.weak +
+            " weak · " +
+            r.reused +
+            " reused · " +
+            r.exposed +
+            " exposed",
+        ),
+      );
+    d.onclose = () => d.remove();
+    document.body.append(d);
+    d.showModal();
+  }
+  async function health(online, automatic = false) {
+    if (
+      online &&
+      !automatic &&
+      !confirm(
+        "Check all passwords with Have I Been Pwned? Your browser sends the first five characters of each SHA-1 hash and compares padded results locally.",
+      )
+    )
+      return;
+    note("Checking passwords…");
+    const result = await call("health", { online });
+    if (online && state.managed)
+      await history({
+        date: Date.now(),
+        weak: result.weak.length,
+        reused: result.reused.length,
+        exposed: result.exposed.length,
+      });
+    if (automatic) {
+      note("Daily check complete · " + result.exposed.length + " exposed.");
+      return;
+    }
+    report = result;
+    if (!online) delete report.exposed;
+    filter = online ? "exposed" : "weak";
+    query = "";
+    render();
+    note("Check complete. Choose a result in the sidebar.");
+  }
+  async function sync() {
+    if (saving || document.querySelector(".pv-dialog") || pending.size) return;
+    root.inert = true;
+    try {
+      const next = await call("sync");
+      if (next) show(next);
+    } finally {
+      root.inert = false;
+    }
+  }
+  window.addEventListener("focus", () => {
+    if (state?.managed && tab !== "messages" && !document.hidden && !report)
+      sync().catch(failure);
+  });
+  function render() {
+    root.replaceChildren();
+    if (tab === "messages") return;
+    if (!state) return locked();
+    const authTab = tab === "authenticators";
+    const search = el("input");
+    search.type = "search";
+    search.value = query;
+    search.placeholder = authTab ? "Search authenticators" : "Search logins";
+    search.setAttribute("aria-label", search.placeholder);
+    const controls = row(
+      button(
+        authTab ? "+ Add authenticator" : "+ New login",
+        () => (authTab ? auth() : edit()),
+        "primary",
+      ),
+    );
+    if (state.managed) controls.append(button("Sync", sync));
+    const options = el("select");
+    options.setAttribute("aria-label", "Vault tools");
+    options.add(new Option("Tools", ""));
+    const actions = new Map();
+    function tool(label, fn) {
+      actions.set(label, fn);
+      options.add(new Option(label, label));
+    }
+    if (!authTab) {
+      tool("Check weak and reused passwords", () => health(false));
+      tool("Check exposed passwords", () => health(true));
+      if (state.managed) tool("Check history and daily checks", healthHistory);
+      tool(
+        iconMode === "off" ? "Enable site icons" : "Disable site icons",
+        () => setIcons(iconMode === "off" ? "on" : "off"),
+      );
+    }
+    tool("Export KDBX", () => local("Export"));
+    tool("Merge KDBX", () => local("Merge"));
+    if (!state.managed)
+      tool("Change master password", () => local("Change password"));
+    tool("Open another vault in a new tab", () =>
+      window.open(
+        location.pathname + "#passwords",
+        "_blank",
+        "noopener,noreferrer",
+      ),
+    );
+    tool("Close database", session.lock);
+    options.onchange = () => {
+      const fn = actions.get(options.value);
+      options.value = "";
+      if (fn) Promise.resolve().then(fn).catch(failure);
+    };
+    controls.append(options);
+    root.append(
+      el("div", "pv-tools", el("h2", "", state.source), search, controls),
+    );
+    if (!authTab && iconMode === "auto")
+      root.append(
+        el(
+          "div",
+          "pv-banner",
+          el(
+            "span",
+            "",
+            "Site icons load automatically through Papamo using website hostnames.",
+          ),
+          button("Use initials", () => setIcons("off")),
+          button("Dismiss", () => setIcons("on")),
+        ),
+      );
+    function results() {
+      return authTab ? authenticators() : passwords();
+    }
+    root.append(results());
+    void tick();
+    search.autocomplete = "off";
+    search.spellcheck = false;
+    search.maxLength = 1024;
+    if (!authTab)
+      search.title =
+        "Search by title, user, URL, tag, group, notes, attr, attach, is or pw. Use quotes for phrases.";
+    async function updateSearch() {
+      const term = search.value;
+      if (!search.isConnected) return;
+      if (!authTab && term) {
+        const ids = await call("search", { query: term.trim().toLowerCase() });
+        if (!search.isConnected || term !== search.value) return;
+        resultsFor = term;
+        matched = new Set(ids);
+      }
+      query = term;
+      root.lastChild.replaceWith(results());
+      void tick();
+    }
+    search.oninput = () => {
+      clearTimeout(searchTimer);
+      searchTimer = setTimeout(() => updateSearch().catch(failure), 120);
+    };
+    if (!authTab && query && resultsFor !== query)
+      void updateSearch().catch(failure);
+  }
+  if (location.hash === "#passwords") switchTo("passwords");
+  return { account, unlock, lock };
+}

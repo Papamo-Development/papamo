@@ -1,3 +1,4 @@
+import { createVault } from "./vault.js";
 import { remember, recall, forget } from "./device-key.js";
 import { renderSVG } from "./qr.js";
 function smsKeyBytes(raw) {
@@ -65,6 +66,25 @@ document.body.dataset.pane = "detail";
 let activeInbox = null;
 try { activeInbox = Number(localStorage.getItem("psms-inbox")) || null; } catch {}
 const vault = () => subject + (activeInbox ? ":inbox:" + activeInbox : "");
+const pv = createVault({
+  canCreate: () => total === 0 && !sessionRecovery && !activeInbox,
+  async unlock(words) {
+    const ticket = generation;
+    const {restoreKey, vaultEntropy} = await import("./recovery-kit.js");
+    const entropy = vaultEntropy(words);
+    if (!entropy || !subject || activeInbox) throw Error("Use your personal 24-word recovery phrase.");
+    const raw = await restoreKey(words);
+    if (ticket !== generation) return;
+    await unlockArchive(raw, false, entropy);
+    if (!key) throw Error("Check your recovery phrase and account.");
+  },
+  lock() {
+    autoRestore = false;
+    if (subject) void forget(vault()).catch(() => {});
+    lock();
+    clearFiles();
+  }
+});
 const ownOnly = /^(team|admin-)/;
 async function request(action, data = {}, deviceKey = sessionRecovery) {
   if (activeInbox && !ownOnly.test(action)) data = { ...data, inbox: activeInbox };
@@ -196,7 +216,7 @@ function drawThread(focus = false) {
   const waiting = pending.some((r) => r.to === targetOf(selected) && r.status !== "sent");
   $("thread").hidden = !rows.length && !draft && !waiting;
   $("new-message").hidden = !key;
-  const firstRun = total === 0 && !records.length && !restoringEmpty;
+  const firstRun = total === 0 && !records.length && !restoringEmpty && !key;
   $("first-run").hidden = !firstRun;
   $("locked").hidden = !!key || firstRun || total === null;
   $("lock").hidden = !key;
@@ -472,7 +492,7 @@ function laterTime(choice) {
   const at = new Date();
   if (choice === "hour") return Math.floor(at.getTime() / 1000) + 3600;
   if (choice === "tonight") at.setHours(at.getHours() >= 20 ? 44 : 20, 0, 0, 0);
-  if (choice === "morning") at.setDate(at.getDate() + 1), at.setHours(9, 0, 0, 0);
+  if (choice === "morning") { at.setDate(at.getDate() + 1); at.setHours(9, 0, 0, 0); }
   return Math.floor(at.getTime() / 1000);
 }
 for (const b of document.querySelectorAll("[data-later]"))
@@ -986,6 +1006,7 @@ async function load(append = false, quiet = false) {
     records = [...unique.values()];
     next = data.next_offset;
     total = data.used;
+    pv.account(subject, activeInbox);
     $("older").hidden = next === null;
     $("usage").textContent =
       data.limit === null
@@ -1032,6 +1053,7 @@ async function load(append = false, quiet = false) {
   }
 }
 function lock() {
+  pv.lock();
   generation++;
   cards = new Map();
   closeCard();
@@ -1060,17 +1082,21 @@ function lock() {
 $("unlock").onsubmit = async (e) => {
   e.preventDefault();
   try {
-    const {restoreKey} = await import("./recovery-kit.js");
-    await unlockArchive(await restoreKey($("key").value), $("trust-unlock").checked);
+    const ticket = generation;
+    const {restoreKey, vaultEntropy} = await import("./recovery-kit.js");
+    const words = $("key").value;
+    const raw = await restoreKey(words);
+    if (ticket === generation) await unlockArchive(raw, $("trust-unlock").checked, vaultEntropy(words));
   } catch (error) { unlockFailed(error.message); }
 };
 // A wrong key must be obvious where the person is looking, not only in the footer status.
 function unlockFailed(text) {
   note(text);
+  if (!$("pv-body").hidden) { $("pv-message").textContent = text; $("pv-message").dataset.error = "true"; }
   $("unlock-error").textContent = text;
   $("unlock-error").hidden = false;
 }
-async function unlockArchive(raw, persist) {
+async function unlockArchive(raw, persist, entropy = null) {
   $("unlock-error").hidden = true;
   if (raw.length !== 32 && !/^[0-9a-f]{64}$/.test(raw)) {
     unlockFailed("Enter your recovery kit or device key.");
@@ -1092,6 +1118,8 @@ async function unlockArchive(raw, persist) {
     if (ticket !== generation) return;
     if (count || (total === 0 && subject)) {
       sessionRecovery = raw;
+      if (entropy && !activeInbox) await pv.unlock(subject, entropy, raw);
+      if (ticket !== generation) return;
       if (persist && subject) await remember(vault(), raw).catch(() => note("Browser storage unavailable. Keep your backup key."));
 
     }
@@ -1293,8 +1321,11 @@ $("kit-file").onchange = async () => {
   $("kit-file").value = "";
   if (!file) return;
   try {
-    const { keyFromKit } = await import("./recovery-kit.js");
-    await unlockArchive(await keyFromKit(await file.arrayBuffer()), $("trust-unlock").checked);
+    const ticket = generation;
+    const {keyFromKit, vaultEntropy} = await import("./recovery-kit.js");
+    let entropy;
+    const raw = await keyFromKit(await file.arrayBuffer(), words => { entropy = vaultEntropy(words); });
+    if (ticket === generation) await unlockArchive(raw, $("trust-unlock").checked, entropy);
   } catch (error) {
     unlockFailed(error.message || "Could not read that file.");
   }
@@ -1986,7 +2017,8 @@ $("accounts-search").oninput = () => {
 
 // Team inboxes.
 function switchInbox(id) {
-  try { id ? localStorage.setItem("psms-inbox", String(id)) : localStorage.removeItem("psms-inbox"); } catch {}
+  lock();
+  try { if (id) localStorage.setItem("psms-inbox", String(id)); else localStorage.removeItem("psms-inbox"); } catch {}
   location.reload();
 }
 function row(text, buttonText, action) {
