@@ -13,6 +13,11 @@ function button(label, action, css = "") {
   b.onclick = () => Promise.resolve().then(action).catch(failure);
   return b;
 }
+function backButton(action) {
+  const back = button("", action, "pv-back");
+  back.setAttribute("aria-label", "Back");
+  return back;
+}
 function note(text, error = false) {
   const n = by("pv-message");
   n.dataset.error = String(error);
@@ -87,6 +92,8 @@ function form(title, action, fields, submit) {
       for (const x of kind) i.add(new Option(x.name || x.title, x.id));
     else if (i.tagName === "INPUT")
       i.type = kind === "generate" ? "password" : kind;
+    if (kind === "file" && key === "image") i.accept = "image/png,image/jpeg,image/webp";
+    if (kind === "file" && key === "file") i.accept = label.includes("kdbx") ? ".kdbx" : ".txt,text/plain";
     if (value) i.value = value;
     i.required = required;
     i.autocomplete = "off";
@@ -102,17 +109,17 @@ function form(title, action, fields, submit) {
     f.append(l);
   }
   const save = el("button", "primary", action);
+  const wizard = document.querySelector(".pv-setup");
+  const back = backButton(() => d.close());
+  if (wizard) d.append(back);
   f.append(
     warning,
-    row(
-      button("Cancel", () => d.close()),
-      save,
-    ),
+    wizard ? row(save) : row(button("Cancel", () => d.close()), save),
   );
   f.onsubmit = async (e) => {
     e.preventDefault();
     if (save.disabled) return;
-    save.disabled = true;
+    save.disabled = back.disabled = true;
     warning.textContent = "";
     try {
       const values = Object.fromEntries(
@@ -126,7 +133,7 @@ function form(title, action, fields, submit) {
     } catch (e) {
       warning.textContent = message(e);
     } finally {
-      save.disabled = false;
+      save.disabled = back.disabled = false;
     }
   };
   d.append(el("h2", "", title), f);
@@ -165,7 +172,138 @@ export function createVault(session) {
   try {
     iconMode = localStorage.getItem("pv-icons") || "auto";
   } catch {}
+  // Only the completion flag survives a reload. Every new session must unlock.
+  let setup = 0;
+  let destination = "passwords";
+  const setupKey = () => "pv-setup-v1:" + owner;
+  function onboard() {
+    if (!owner || team || state || setup) return;
+    try {
+      if (localStorage.getItem(setupKey()) === "done") return;
+    } catch { /* Private browsing can disable storage. */ }
+    destination = tab;
+    setup = 1;
+    switchTo("passwords");
+  }
+  function finishSetup() {
+    try { localStorage.setItem(setupKey(), "done"); } catch { /* Session only. */ }
+    setup = 0;
+    note("");
+    switchTo(destination);
+  }
+  function advance(step) {
+    if (step !== setup || !state?.managed) return;
+    if (step === 4) return finishSetup();
+    setup++;
+    note("");
+    render();
+    root.querySelector("h1")?.focus();
+  }
+  function setupPage(title, help) {
+    const logo = el("img", "pv-setup-logo");
+    logo.src = "/vault/icon.svg";
+    logo.width = logo.height = 68;
+    logo.alt = "";
+    const heading = el("h1", "", title);
+    heading.tabIndex = -1;
+    const page = el("section", "pv-setup", logo, heading,
+      el("small", "", "Step " + setup + " of 4"), el("p", "", help));
+    const step = setup;
+    const back = step === 1 ? el("a", "pv-back") : backButton(() => {
+      if (saving || step !== setup) return;
+      if (step === 2) return session.lock();
+      setup--;
+      note("");
+      render();
+      root.querySelector("h1")?.focus();
+    });
+    if (step === 1) {
+      back.href = "/vault";
+      back.setAttribute("aria-label", "Back");
+    }
+    root.append(back, page);
+    return page;
+  }
+  function optionalSetup() {
+    const step = setup;
+    const skip = button("Not now", () => advance(step));
+    if (step === 2) {
+      setupPage("Import a KeePass database?",
+        "Choose a KDBX file to import your logins and authenticators together. Your original file stays unchanged.")
+        .append(row(skip, button("Import KDBX", () => local("Merge"), "primary")));
+    } else if (step === 3) {
+      setupPage("Connect your phone?",
+        "Use pSMS for Android to sync encrypted messages with this vault. You can connect a phone later from Messages.")
+        .append(row(skip, button("Connect phone", session.pair, "primary")));
+    } else {
+      const count = state.accounts.filter(a => a.kind === "KDBX").length;
+      const found = count === 1 ? "1 KeePass authenticator is ready." : count + " KeePass authenticators are ready.";
+      const box = setupPage(count ? "Add more authenticators?" : "Import authenticators?",
+        count ? found + " You can add another account with a QR image or setup link."
+          : "Upload an image of an authenticator QR code or use a setup link.");
+      if (state.skipped) box.append(el("p", "", "Unsupported setup links skipped: " + state.skipped));
+      if (count) skip.textContent = "Finish";
+      box.append(
+        row(button("Upload QR image", importQR, "primary")),
+        row(button("Use setup link or text file", importLinks)),
+        row(skip),
+      );
+    }
+  }
+  function importQR() {
+    form("Upload QR image", "Import", [
+      ["image", "One authenticator QR code (PNG, JPEG or WebP, up to 8 MiB)", "file", "", true],
+    ], async ({image}, live) => {
+      // Avoid passing a file handle across the WebKit worker boundary. Rasterize
+      // locally, then send only bounded pixels to the vault worker.
+      const data = await bytes(image, 8);
+      const magic = new DataView(data.buffer);
+      if (data.length < 12) throw new Problem("Choose a PNG, JPEG or WebP image.");
+      const type = magic.getUint32(0) === 0x89504e47 ? "image/png"
+        : magic.getUint16(0) === 0xffd8 ? "image/jpeg"
+        : magic.getUint32(0) === 0x52494646 && magic.getUint32(8) === 0x57454250 ? "image/webp" : null;
+      if (!type) throw new Problem("Choose a PNG, JPEG or WebP image.");
+      const img = new Image();
+      const url = URL.createObjectURL(new Blob([data], {type}));
+      data.fill(0);
+      let pixels;
+      try {
+        img.src = url;
+        await img.decode().catch(() => { throw new Problem("Cannot read this image. Try a PNG screenshot."); });
+        if (!live()) return;
+        const scale = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
+        const canvas = el("canvas");
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * scale));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * scale));
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        pixels = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        canvas.width = 0;
+        await change({op: "import-qr"}, {image: pixels});
+      } finally {
+        URL.revokeObjectURL(url);
+        pixels?.data.fill(0);
+      }
+      if (live()) advance(4);
+    });
+  }
+  function importLinks() {
+    form("Import setup links", "Import", [
+      ["link", "TOTP setup link", "password"],
+      ["file", "Or a text file with one link per line (up to 1 MiB)", "file"],
+    ], async ({file, link}, live) => {
+      if (file && link.trim()) throw new Problem("Choose a file or paste one link.");
+      const text = file ? new TextDecoder("utf-8", {fatal: true}).decode(await bytes(file, 1)) : link;
+      if (!live()) return;
+      const result = await call("import-codes", {text});
+      show(result);
+      if (live()) advance(4);
+    });
+  }
   function lock() {
+    if (setup) setup = 1;
     handle = fingerprint = null;
     saving = false;
     epoch++;
@@ -235,12 +373,15 @@ export function createVault(session) {
     );
   }
   async function unlock(subject, entropy, sms) {
-    if (!subject || team || subject !== owner) return;
+    if (!subject || team || subject !== owner) return false;
     start();
     const token = epoch;
     try {
-      show(await call("unlock", { owner, entropy, sms }));
+      const opened = await call("unlock", { owner, entropy, sms });
+      if (setup === 1) setup = 2;
+      show(opened);
       void daily().catch(failure);
+      return true;
     } catch (e) {
       if (token === epoch) {
         lock();
@@ -252,6 +393,7 @@ export function createVault(session) {
   }
   function account(subject, shared) {
     if (owner !== subject || team !== shared) {
+      setup = 0;
       owner = subject;
       team = shared;
       lock();
@@ -356,7 +498,11 @@ export function createVault(session) {
       if (!live()) return;
       if (v.key && !args.keyfile.length)
         throw new Problem("The selected key file is empty.");
-      if (mode === "Merge") return change({ op: "merge" }, args);
+      if (mode === "Merge") {
+        await change({ op: "merge" }, args);
+        if (live()) advance(2);
+        return;
+      }
       if (mode === "Export")
         return download(await call("export", args), "Vault.kdbx");
       if (rotate)
@@ -390,6 +536,9 @@ export function createVault(session) {
         filter = query = "";
       show(r.state);
       if (r.download) await persist(r.download);
+    } catch (error) {
+      if (token === epoch) note("");
+      throw error;
     } finally {
       if (token === epoch) saving = false;
     }
@@ -436,6 +585,7 @@ export function createVault(session) {
       "primary",
     );
     proceed.disabled = true;
+    d.append(backButton(() => d.close()));
     d.append(
       el("h2", "", "Save your recovery kit"),
       el(
@@ -449,7 +599,6 @@ export function createVault(session) {
           proceed.disabled = false;
         }),
         proceed,
-        button("Cancel", () => d.close()),
       ),
     );
     d.onclose = () => d.remove();
@@ -457,7 +606,8 @@ export function createVault(session) {
     d.showModal();
   }
   function locked() {
-    const box = el(
+    const box = setup ? setupPage("Unlock your vault",
+      "Upload your Papamo recovery kit or enter the same 24 words you use for pSMS.") : el(
       "div",
       "pv-empty",
       el("h2", "", team ? "Personal vault" : "Unlock pVault"),
@@ -496,6 +646,10 @@ export function createVault(session) {
       );
       if (owner && session.canCreate())
         box.append(row(button("Create a 24-word kit", newKit)));
+    }
+    if (setup) {
+      box.append(button("Go to locked workspace", finishSetup, "pv-setup-link"));
+      return;
     }
     box.append(
       el(
@@ -1243,6 +1397,7 @@ export function createVault(session) {
     root.replaceChildren();
     if (tab === "messages") return;
     if (!state) return locked();
+    if (setup) return optionalSetup();
     const authTab = tab === "authenticators";
     const search = el("input");
     search.type = "search";
@@ -1273,6 +1428,10 @@ export function createVault(session) {
         iconMode === "off" ? "Enable site icons" : "Disable site icons",
         () => setIcons(iconMode === "off" ? "on" : "off"),
       );
+    }
+    if (authTab) {
+      tool("Upload QR image", importQR);
+      if (state.managed) tool("Use setup link or text file", importLinks);
     }
     tool("Export KDBX", () => local("Export"));
     tool("Merge KDBX", () => local("Merge"));
@@ -1341,5 +1500,5 @@ export function createVault(session) {
       void updateSearch().catch(failure);
   }
   if (location.hash === "#passwords") switchTo("passwords");
-  return { account, unlock, lock };
+  return { account, unlock, lock, onboard, paired: () => advance(3) };
 }

@@ -8,8 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "build:recovery": "esbuild lib/psms/recovery-kit.js --bundle --minify --format=esm --loader:.png=dataurl --outfile=public/psms-inbox/recovery-kit.js",
-    "prebuild": "npm run build:recovery",
-    "predev": "npm run build:recovery"
+    "build:qr": "esbuild lib/psms/read-qr.js --bundle --minify --format=esm --outfile=public/psms-inbox/read-qr.js",
+    "prebuild": "npm run build:recovery && npm run build:qr",
+    "predev": "npm run build:recovery && npm run build:qr"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -21,6 +22,7 @@
     "fumadocs-core": "^16.18.0",
     "fumadocs-mdx": "^15.5.0",
     "fumadocs-ui": "^16.18.0",
+    "jsqr": "1.4.0",
     "lucide-react": "^1.47.0",
     "next": "16.4.6",
     "pdf-lib": "1.17.1",

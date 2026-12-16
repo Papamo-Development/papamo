@@ -598,3 +598,91 @@
     max-width: 100%;
   }
 }
+
+/* The splash is outside the workspace so switching tabs never restarts it. */
+#pv-startup[open] {
+  outline: none;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+  font-size: 30px;
+  line-height: 36px;
+}
+#pv-startup::backdrop { background: transparent; }
+.pv-start-mark { display: grid; transform-origin: top left; }
+.pv-start-mark > * { grid-area: 1 / 1; }
+body:has(#pv-startup) header .brand img { visibility: hidden; }
+
+body:has(.pv-setup) > :is(header, .skip),
+body:has(.pv-setup) #pv-message:empty { display: none; }
+body:has(#pv-startup) .pv-setup-logo { visibility: hidden; }
+#pv-body:has(.pv-setup) { overflow: auto; padding: 24px 20px; }
+.pv-setup {
+  margin: auto;
+  width: min(100%, 440px);
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  text-align: center;
+}
+.pv-setup-logo { align-self: center; }
+.pv-setup h1 { font-size: 26px; line-height: 1.2; letter-spacing: -.025em; margin: 0; outline: none; }
+.pv-setup small { margin-top: -8px; color: var(--muted); font-size: 14px; }
+.pv-setup p { color: var(--muted); margin: 0 auto 8px; max-width: 42ch; text-wrap: pretty; }
+.pv-setup label { display: grid; gap: 6px; text-align: left; font-size: 14px; font-weight: 550; }
+.pv-setup input {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--rail);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font: 400 16px/1.3 system-ui, sans-serif;
+}
+.pv-setup .pv-actions { gap: 12px; justify-content: center; }
+.pv-setup .pv-actions button { flex: 1 1 140px; min-height: 44px; font-size: 15px; }
+#pv-body .pv-setup button.primary { background: #b9f241; color: #10282e; }
+.pv-setup .pv-setup-link { border: none; align-self: center; color: var(--muted); font-size: 14px; }
+.pv-setup .pv-setup-link:hover { text-decoration: underline; }
+.pv-back, .pv-dialog button.pv-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  align-self: flex-start;
+}
+.pv-back::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-left: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateX(2px) rotate(45deg);
+}
+.pv-back:hover, .pv-dialog button.pv-back:hover { background: var(--rail); }
+#pv-body > .pv-back { position: fixed; top: 12px; left: 12px; }
+#pv-body:has(.pv-setup) { padding-block: 60px; }
+dialog .pv-back { margin: -8px 0 0 -8px; }
+a.pv-back { color: var(--text); }

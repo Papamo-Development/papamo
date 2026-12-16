@@ -3,7 +3,8 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, ChevronLeft } from "lucide-react";
+import { DownloadButton } from "../sms/download-button";
 import { SiteHeader } from "../site-chrome";
 import "./style.css";
 async function call(action: string, data: object = {}) {
@@ -17,7 +18,8 @@ async function call(action: string, data: object = {}) {
   return value;
 }
 const purpose: Record<string, string> = {
-  psms: "Sign in to open your pSMS inbox.",
+  psms: "Use your Papamo account.",
+  pvault: "Use your Papamo account.",
   "psms-plus": "Sign in to upgrade to pVault Plus.",
   pautofill: "Sign in to connect pAutofill.",
 };
@@ -146,6 +148,178 @@ export default function Login({
       }
     });
   }
+  const vault = product === "psms" || product === "pvault";
+  const form = (
+    <section className={vault ? "vault-login-form" : "identity-card"} aria-labelledby="identity-heading">
+      {vault && <Image src="/vault/icon.svg" alt="" width={68} height={68} priority unoptimized />}
+      <h1 id="identity-heading">
+        {username
+          ? "Continuing sign-in…"
+          : register
+            ? "Create your account"
+            : vault ? "Sign in to pVault" : "Sign in"}
+      </h1>
+      <p className="identity-lede">
+        {username
+          ? "Signed in as " + username
+          : vault && register ? "Create a Papamo account to use pVault."
+          : (product && purpose[product]) ||
+            "One account for 1.6 Competitive, pVault and pAutofill."}
+      </p>
+      {username ? (
+        <a href="/vault?tab=messages">Continue to inbox</a>
+      ) : step ? (
+        <>
+          <p>
+            {step === "poll"
+              ? "Finish signing in in the provider window."
+              : step === "email"
+                ? "Add an email address to complete your account."
+                : "Enter your existing account password to confirm the link."}
+          </p>
+          {step !== "poll" && (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const value = new FormData(e.currentTarget).get("value");
+                void act(async () => {
+                  const r = await call(step, { [step]: value });
+                  if (r.ok) signed();
+                  else setStep("poll");
+                });
+              }}
+            >
+              <label>
+                {step === "email" ? "Email" : "Password"}
+                <Input name="value" type={step} required />
+              </label>
+              <Button type="submit" disabled={busy}>
+                Continue
+              </Button>
+            </form>
+          )}
+          {!vault && <Button
+            onClick={() => {
+              popup.current?.close();
+              setStep("");
+            }}
+          >
+            Cancel sign-in
+          </Button>}
+        </>
+      ) : (
+        <>
+          <div className="provider-row">
+            {["Google", "Discord"].map((v) => (
+              <Button
+                key={v}
+                aria-label={"Continue with " + v}
+                disabled={busy}
+                onClick={() => social(v.toLowerCase())}
+              >
+                {vault ? v : "Continue with " + v}
+              </Button>
+            ))}
+          </div>
+          <div className="identity-or">
+            <span>or with a username</span>
+          </div>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              const d = new FormData(e.currentTarget);
+              void act(async () => {
+                await call(
+                  register ? "register" : "login",
+                  Object.fromEntries(d),
+                );
+                signed();
+              });
+            }}
+          >
+            <label>
+              Username
+              <Input
+                autoComplete="username"
+                name="username"
+                minLength={3}
+                maxLength={32}
+                required
+              />
+            </label>
+            {register && (
+              <label>
+                Email (optional)
+                <Input autoComplete="email" type="email" name="email" />
+              </label>
+            )}
+            <label>
+              Password
+              <Input
+                name="password"
+                type="password"
+                autoComplete={
+                  register ? "new-password" : "current-password"
+                }
+                minLength={8}
+                required
+              />
+            </label>
+            <Button
+              type="submit"
+              className="identity-primary"
+              disabled={busy}
+            >
+              {register ? "Create account" : "Sign in"}
+              {!vault && <ArrowUpRight aria-hidden="true" />}
+            </Button>
+          </form>
+          {(!vault || !register) && <Button
+            className="identity-link"
+            onClick={() => {
+              setRegister(!register);
+              setNotice("");
+            }}
+          >
+            {register
+              ? "Already registered? Sign in"
+              : "Create a Papamo account"}
+          </Button>}
+        </>
+      )}
+      <div role="status" className="identity-notice">
+        {notice}
+      </div>
+    </section>
+  );
+  if (vault) {
+    return (
+      <main className="vault-login">
+        {step || register ? (
+          <button
+            className="vault-back"
+            aria-label="Back"
+            disabled={busy}
+            onClick={() => {
+              if (step) {
+                popup.current?.close();
+                setStep("");
+              } else setRegister(false);
+              setNotice("");
+            }}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </button>
+        ) : (
+          <a className="vault-back" href="/vault" aria-label="Back">
+            <ChevronLeft aria-hidden="true" />
+          </a>
+        )}
+        {form}
+        <DownloadButton className="vault-download" label="Download app" />
+      </main>
+    );
+  }
   return (
     <main className="identity-shell identity-page">
       <Image
@@ -171,144 +345,7 @@ export default function Login({
             pAutofill, all with the same sign-in.
           </p>
         </div>
-        <section className="identity-card" aria-labelledby="identity-heading">
-          <h1 id="identity-heading">
-            {username
-              ? "Continuing sign-in…"
-              : register
-                ? "Create your account"
-                : "Sign in"}
-          </h1>
-          <p className="identity-lede">
-            {username
-              ? "Signed in as " + username
-              : (product && purpose[product]) ||
-                "One account for 1.6 Competitive, pVault and pAutofill."}
-          </p>
-          {username ? (
-            <a href="/vault?tab=messages">Continue to inbox</a>
-          ) : step ? (
-            <>
-              <p>
-                {step === "poll"
-                  ? "Finish signing in in the provider window."
-                  : step === "email"
-                    ? "Add an email address to complete your account."
-                    : "Enter your existing account password to confirm the link."}
-              </p>
-              {step !== "poll" && (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    const value = new FormData(e.currentTarget).get("value");
-                    void act(async () => {
-                      const r = await call(step, { [step]: value });
-                      if (r.ok) signed();
-                      else setStep("poll");
-                    });
-                  }}
-                >
-                  <label>
-                    {step === "email" ? "Email" : "Password"}
-                    <Input name="value" type={step} required />
-                  </label>
-                  <Button type="submit" disabled={busy}>
-                    Continue
-                  </Button>
-                </form>
-              )}
-              <Button
-                onClick={() => {
-                  popup.current?.close();
-                  setStep("");
-                }}
-              >
-                Cancel sign-in
-              </Button>
-            </>
-          ) : (
-            <>
-              <div className="provider-row">
-                {["Google", "Discord"].map((v) => (
-                  <Button
-                    key={v}
-                    disabled={busy}
-                    onClick={() => social(v.toLowerCase())}
-                  >
-                    Continue with {v}
-                  </Button>
-                ))}
-              </div>
-              <div className="identity-or">
-                <span>or with a username</span>
-              </div>
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const d = new FormData(e.currentTarget);
-                  void act(async () => {
-                    await call(
-                      register ? "register" : "login",
-                      Object.fromEntries(d),
-                    );
-                    signed();
-                  });
-                }}
-              >
-                <label>
-                  Username
-                  <Input
-                    autoComplete="username"
-                    name="username"
-                    minLength={3}
-                    maxLength={32}
-                    required
-                  />
-                </label>
-                {register && (
-                  <label>
-                    Email (optional)
-                    <Input autoComplete="email" type="email" name="email" />
-                  </label>
-                )}
-                <label>
-                  Password
-                  <Input
-                    name="password"
-                    type="password"
-                    autoComplete={
-                      register ? "new-password" : "current-password"
-                    }
-                    minLength={8}
-                    required
-                  />
-                </label>
-                <Button
-                  type="submit"
-                  className="identity-primary"
-                  disabled={busy}
-                >
-                  {register ? "Create account" : "Sign in"}
-                  <ArrowUpRight aria-hidden="true" />
-                </Button>
-              </form>
-              <Button
-                className="identity-link"
-                onClick={() => {
-                  setRegister(!register);
-                  setNotice("");
-                }}
-              >
-                {register
-                  ? "Already registered? Sign in"
-                  : "Create a Papamo account"}
-              </Button>
-            </>
-          )}
-          <div role="status" className="identity-notice">
-            {notice}
-          </div>
-        </section>
+        {form}
       </div>
       <div className="identity-edge" aria-hidden="true">
         Papamo / Est. Philippines
