@@ -24,14 +24,14 @@ const shots: [string, number, number, string][] = [
   ["inbox-mac.webp", 1800, 1304, "pSMS for Mac, replying through Messages"],
   ["inbox-phone.webp", 780, 1560, "On your phone"],
 ];
-const description = "pVault keeps your texts and your authenticator accounts sealed with your own key. Read your phone's texts in any browser, in the desktop app for Mac, Windows and Linux, or on your phone, and reply from anywhere with pSMS for Mac. Free on papamo.dev, or self-host the open-source vault.";
+const description = "Keep passwords, texts and authenticator accounts encrypted with your own key. Try free password health checks in the pVault desktop preview.";
 export const metadata: Metadata = {
-  title: "pVault — Your encrypted texts and authenticators",
+  title: "pVault — Encrypted passwords, texts and authenticators",
   description,
-  keywords: ["pVault", "pSMS", "encrypted SMS", "self-hosted authenticator vault", "TOTP sync", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
+  keywords: ["pVault", "password manager", "password breach check", "pSMS", "encrypted SMS", "self-hosted authenticator vault", "TOTP sync", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
   alternates: { canonical: "/vault" },
-  openGraph: { type: "website", siteName: "Papamo Software", title: "pVault — Your encrypted texts and authenticators", url: "/vault", description },
-  twitter: { card: "summary_large_image", title: "pVault — Your encrypted texts and authenticators", description },
+  openGraph: { type: "website", siteName: "Papamo Software", title: "pVault — Encrypted passwords, texts and authenticators", url: "/vault", description },
+  twitter: { card: "summary_large_image", title: "pVault — Encrypted passwords, texts and authenticators", description },
   appleWebApp: { title: "pVault" },
 };
 const structured = {
@@ -60,11 +60,25 @@ export default async function SmsPage() {
     <section className="shell sms-intro">
       <h1 className="vault-wordmark"><Image src="/images/psms/icon.svg" width={128} height={128} alt="" priority unoptimized />pVault</h1>
       <div className="sms-intro-copy">
-        <h2>Your texts and authenticators, sealed with your key.</h2>
-        <p>Connect your iPhone and read your messages in a browser on your phone or computer. A free Papamo account keeps your latest 100 encrypted messages, deleting the oldest unstarred ones as new texts arrive. pAutofill fills their codes, and your own pVault server can also keep your authenticator accounts.</p>
-        <p className="sms-platforms">Works with iPhone and Android. Your texts live in pSMS, part of pVault.</p>
+        <h2>Your passwords, texts and authenticators, sealed with your key.</h2>
+        <p>Read your texts in a browser and fill verification codes with pAutofill. In the desktop preview, you can also sync passwords for free and see which ones need changing.</p>
+        <p className="sms-platforms">Your pSMS recovery words unlock all three in the desktop preview.</p>
         <div className="sms-actions"><Link className="sms-primary" href="/sms/inbox">Open pSMS inbox <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pVault</a></div>
+          <a href="#password-health">Check password health</a><Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pVault</a></div>
+      </div>
+    </section>
+    <section className="shell sms-autofill" aria-labelledby="password-health">
+      <div>
+        <h2 id="password-health">Which passwords should you change first?</h2>
+        <p>In the desktop preview, open <strong>Passwords → Password health</strong>. pVault flags weak and reused passwords on your device. Choose <strong>Check for breaches</strong> to see which passwords have appeared in known leaks.</p>
+        <p>pVault sends <a href="https://haveibeenpwned.com/Passwords">Have I Been Pwned</a> only the first five characters of each password hash. The match happens on your device. A match alone can’t tell you which account was breached.</p>
+      </div>
+      <div className="sms-event-example">
+        <strong>Free</strong>
+        <p>Sync passwords across devices and run a breach check whenever you like. Local vaults can run checks too.</p>
+        <strong>Papamo Plus</strong>
+        <p>Turn on daily checks while your vault is unlocked. See new exposures in the app and review your last 30 checks in encrypted history on this device.</p>
+        <div className="sms-actions"><a className="sms-primary" href="#plans">Compare plans <ArrowUpRight size={16} aria-hidden="true" /></a></div>
       </div>
     </section>
     <section className="shell sms-autofill" aria-labelledby="autofill">

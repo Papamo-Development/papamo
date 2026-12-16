@@ -25,7 +25,7 @@ function readSetup() {
     const valid =
       /^https:\/\/(na|sg|ws|sa)\.sms\.papamo\.dev\/free\/v1\/messages$/.test(setup.endpoint) &&
       /^[0-9a-f]{64}$/.test(setup.token) &&
-      /^[\x21-\x7e]{32}$/.test(setup.key);
+      (/^[\x21-\x7e]{32}$/.test(setup.key) || (android && /^[0-9a-f]{64}$/.test(setup.key)));
     return valid ? JSON.stringify({ endpoint: setup.endpoint, token: setup.token, key: setup.key }) : null;
   } catch {
     return null;

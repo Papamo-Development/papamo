@@ -38,7 +38,10 @@ export function PlansSection({ plans, heading = "Plans" }: { plans: Plan[]; head
     <p>Papamo Plus is one subscription for pVault and pAutofill. Your subscription helps keep both services running for free users. Self-hosted pVault stays free.</p>
     <ul>{plans.map((plan) => <li key={plan.id} id={plan.id === "plus" ? "psms-plus" : undefined}>
       <h3>{plan.id === "plus" ? "Papamo Plus" : plan.name}</h3><p className="sms-price">{price(plan)}</p>
-      <ul>{(plan.id === "free" || plan.id === "plus") && <li>Store and sync up to {plan.id === "plus" ? "5,000" : "5"} pAutofill authenticators with your pVault recovery kit</li>}{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
+      <ul>
+        {plan.id === "free" && <li>Desktop preview with password sync, weak and reused password detection, and on-demand breach checks</li>}
+        {plan.id === "plus" && <li>Optional daily password checks while unlocked, new exposure alerts and encrypted history in the desktop preview</li>}
+        {(plan.id === "free" || plan.id === "plus") && <li>Store and sync up to {plan.id === "plus" ? "5,000" : "5"} pAutofill authenticators with your pVault recovery kit</li>}{plan.perks.map((item) => <li key={item}>{item}</li>)}</ul>
       {planAction(plan)}
     </li>)}</ul>
   </section>;
