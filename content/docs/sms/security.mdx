@@ -11,7 +11,7 @@ The envelope is AES-256-GCM: `base64(12-byte nonce ‖ ciphertext and tag)`. The
 
 ## Your recovery words
 
-The 12 recovery words (also printed in your recovery kit PDF) are your archive key. They're a BIP39 phrase for 16 bytes, which written as hex give the 32-character key; those 32 characters are the AES key, with no further derivation. See [how the words become the key](/docs/sms/decrypt#from-recovery-words-to-the-archive-key). Anyone with them can read your messages, and without them nobody can, including Papamo. Store the kit offline or in a password manager.
+Your recovery words (also printed in your recovery kit PDF) are your archive key. A 12-word kit is a BIP39 phrase for 16 bytes, which written as hex give the 32-character key; those 32 characters are the AES key, with no further derivation. A 24-word kit, which also unlocks your pVault passwords, is a BIP39 phrase for 32 bytes; pSMS uses HMAC-SHA256 of the text `pSMS archive encryption v2`, keyed with those bytes, as its AES key. See [how the words become the key](/docs/sms/decrypt#from-recovery-words-to-the-archive-key). Anyone with them can read your messages, and without them nobody can, including Papamo. Store the kit offline or in a password manager.
 
 Your personal iPhone shortcut contains the key too, so keep it private and share it only with yourself.
 

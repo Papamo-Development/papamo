@@ -3,7 +3,7 @@ title: "Decrypt a message"
 description: "Turn your recovery words into the archive key and open message envelopes in your own code, with Node.js and Python examples."
 ---
 
-The [API](/docs/sms/api) and [webhooks](/docs/sms/webhooks) give you sealed messages. This page shows how to open them on your own system. You need the 12 recovery words from your recovery kit, or the 32-character key.
+The [API](/docs/sms/api) and [webhooks](/docs/sms/webhooks) give you sealed messages. This page shows how to open them on your own system. You need the recovery words from your recovery kit (12 or 24 of them), or the key they stand for.
 
 ## Tell the two kinds of message apart
 
@@ -18,13 +18,27 @@ Skip any message that doesn't say `papamo:encrypted:v1` before you try the archi
 
 ## From recovery words to the archive key
 
-The 12 words are a standard BIP39 English phrase. There's no password step or key derivation function:
+The words are a standard BIP39 English phrase. pSMS ignores capital letters and treats anything that isn't a letter as a gap between words, so the numbered list copied from a recovery kit (`01view02rocket…`) works as well as words separated by spaces. How the phrase becomes the AES-256 key depends on its length.
 
-1. Decode the words with the BIP39 English word list into 16 bytes (the phrase's entropy). pSMS ignores capital letters and treats anything that isn't a letter as a gap between words, so the numbered list copied from a recovery kit (`01view02rocket…`) works as well as words separated by spaces.
+### 12 words
+
+Archives made before the shared recovery kit have 12 words. There's no password step or key derivation function:
+
+1. Decode the words with the BIP39 English word list into 16 bytes (the phrase's entropy).
 2. Write those 16 bytes as 32 lowercase hex characters, for example `9d19cc308626be55b4a3f398f567b5fb`. This is the 32-character key.
 3. Use the 32 **characters** of that hex string, as ASCII bytes, as the AES-256 key. Don't decode the hex back into 16 bytes: the key is the text itself.
 
-If you already have the 32-character key, skip to step 3.
+### 24 words
+
+A 24-word kit also unlocks your pVault passwords, so pSMS gets its own key from it:
+
+1. Decode the words with the BIP39 English word list into 32 bytes.
+2. Compute HMAC-SHA256 with those 32 bytes as the HMAC key and the ASCII text `pSMS archive encryption v2` as the message.
+3. The 32-byte result is the AES-256 key. Written as hex it's 64 characters, the form a paired phone receives; decode it back into bytes before use.
+
+### If you already have the key
+
+A 32-character key is used as ASCII bytes, as in step 3 for 12 words. A 64-character hex key is decoded into 32 bytes.
 
 ## Open an envelope
 
@@ -49,20 +63,26 @@ If decryption fails, the key is wrong or the envelope was changed. GCM checks bo
 Uses Node's built-in crypto and [`@scure/bip39`](https://github.com/paulmillr/scure-bip39) (`npm install @scure/bip39`).
 
 ```js title="psms-decrypt.mjs"
-import { createDecipheriv } from "node:crypto";
+import { createDecipheriv, createHmac } from "node:crypto";
 import { mnemonicToEntropy } from "@scure/bip39";
 import { wordlist } from "@scure/bip39/wordlists/english.js";
 
-// Turns the 12 recovery words (or the 32-character key) into the AES-256-GCM key.
+// Turns the 12 or 24 recovery words (or the key itself) into the AES-256-GCM key.
 export function archiveKey(backup) {
   const value = backup.trim();
   if (value.length === 32 && !/\s/.test(value)) return Buffer.from(value, "ascii");
+  if (/^[0-9a-f]{64}$/i.test(value)) return Buffer.from(value, "hex");
   // Anything but letters separates words, so "01view02rocket…" from a kit works too.
   const phrase = value.toLowerCase().split(/[^a-z]+/).filter(Boolean).join(" ");
   const entropy = mnemonicToEntropy(phrase, wordlist);
-  if (entropy.length !== 16) throw new Error("Expected 12 recovery words.");
-  const hex = Buffer.from(entropy).toString("hex"); // 32 lowercase hex characters
-  return Buffer.from(hex, "ascii"); // these 32 characters are the key bytes
+  if (entropy.length === 16) {
+    const hex = Buffer.from(entropy).toString("hex"); // 32 lowercase hex characters
+    return Buffer.from(hex, "ascii"); // these 32 characters are the key bytes
+  }
+  if (entropy.length === 32) {
+    return createHmac("sha256", entropy).update("pSMS archive encryption v2").digest();
+  }
+  throw new Error("Expected 12 or 24 recovery words.");
 }
 
 // Opens a papamo:encrypted:v1 envelope. Returns {sender, body} (and "direction": "out" for replies).
@@ -114,21 +134,25 @@ For a whole webhook handler, see [Webhooks](/docs/sms/webhooks#handling-a-delive
 Uses [`cryptography`](https://cryptography.io) and [`mnemonic`](https://github.com/trezor/python-mnemonic) (`pip install cryptography mnemonic`).
 
 ```python title="psms_decrypt.py"
-import base64, json, re
+import base64, hashlib, hmac, json, re
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from mnemonic import Mnemonic
 
 def archive_key(backup: str) -> bytes:
-    """Turns the 12 recovery words (or the 32-character key) into the AES-256-GCM key."""
+    """Turns the 12 or 24 recovery words (or the key itself) into the AES-256-GCM key."""
     value = backup.strip()
     if len(value) == 32 and not any(c.isspace() for c in value):
         return value.encode("ascii")
+    if re.fullmatch(r"[0-9a-fA-F]{64}", value):
+        return bytes.fromhex(value)
     # Anything but letters separates words, so "01view02rocket…" from a kit works too.
     phrase = " ".join(re.findall(r"[a-z]+", value.lower()))
-    entropy = Mnemonic("english").to_entropy(phrase)
-    if len(entropy) != 16:
-        raise ValueError("Expected 12 recovery words.")
-    return bytes(entropy).hex().encode("ascii")  # these 32 characters are the key bytes
+    entropy = bytes(Mnemonic("english").to_entropy(phrase))
+    if len(entropy) == 16:
+        return entropy.hex().encode("ascii")  # these 32 characters are the key bytes
+    if len(entropy) == 32:
+        return hmac.new(entropy, b"pSMS archive encryption v2", hashlib.sha256).digest()
+    raise ValueError("Expected 12 or 24 recovery words.")
 
 def open_envelope(key: bytes, envelope: str) -> dict:
     """Opens a papamo:encrypted:v1 envelope. Returns {"sender", "body"}."""
@@ -176,16 +200,25 @@ papamo.dev has no request for a single message. List the newest with `GET /messa
 
 ## Check your code
 
-This test phrase is public, so never use it for a real archive. With the words `abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about`:
+These test phrases are public, so never use them for a real archive. Each envelope below opens to `{"sender":"+15550100","body":"Your code is 482913"}`.
+
+With 12 words, `abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about`:
 
 - The 32-character key is `00000000000000000000000000000000`.
-- This envelope:
+- The envelope is:
 
   ```text
   BwcHBwcHBwcHBwcHsMhvw5IdEUuvrvBcnXzh1DitLYe+Frmoz9/2yo+E1SbXplRcqR5Cxo4EQ2LegnM+47PajnMzCnA/YVU+PHVOqKyAIA==
   ```
 
-  opens to `{"sender":"+15550100","body":"Your code is 482913"}`.
+With 24 words, `abandon` 23 times followed by `art`:
+
+- The key, as hex, is `f4055d9254c9477ea1473c7195d099ecaa87978052bc29af095374782abc5300`.
+- The envelope is:
+
+  ```text
+  BwcHBwcHBwcHBwcHoYdD7r3fX3uxkNE+gmdbOqOYOusM5woAHPqC2KIdeWwTCCCiiYqRIgwf18vb7IcAyCIbCdTE3FunRMa6JNlDpbYo9A==
+  ```
 
 ## Keep the key safe
 
