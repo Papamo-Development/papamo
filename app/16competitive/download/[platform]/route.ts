@@ -39,7 +39,16 @@ export async function GET(request: Request, { params }: RouteContext<"/16competi
   }
   const query = new URL(request.url).searchParams;
   const partnerId = query.get("partnerId") ?? query.get("parnerId");
-  if (partnerId && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(partnerId) && ["windows","linux"].includes(platform)) {
+  const validPartner = !!partnerId && /^[a-f0-9]{8}-[a-f0-9]{4}-[1-5][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(partnerId);
+  // The 1.3 Competitive page: the API serves the same installer, named so setup puts CS 1.3 first.
+  if (query.get("game") === "cs13" && ["windows","linux"].includes(platform)) {
+    const url = new URL(`/launcher/download/${platform}`, "https://16competitive.papamo.dev");
+    url.searchParams.set("game", "cs13");
+    if (validPartner) url.searchParams.set("partnerId", partnerId);
+    if (platform === "linux") url.searchParams.set("arch", normalizeArchitecture(query.get("arch")) ?? "x64");
+    return NextResponse.redirect(url);
+  }
+  if (validPartner && ["windows","linux"].includes(platform)) {
     const url = new URL(`/partners/download/${platform}`, "https://16competitive.papamo.dev");
     url.searchParams.set("partnerId", partnerId);
     if (platform === "linux") url.searchParams.set("arch", normalizeArchitecture(query.get("arch")) ?? "x64");
