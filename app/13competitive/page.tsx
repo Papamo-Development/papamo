@@ -74,6 +74,9 @@ export default async function Cs13CompetitivePage({ searchParams }: { searchPara
         <div className={`shell product-hero__content ${styles.hero}`}>
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h1>1.3 <span>Competitive.</span></h1>
+          <p className={styles.poweredBy}>
+            {copy.poweredBy[0]}<Link href={`/16competitive?lang=${locale}`}>1.6 Competitive</Link>{copy.poweredBy[1]}
+          </p>
           <p>{copy.intro}</p>
           <div className="product-actions">
             <a className="button button--gold" href={downloadUrl("windows")}>{copy.downloadWindows} <Arrow /></a>

@@ -76,7 +76,10 @@ export default function Home() {
               <h2>1.6 Competitive</h2>
               <p>Ranked 5v5 Counter-Strike 1.6, with matchmaking and weapon skins.</p>
               <ul className="pm-tags" aria-label="Platforms"><li>Browser</li><li>Windows</li><li>Linux</li></ul>
-              <Link className="button button--cyan" href="/16competitive">Play now <Arrow /></Link>
+              <div className="game__actions">
+                <Link className="button button--cyan" href="/16competitive">Play now <Arrow /></Link>
+                <Link className="button button--ghost" href="/13competitive">Play 1.3 Competitive <Arrow /></Link>
+              </div>
               <p className="game__more">
                 <Link href="/16competitive/programs#partners">Partner communities</Link>
                 <Link href="/16competitive/programs#creators">Skin creators</Link>

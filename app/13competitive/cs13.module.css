@@ -12,6 +12,8 @@
 .hero { display: flex; flex-direction: column; justify-content: center; min-height: 100%; padding-block: 126px 58px; }
 .hero h1 { color: #fbf4e4; }
 .hero h1 span { color: var(--gold); }
+.hero > p.poweredBy { margin: 16px 0 0; color: #e4d6b8; font-family: var(--font-sans); font-size: 14px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.poweredBy a { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
 .eyebrow { margin: 0 0 18px; color: var(--gold); font-family: var(--font-sans); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 .hero > p:not(:global(.requirement)) { max-width: 46ch; margin: 22px 0; font-size: clamp(18px, 1.7vw, 23px); line-height: 1.45; color: #f3ead6; }
 .hero :global(.requirement) { max-width: 60ch; color: #e4d6b8 !important; }
