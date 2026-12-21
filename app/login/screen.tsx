@@ -3,6 +3,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
+import Link from "next/link";
 import { ArrowRight, ChevronLeft } from "lucide-react";
 import { DownloadButton } from "../sms/download-button";
 import { SiteHeader } from "../site-chrome";
@@ -305,7 +306,7 @@ export default function Login({
       {vault && <Image src="/vault/icon.svg" alt="" width={68} height={68} priority unoptimized />}
       <h1 id="identity-heading">
         {steam
-          ? "Use your Steam account"
+          ? "Link your Steam"
           : username
           ? "Continuing sign-in…"
           : register
@@ -314,7 +315,7 @@ export default function Login({
       </h1>
       <p className="identity-lede">
         {steam
-          ? "Play 1.6 Competitive from Steam chat with a Papamo account."
+          ? "Queue for 1.6 Competitive from the Steam group chat."
           : username
           ? "Signed in as " + username
           : vault && register ? "Create a Papamo account to use pVault."
@@ -391,9 +392,15 @@ export default function Login({
         )}
         {form}
       </div>
-      <div className="identity-edge" aria-hidden="true">
-        Papamo / Est. Philippines
-      </div>
+      <footer className="identity-footer shell">
+        <nav aria-label="Help and legal">
+          <a href="mailto:info@papamo.dev">Support</a>
+          <Link href="/privacy">Privacy Policy</Link>
+          <Link href="/terms">Terms &amp; Conditions</Link>
+          <Link href="/docs">Docs</Link>
+        </nav>
+        <p>© {new Date().getFullYear()} Papamo Software. All rights reserved.</p>
+      </footer>
     </main>
   );
 }

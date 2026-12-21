@@ -150,9 +150,9 @@
 .identity-page .site-header {
   border-bottom: 2px solid rgba(255, 255, 255, 0.65);
 }
+/* Only the logo on the account pages; Docs is in the footer. */
 .identity-page .site-header nav {
-  font-size: 14px;
-  font-weight: 900;
+  display: none;
 }
 .identity-backdrop {
   object-fit: cover;
@@ -244,17 +244,6 @@
   color: #ffd9c9;
   font-weight: 600;
 }
-.identity-edge {
-  position: absolute;
-  right: 25px;
-  bottom: 20px;
-  z-index: 1;
-  color: #e7ebe5;
-  font-size: 12px;
-  font-weight: 900;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-}
 
 @media (max-width: 900px) {
   .identity-layout {
@@ -279,10 +268,7 @@
   .identity-page .identity-card {
     box-shadow: 6px 6px 0 #040a0d;
   }
-  .identity-edge {
-    display: none;
   }
-}
 
 /* Account pages: the artwork fills the page and one card holds the form. Sign-in centres the
    card; registration moves it to the right and sets its title over the artwork. */
@@ -302,7 +288,43 @@
   align-items: center;
   justify-content: center;
   gap: clamp(2rem, 5vw, 5rem);
-  padding: 120px 0 84px;
+  padding: 104px 0 32px;
+}
+.identity-footer {
+  position: relative;
+  z-index: 1;
+  padding: 0 0 26px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.identity-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+}
+.identity-shell .identity-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  color: rgba(244, 244, 237, 0.82);
+  text-decoration: none;
+}
+.identity-shell .identity-footer a:hover {
+  color: var(--id-lime);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.identity-shell .identity-footer a:focus-visible {
+  outline: 2px solid var(--id-lime);
+  outline-offset: 2px;
+}
+.identity-shell .identity-footer p {
+  margin: 6px 0 0;
+  color: rgba(244, 244, 237, 0.6);
+  font-size: 10px;
+  font-weight: 700;
 }
 .identity-layout-register {
   justify-content: space-between;
@@ -325,6 +347,24 @@
 }
 .identity-page .identity-card h1 {
   font-size: clamp(1.9rem, 2.5vw, 2.25rem);
+}
+/* The big title over the artwork names the register page, so the card does not repeat it.
+   The heading stays for screen readers, and shows again on small screens where the big title hides. */
+@media (min-width: 901px) {
+  .identity-page .identity-layout-register .identity-card h1 {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .identity-page .identity-layout-register .identity-card .identity-lede {
+    margin-top: 0;
+    color: #f4f4ed;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
 }
 .identity-page .identity-card .identity-lede {
   margin: 0.7rem 0 0;
@@ -441,8 +481,18 @@
 .identity-page .identity-primary {
   justify-content: center;
 }
+.identity-page .identity-card:has(.steam-step) {
+  min-height: 0;
+}
 .identity-page .steam-step {
-  text-align: left;
+  text-align: center;
+}
+/* One line is enough above the sign-in form. */
+.identity-page .identity-card:has(.steam-existing) .identity-lede {
+  display: none;
+}
+.identity-shell .steam-existing > p {
+  margin: 0;
 }
 .identity-page .identity-card .steam-step > .provider-row {
   grid-auto-flow: row;
@@ -465,7 +515,7 @@
   .identity-layout,
   .identity-layout-register {
     justify-content: center;
-    padding: 104px 0 64px;
+    padding: 104px 0 40px;
   }
   .identity-shell .identity-layout-register .identity-title {
     display: none;

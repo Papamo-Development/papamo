@@ -108,8 +108,8 @@ export function SteamStep({
     if (signingIn) return <div className="steam-step">{signIn}</div>;
     if (existing) {
       return (
-        <div className="steam-step">
-          <p>Sign in to the account you already have. You link Steam on the next step.</p>
+        <div className="steam-step steam-existing">
+          <p>Sign in first, then link Steam.</p>
           {signIn}
           <Button className="identity-link" disabled={busy} onClick={() => setExisting(false)}>
             Back
@@ -119,21 +119,17 @@ export function SteamStep({
     }
     return (
       <div className="steam-step">
-        <p>
-          Steam asks you to confirm your account on its own page, with your Steam name and avatar. We never see your
-          Steam password.
-        </p>
         <div className="provider-row">
           <Button className="identity-primary" disabled={busy} onClick={onSteam}>
             <BrandIcon name="steam" />
             Continue with Steam
           </Button>
           <Button disabled={busy} onClick={() => setExisting(true)}>
-            Link Steam to an account I already have
+            I already have a Papamo account
           </Button>
         </div>
         <p className="steam-hint">
-          Continue with Steam creates your account, or signs you in if this Steam account already has one.
+          New here? Continue with Steam makes your account. Steam never shares your password with us.
         </p>
       </div>
     );
