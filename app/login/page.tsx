@@ -25,6 +25,7 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
     <Login
       username={username}
       registering={params.mode === "register"}
+      steam={params.steam !== undefined}
       product={typeof params.product === "string" ? params.product : undefined}
     />
   );

@@ -489,8 +489,57 @@ export async function POST(
       });
       return out;
     }
+    if (action.startsWith("steam-")) {
+      // /login?steam=1, where the 1.6 Competitive Steam group's bot sends a Steam account that has
+      // no Papamo account: link Steam to the signed-in account, or name the account Steam sign-in
+      // just created. Steam's own sign-in proves the Steam account.
+      if (!session) return reply({ error: "Sign in again." }, 401);
+      const failed = async (r: Response, fallback: string) => {
+        const error = await r.json().catch(() => ({}));
+        return reply(
+          { error: typeof error.message === "string" ? error.message : fallback },
+          [400, 401, 409, 429].includes(r.status) ? r.status : 503,
+        );
+      };
+      if (action === "steam-state") {
+        const [links, name] = await Promise.all([
+          remote(identity + "/auth/social/connections", session),
+          remote(identity + "/auth/username/status", session),
+        ]);
+        if (!links.ok) return failed(links, "Could not check your account.");
+        if (!name.ok) return failed(name, "Could not check your account.");
+        return reply({
+          linked: (await links.json()).steam?.connected === true,
+          needsUsername: (await name.json()).requiresUsernameSetup === true,
+        });
+      }
+      if (action === "steam-link-start") {
+        const r = await remote(identity + "/auth/social/link/start", session, { provider: "steam", client: "web" });
+        if (!r.ok) return failed(r, "Steam sign-in is unavailable. Try again in a minute.");
+        const s = await r.json();
+        if (new URL(s.authorizationUrl).protocol !== "https:") return reply({ error: "Invalid provider URL." }, 502);
+        const out = reply({ url: s.authorizationUrl });
+        out.cookies.set(attemptCookie, seal("attempt", s.pollToken), { ...cookieOptions, maxAge: 600 });
+        return out;
+      }
+      if (action === "steam-link-poll") {
+        if (!attempt) return reply({ error: "Steam sign-in expired. Start again." }, 401);
+        const r = await remote(identity + "/auth/social/link/complete", session, { pollToken: attempt });
+        if (r.status === 202) return reply({ pending: true });
+        if (!r.ok) return failed(r, "Could not link Steam. Try again.");
+        const out = reply({ ok: true });
+        out.cookies.delete(attemptCookie);
+        return out;
+      }
+      if (action === "steam-username") {
+        const r = await remote(identity + "/auth/username", session, { username: data.username });
+        if (!r.ok) return failed(r, "Could not save that username. Try another.");
+        return reply({ ok: true, username: (await r.json()).username });
+      }
+      return reply({ error: "Unknown action." }, 404);
+    }
     if (action === "start") {
-      if (!["google", "discord"].includes(data.provider))
+      if (!["google", "discord", "steam"].includes(data.provider))
         return reply({ error: "Unknown provider." }, 400);
       const r = await remote(identity + "/auth/social/start", undefined, {
         provider: data.provider,

@@ -6,6 +6,7 @@ import Image from "next/image";
 import { ArrowUpRight, ChevronLeft } from "lucide-react";
 import { DownloadButton } from "../sms/download-button";
 import { SiteHeader } from "../site-chrome";
+import { SteamStep } from "./steam-step";
 import "./style.css";
 async function call(action: string, data: object = {}) {
   const r = await fetch("/login/api/" + action, {
@@ -27,10 +28,13 @@ export default function Login({
   username,
   registering,
   product,
+  steam = false,
 }: {
   username?: string;
   registering: boolean;
   product?: string;
+  /** /login?steam=1: where the Steam group's bot sends a Steam account that has no account yet. */
+  steam?: boolean;
 }) {
   const [register, setRegister] = useState(registering),
     [busy, setBusy] = useState(false),
@@ -84,7 +88,8 @@ export default function Login({
     };
   }, [step]);
   useEffect(() => {
-    if (!username) return;
+    // The Steam step stays on this page after sign-in, to confirm the link.
+    if (!username || steam) return;
     let sequence = 0;
     async function returnToDesktop() {
       if (window.location.hash === "#browser-autofill") {
@@ -128,7 +133,7 @@ export default function Login({
       sequence++;
       window.removeEventListener("hashchange", returnToDesktop);
     };
-  }, [username]);
+  }, [username, steam]);
   function social(provider: string) {
     const w = window.open("about:blank", "_blank");
     if (!w) {
@@ -149,26 +154,7 @@ export default function Login({
     });
   }
   const vault = product === "psms" || product === "pvault";
-  const form = (
-    <section className={vault ? "vault-login-form" : "identity-card"} aria-labelledby="identity-heading">
-      {vault && <Image src="/vault/icon.svg" alt="" width={68} height={68} priority unoptimized />}
-      <h1 id="identity-heading">
-        {username
-          ? "Continuing sign-in…"
-          : register
-            ? "Create your account"
-            : vault ? "Sign in to pVault" : "Sign in"}
-      </h1>
-      <p className="identity-lede">
-        {username
-          ? "Signed in as " + username
-          : vault && register ? "Create a Papamo account to use pVault."
-          : (product && purpose[product]) ||
-            "One account for 1.6 Competitive, pVault and pAutofill."}
-      </p>
-      {username ? (
-        <a href="/vault?tab=messages">Continue to inbox</a>
-      ) : step ? (
+  const signIn = step ? (
         <>
           <p>
             {step === "poll"
@@ -286,6 +272,42 @@ export default function Login({
               : "Create a Papamo account"}
           </Button>}
         </>
+  );
+  const form = (
+    <section className={vault ? "vault-login-form" : "identity-card"} aria-labelledby="identity-heading">
+      {vault && <Image src="/vault/icon.svg" alt="" width={68} height={68} priority unoptimized />}
+      <h1 id="identity-heading">
+        {steam
+          ? "Use your Steam account"
+          : username
+          ? "Continuing sign-in…"
+          : register
+            ? "Create your account"
+            : vault ? "Sign in to pVault" : "Sign in"}
+      </h1>
+      <p className="identity-lede">
+        {steam
+          ? "Play 1.6 Competitive from Steam chat with a Papamo account."
+          : username
+          ? "Signed in as " + username
+          : vault && register ? "Create a Papamo account to use pVault."
+          : (product && purpose[product]) ||
+            "One account for 1.6 Competitive, pVault and pAutofill."}
+      </p>
+      {steam ? (
+        <SteamStep
+          username={username}
+          busy={busy}
+          act={act}
+          call={call}
+          signIn={signIn}
+          signingIn={Boolean(step)}
+          onSteam={() => social("steam")}
+        />
+      ) : username ? (
+        <a href="/vault?tab=messages">Continue to inbox</a>
+      ) : (
+        signIn
       )}
       <div role="status" className="identity-notice">
         {notice}

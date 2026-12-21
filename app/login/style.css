@@ -368,3 +368,10 @@
   background: transparent;
 }
 .vault-login .vault-back:hover { background: light-dark(#eef2f1, #292e36); }
+/* /login?steam=1: sign in with Steam, then link or name the account. */
+.steam-step { display: grid; gap: 0.75rem; margin: 1.5rem 0 0; }
+.steam-step p { margin: 0; }
+.steam-step .provider-row, .steam-step form { margin: 0.5rem 0 0; }
+.steam-step .steam-wait { min-height: 1.6em; }
+.steam-step .steam-hint { font-size: 0.9rem; opacity: 0.85; }
+.steam-step .steam-done { color: var(--id-lime, inherit); font-weight: 700; overflow-wrap: anywhere; }
