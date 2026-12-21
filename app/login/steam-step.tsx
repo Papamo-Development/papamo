@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BrandIcon } from "./brand-icons";
 
 // /login?steam=1: where the 1.6 Competitive Steam group's bot sends a Steam account that has no
 // Papamo account. The player signs in through Steam, which shows the account's name and avatar
@@ -124,6 +125,7 @@ export function SteamStep({
         </p>
         <div className="provider-row">
           <Button className="identity-primary" disabled={busy} onClick={onSteam}>
+            <BrandIcon name="steam" />
             Continue with Steam
           </Button>
           <Button disabled={busy} onClick={() => setExisting(true)}>
@@ -171,6 +173,7 @@ export function SteamStep({
         ) : (
           <>
             <Button className="identity-primary" disabled={busy} onClick={link}>
+              <BrandIcon name="steam" />
               Link Steam to {name}
             </Button>
             <Button

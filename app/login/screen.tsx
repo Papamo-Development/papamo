@@ -3,10 +3,11 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Image from "next/image";
-import { ArrowUpRight, ChevronLeft } from "lucide-react";
+import { ArrowRight, ChevronLeft } from "lucide-react";
 import { DownloadButton } from "../sms/download-button";
 import { SiteHeader } from "../site-chrome";
 import { SteamStep } from "./steam-step";
+import { BrandIcon } from "./brand-icons";
 import "./style.css";
 async function call(action: string, data: object = {}) {
   const r = await fetch("/login/api/" + action, {
@@ -36,8 +37,9 @@ export default function Login({
   /** /login?steam=1: where the Steam group's bot sends a Steam account that has no account yet. */
   steam?: boolean;
 }) {
-  const [register, setRegister] = useState(registering),
-    [busy, setBusy] = useState(false),
+  // Registration is its own page, /register, with this same layout.
+  const register = registering;
+  const [busy, setBusy] = useState(false),
     [step, setStep] = useState(""),
     [notice, setNotice] = useState("");
 
@@ -154,6 +156,32 @@ export default function Login({
     });
   }
   const vault = product === "psms" || product === "pvault";
+  const query = product ? "?product=" + encodeURIComponent(product) : "";
+  // Desktop apps pass their return address in the fragment; keep it across the two pages.
+  const go = (path: string) => (e: React.MouseEvent) => {
+    e.preventDefault();
+    window.location.assign(path + query + window.location.hash);
+  };
+  const providers = (vault ? ["Google", "Discord"] : ["Google", "Discord", "Steam"]) as ("Google" | "Discord" | "Steam")[];
+  // Icons alone on the account pages; pVault keeps the names beside them.
+  const providerRow = (
+    <div className="provider-row">
+      {providers.map((v) => (
+        <Button
+          key={v}
+          type="button"
+          className={"provider-" + v.toLowerCase()}
+          aria-label={"Continue with " + v}
+          title={"Continue with " + v}
+          disabled={busy}
+          onClick={() => social(v.toLowerCase())}
+        >
+          <BrandIcon name={v.toLowerCase() as Lowercase<typeof v>} />
+          {vault && v}
+        </Button>
+      ))}
+    </div>
+  );
   const signIn = step ? (
         <>
           <p>
@@ -195,21 +223,12 @@ export default function Login({
         </>
       ) : (
         <>
-          <div className="provider-row">
-            {["Google", "Discord"].map((v) => (
-              <Button
-                key={v}
-                aria-label={"Continue with " + v}
-                disabled={busy}
-                onClick={() => social(v.toLowerCase())}
-              >
-                {vault ? v : "Continue with " + v}
-              </Button>
-            ))}
-          </div>
-          <div className="identity-or">
-            <span>or with a username</span>
-          </div>
+          {vault && providerRow}
+          {vault && (
+            <div className="identity-or">
+              <span>or with a username</span>
+            </div>
+          )}
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -251,26 +270,34 @@ export default function Login({
                 required
               />
             </label>
-            <Button
-              type="submit"
-              className="identity-primary"
-              disabled={busy}
-            >
-              {register ? "Create account" : "Sign in"}
-              {!vault && <ArrowUpRight aria-hidden="true" />}
-            </Button>
+            {!vault && (
+              <p className="identity-caption">
+                {register ? "You can also create an account with" : "Or sign in with"}
+              </p>
+            )}
+            {!vault && providerRow}
+            {vault ? (
+              <Button type="submit" className="identity-primary" disabled={busy}>
+                {register ? "Create account" : "Sign in"}
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                className="identity-go"
+                aria-label={register ? "Create account" : "Sign in"}
+                disabled={busy}
+              >
+                <ArrowRight aria-hidden="true" />
+              </Button>
+            )}
           </form>
-          {(!vault || !register) && <Button
-            className="identity-link"
-            onClick={() => {
-              setRegister(!register);
-              setNotice("");
-            }}
-          >
-            {register
-              ? "Already registered? Sign in"
-              : "Create a Papamo account"}
-          </Button>}
+          {!steam && (!vault || !register) && <p className="identity-switch">
+            <a className="identity-link" href={(register ? "/login" : "/register") + query} onClick={go(register ? "/login" : "/register")}>
+              {vault
+                ? "Create a Papamo account"
+                : register ? "Already have an account?" : "Create account"}
+            </a>
+          </p>}
         </>
   );
   const form = (
@@ -317,21 +344,23 @@ export default function Login({
   if (vault) {
     return (
       <main className="vault-login">
-        {step || register ? (
+        {step ? (
           <button
             className="vault-back"
             aria-label="Back"
             disabled={busy}
             onClick={() => {
-              if (step) {
-                popup.current?.close();
-                setStep("");
-              } else setRegister(false);
+              popup.current?.close();
+              setStep("");
               setNotice("");
             }}
           >
             <ChevronLeft aria-hidden="true" />
           </button>
+        ) : register ? (
+          <a className="vault-back" href={"/login" + query} onClick={go("/login")} aria-label="Back">
+            <ChevronLeft aria-hidden="true" />
+          </a>
         ) : (
           <a className="vault-back" href="/vault" aria-label="Back">
             <ChevronLeft aria-hidden="true" />
@@ -354,19 +383,12 @@ export default function Login({
       />
       <div className="identity-shade" />
       <SiteHeader />
-      <div className="identity-layout shell">
-        <div className="identity-intro">
-          <div className="identity-tag" aria-hidden="true">
-            Papamo account
-          </div>
+      <div className={"identity-layout shell" + (register && !steam ? " identity-layout-register" : "")}>
+        {register && !steam && (
           <p className="identity-title" aria-hidden="true">
-            One <em>account.</em>
+            Create an account
           </p>
-          <p className="identity-deck">
-            Play 1.6 Competitive, keep your texts in pSMS and fill codes with
-            pAutofill, all with the same sign-in.
-          </p>
-        </div>
+        )}
         {form}
       </div>
       <div className="identity-edge" aria-hidden="true">

@@ -284,6 +284,200 @@
   }
 }
 
+/* Account pages: the artwork fills the page and one card holds the form. Sign-in centres the
+   card; registration moves it to the right and sets its title over the artwork. */
+.identity-page {
+  box-sizing: border-box;
+}
+.identity-page .site-header {
+  border-bottom: 0;
+}
+.identity-shade {
+  background:
+    linear-gradient(0deg, rgba(5, 14, 19, 0.85), rgba(5, 14, 19, 0.35) 45%, rgba(5, 14, 19, 0.6)),
+    rgba(5, 14, 19, 0.25);
+}
+.identity-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2rem, 5vw, 5rem);
+  padding: 120px 0 84px;
+}
+.identity-layout-register {
+  justify-content: space-between;
+}
+.identity-shell .identity-layout-register .identity-title {
+  align-self: flex-end;
+  margin-bottom: 2rem;
+  font-size: clamp(48px, 6vw, 100px);
+  line-height: 0.9;
+  text-shadow: 5px 5px 0 #071014;
+}
+.identity-page .identity-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 30rem);
+  min-height: 34rem;
+  padding: clamp(28px, 3.4vw, 48px) clamp(22px, 3vw, 44px) clamp(22px, 2.4vw, 30px);
+  text-align: center;
+}
+.identity-page .identity-card h1 {
+  font-size: clamp(1.9rem, 2.5vw, 2.25rem);
+}
+.identity-page .identity-card .identity-lede {
+  margin: 0.7rem 0 0;
+  font-size: 1rem;
+}
+.identity-page .identity-card form {
+  gap: 0.75rem;
+  margin: 1.6rem 0 0;
+}
+/* The label sits inside its field. */
+.identity-page .identity-card label {
+  gap: 0;
+  padding: 0.5rem 0.8rem 0.25rem;
+  border: 2px solid #40575c;
+  background: #0a1316;
+  font-size: 0.7rem;
+  text-align: left;
+  color: #9fb0ad;
+  cursor: text;
+}
+.identity-page .identity-card label:hover {
+  border-color: #6f8789;
+}
+.identity-page .identity-card label:focus-within {
+  border-color: var(--id-lime);
+}
+.identity-page .identity-card label input {
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f4f4ed;
+  outline: 0;
+}
+.identity-caption,
+.identity-shell .identity-card .identity-caption {
+  margin: 1rem 0 0;
+  color: #9fb0ad;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.identity-page .identity-card .provider-row {
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  margin: 0;
+}
+.identity-page .provider-row button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+}
+.identity-page .provider-row button:hover:not(:disabled) {
+  transform: translateY(-2px);
+}
+.identity-page .provider-google,
+.identity-page .provider-google:hover:not(:disabled) {
+  background: #fff;
+}
+.identity-page .provider-discord,
+.identity-page .provider-discord:hover:not(:disabled) {
+  background: #5865f2;
+  color: #fff;
+}
+.identity-page .provider-steam,
+.identity-page .provider-steam:hover:not(:disabled) {
+  background: #2a475e;
+  color: #fff;
+}
+.brand-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.identity-page .identity-go {
+  justify-self: center;
+  width: 68px;
+  min-height: 68px;
+  margin-top: 1.5rem;
+  padding: 0;
+  border-color: var(--id-lime);
+  background: var(--id-lime);
+  color: var(--id-ink);
+  box-shadow: 5px 5px 0 #050a0c;
+}
+.identity-page .identity-go:hover:not(:disabled) {
+  background: var(--id-lime);
+  transform: translate(-2px, -2px);
+  box-shadow: 7px 7px 0 #050a0c;
+}
+.identity-page .identity-go svg {
+  width: 28px;
+  height: 28px;
+}
+.identity-shell .identity-switch {
+  margin: auto 0 0;
+  padding-top: 1.25rem;
+}
+.identity-shell a.identity-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: #dfe6df;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+.identity-shell a.identity-link:hover {
+  color: var(--id-lime);
+}
+.identity-page .identity-primary {
+  justify-content: center;
+}
+.identity-page .steam-step {
+  text-align: left;
+}
+.identity-page .identity-card .steam-step > .provider-row {
+  grid-auto-flow: row;
+  gap: 0.75rem;
+}
+.identity-page .steam-step > .provider-row button {
+  min-height: 50px;
+  padding: 0.6rem 1.1rem;
+  border: 2px solid #c9d4cd;
+  white-space: normal;
+  text-wrap: balance;
+}
+.identity-page .steam-step > .provider-row .identity-primary {
+  border-color: var(--id-lime);
+}
+.identity-page .steam-step > .provider-row button:hover:not(:disabled) {
+  transform: none;
+}
+@media (max-width: 900px) {
+  .identity-layout,
+  .identity-layout-register {
+    justify-content: center;
+    padding: 104px 0 64px;
+  }
+  .identity-shell .identity-layout-register .identity-title {
+    display: none;
+  }
+  .identity-page .identity-card {
+    min-height: 0;
+  }
+  .identity-shade {
+    background: rgba(5, 14, 19, 0.7);
+  }
+}
+
 /* The vault uses the same quiet, system-themed surface as the desktop app. */
 .vault-login {
   color-scheme: light dark;
@@ -351,6 +545,10 @@
   color: var(--vault-muted);
 }
 .vault-login :is(a,button):hover { text-decoration: underline; text-underline-offset: 3px; }
+.vault-login .provider-row button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.vault-login .provider-discord svg { color: #5865f2; }
+.vault-login .identity-switch { margin: 8px 0 0; }
+.vault-login a.identity-link { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .vault-login :focus-visible { outline: 2px solid var(--vault-link); outline-offset: 3px; }
 .vault-login .identity-notice:not(:empty) { color: light-dark(#962920,#ffb6a8); border-color: currentColor; text-align: left; }
 .vault-login .vault-back {
