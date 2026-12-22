@@ -37,8 +37,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
     title: { absolute: c.seoTitle },
     description: c.seoDescription,
     alternates: { canonical: url, languages: { ...Object.fromEntries(supportedLocales.map(lang => [lang, pathForLocale(lang)])), "x-default": pathForLocale("en") } },
-    openGraph: { type: "website", title: c.seoTitle, description: c.seoDescription, url, siteName: "1.6 Competitive", locale: localeTags[locale].replace("-", "_"), images: [{ url: "/images/16competitive/creator-dashboard-preview.png", width: 1280, height: 720, alt: c.creators }] },
-    twitter: { card: "summary_large_image", title: c.seoTitle, description: c.seoDescription, images: ["/images/16competitive/creator-dashboard-preview.png"] },
+    openGraph: { type: "website", title: c.seoTitle, description: c.seoDescription, url, siteName: "1.6 Competitive", locale: localeTags[locale].replace("-", "_"), images: [{ url: "/images/16competitive/creator-dashboard-2026-12.png", width: 2560, height: 1440, alt: c.creators }] },
+    twitter: { card: "summary_large_image", title: c.seoTitle, description: c.seoDescription, images: ["/images/16competitive/creator-dashboard-2026-12.png"] },
   };
 }
 
@@ -58,8 +58,8 @@ export default async function ProgramsPage({ searchParams }: PageProps) {
       <SiteHeader copy={translations[locale].chrome} action={<LanguageSwitcher locale={locale} label={translations[locale].language.label} />} />
       <div className={`shell ${styles.heroInner}`}><h1>{c.title}</h1><p className={styles.intro}>{c.intro}</p><div className={styles.actions}><a className={styles.primary} href="https://discord.gg/E2G3pcbTuu" target="_blank" rel="noopener noreferrer">{c.contact} <ArrowUpRight size={18} /></a><Link className={styles.secondary} href="/16competitive">{c.back} <ArrowUpRight size={18} /></Link></div><PartnerShowcase locale={locale} showAction={false} /></div>
     </div>
-    <section id="partners" className={styles.program}><div className={`shell ${styles.programGrid}`}><div><h2>{c.partners}</h2><p>{c.partnerBody}</p><ul>{c.partnerFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul></div><figure className={styles.preview}><Image src="/images/16competitive/partner-dashboard-preview.png" alt={`${c.community} — ${c.sample}`} width={1280} height={720} sizes="(max-width: 800px) 100vw, 54vw" /><figcaption>{c.sample}</figcaption></figure></div></section>
-    <section id="creators" className={`${styles.program} ${styles.creators}`}><div className={`shell ${styles.programGrid}`}><div><h2>{c.creators}</h2><p>{c.creatorBody}</p><ul>{c.creatorFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul></div><figure className={styles.preview}><Image src="/images/16competitive/creator-dashboard-preview.png" alt={`${c.creators} — ${c.sample}`} width={1280} height={720} sizes="(max-width: 800px) 100vw, 54vw" /><figcaption>{c.sample}</figcaption></figure></div></section>
+    <section id="partners" className={styles.program}><div className={`shell ${styles.programGrid}`}><div><h2>{c.partners}</h2><p>{c.partnerBody}</p><ul>{c.partnerFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul></div><figure className={styles.preview}><Image src="/images/16competitive/partner-dashboard-2026-12.png" alt={`${c.community} — ${c.sample}`} width={2560} height={1440} sizes="(max-width: 800px) 100vw, 54vw" /><figcaption>{c.sample}</figcaption></figure></div></section>
+    <section id="creators" className={`${styles.program} ${styles.creators}`}><div className={`shell ${styles.programGrid}`}><div><h2>{c.creators}</h2><p>{c.creatorBody}</p><ul>{c.creatorFeatures.map((feature) => <li key={feature}>{feature}</li>)}</ul></div><figure className={styles.preview}><Image src="/images/16competitive/creator-dashboard-2026-12.png" alt={`${c.creators} — ${c.sample}`} width={2560} height={1440} sizes="(max-width: 800px) 100vw, 54vw" /><figcaption>{c.sample}</figcaption></figure></div></section>
     <section className={styles.finalCta}><div className="shell"><h2>{c.title}</h2><a className={styles.primary} href="https://discord.gg/E2G3pcbTuu" target="_blank" rel="noopener noreferrer">{c.contact} <ArrowUpRight size={18} /></a></div></section>
     <SiteFooter showValveNotice copy={translations[locale].chrome} />
   </main>;
