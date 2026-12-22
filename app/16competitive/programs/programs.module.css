@@ -24,6 +24,10 @@
 .creators { background: #253339; color: #f7f4eb; border-top: 3px solid #071112; }
 .creators li { background: #18252b; border-color: var(--lime); }
 .creators .preview { box-shadow: 12px 12px 0 #0a1114; }
+.launcher { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 28px 48px; margin-top: 80px; padding: 36px 40px; background: #10181d; color: #f5f4eb; border: 3px solid #071112; }
+.launcher>div { flex: 1 1 480px; min-width: 0; }
+.launcher h3 { margin: 0; font-size: clamp(30px, 3.4vw, 48px); font-weight: 900; line-height: 1; letter-spacing: -.03em; text-transform: uppercase; }
+.program .launcher p { max-width: 760px; margin: 16px 0 0; color: #d1d8d7; }
 .servers { background: #10181d; color: #f5f4eb; border-top: 3px solid #071112; }
 .serversIntro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 56px; }
 .servers p { max-width: 720px; margin: 24px 0 0; color: #d1d8d7; }
@@ -47,7 +51,7 @@
 .finalCta { padding: 100px 0; background: var(--lime); color: #0b1514; }
 .finalCta h2 { max-width: 900px; font-size: clamp(44px, 6vw, 82px); margin-bottom: 32px; }
 .finalCta .primary { color: var(--lime); background: #0b1514; border-color: #0b1514; }
-@media (max-width: 800px) { .programGrid { grid-template-columns: 1fr; } .program { padding: 70px 0; } .heroInner { padding-top: 150px; } }
+@media (max-width: 800px) { .launcher { margin-top: 56px; padding: 28px 22px; } .launcher>div { flex-basis: 100%; } .programGrid { grid-template-columns: 1fr; } .program { padding: 70px 0; } .heroInner { padding-top: 150px; } }
 @media (max-width: 1000px) { .program .communities { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .program .communities { grid-template-columns: 1fr; } .communityArt { height: 130px; } .communityArt img { width: 115px; height: 115px; } .hero { min-height: 640px; } .heroInner { padding-bottom: 65px; } .actions { flex-direction: column; } .primary, .secondary { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .heroVideo { display: none; } }
