@@ -31,7 +31,7 @@ function safeLink(value: unknown): string | null {
   } catch { return null; }
 }
 
-async function getPartners(): Promise<Partner[]> {
+export async function getPartners(): Promise<Partner[]> {
   try {
     const response = await fetch("https://16competitive.papamo.dev/partners/showcase", { next: { revalidate: 60 } });
     if (!response.ok) return verifiedPartners;
