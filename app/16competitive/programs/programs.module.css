@@ -24,9 +24,14 @@
 .creators { background: #253339; color: #f7f4eb; border-top: 3px solid #071112; }
 .creators li { background: #18252b; border-color: var(--lime); }
 .creators .preview { box-shadow: 12px 12px 0 #0a1114; }
+.servers { background: #10181d; color: #f5f4eb; border-top: 3px solid #071112; }
+.serversIntro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 32px; margin-bottom: 56px; }
+.servers p { max-width: 720px; margin: 24px 0 0; color: #d1d8d7; }
+.serverShots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px; }
+.servers .preview { border-color: #34454d; box-shadow: 12px 12px 0 #060b0e; }
 .finalCta { padding: 100px 0; background: var(--lime); color: #0b1514; }
 .finalCta h2 { max-width: 900px; font-size: clamp(44px, 6vw, 82px); margin-bottom: 32px; }
 .finalCta .primary { color: var(--lime); background: #0b1514; border-color: #0b1514; }
-@media (max-width: 800px) { .programGrid { grid-template-columns: 1fr; } .program { padding: 70px 0; } .heroInner { padding-top: 150px; } }
+@media (max-width: 800px) { .serverShots, .programGrid { grid-template-columns: 1fr; } .program { padding: 70px 0; } .heroInner { padding-top: 150px; } }
 @media (max-width: 560px) { .hero { min-height: 640px; } .heroInner { padding-bottom: 65px; } .actions { flex-direction: column; } .primary, .secondary { width: 100%; } }
 @media (prefers-reduced-motion: reduce) { .heroVideo { display: none; } }
