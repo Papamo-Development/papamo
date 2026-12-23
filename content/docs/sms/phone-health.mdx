@@ -5,7 +5,7 @@ description: "Know when iOS turns your pSMS automation off, and turn it back on.
 
 iOS sometimes turns Shortcuts automations off, or back to asking before they run, without telling you. It can happen after an iOS update, after you reinstall the shortcut, or for no clear reason. Your iPhone then quietly stops sending texts to pSMS.
 
-pSMS watches for this three ways and shows a warning on the web, in pSMS for Mac, and in **Settings → iPhone**:
+pSMS watches for this three ways and shows a warning on the web, in pSMS for Mac, in **Settings → iPhone**, and in pAutofill (its browser extension and desktop app), where a missing code is first noticed:
 
 | Signal | What it needs | What it catches |
 | --- | --- | --- |
@@ -34,4 +34,4 @@ Each morning the iPhone tells pSMS it's still set up. Nothing is sent to your in
 
 - CLI: `psms manage health` shows each phone's last text and check-in, and a warning when something looks wrong.
 - MCP: the `phone_health` tool.
-- API: `GET /v1/health`, `POST /v1/checkin` (with the phone's upload token) and `POST /v1/health/missed`.
+- API: `GET /v1/health`, `POST /v1/checkin` (with the phone's upload token) and `POST /v1/health/missed`. pAutofill reads the same report from `GET /v1/otp/health` with its Browser autofill token.
