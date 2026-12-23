@@ -1,5 +1,6 @@
 import { startVault } from "./startup.js";
 import { createVault } from "./vault.js";
+import { emailCodes } from "./email-codes.js";
 import { remember, recall, forget } from "./device-key.js";
 import { renderSVG } from "./qr.js";
 function smsKeyBytes(raw) {
@@ -73,12 +74,15 @@ const pv = createVault({
   async unlock(words) {
     const ticket = generation;
     const {restoreKey, vaultEntropy} = await import("./recovery-kit.js");
-    const entropy = vaultEntropy(words);
-    if (!entropy || !subject || activeInbox) throw Error("Use your personal 24-word recovery phrase.");
+    const found = words.toLowerCase().split(/[^a-z]+/).filter(Boolean).length;
+    if (found !== 12 && found !== 24) throw Error("Found " + found + (found === 1 ? " word" : " words") + ". Enter all 24, in order.");
+    if (!subject || activeInbox) throw Error("Use your personal 24-word recovery phrase.");
     const raw = await restoreKey(words);
+    const entropy = vaultEntropy(words);
     if (ticket !== generation) return;
+    if (!entropy) return unlockOriginal(raw);
     await unlockArchive(raw, false, entropy);
-    if (!key) throw Error("Check your recovery phrase and account.");
+    if (!key) throw Error($("unlock-error").textContent || "Check your recovery phrase and account.");
   },
   lock() {
     autoRestore = false;
@@ -1099,6 +1103,23 @@ function unlockFailed(text) {
   $("unlock-error").textContent = text;
   $("unlock-error").hidden = false;
 }
+// An original 12-word kit, given to the password vault: it opens the messages it was made for,
+// and only a 24-word kit opens passwords. An empty archive takes any key, so it isn't tried there.
+async function unlockOriginal(raw) {
+  if (total) {
+    await unlockArchive(raw, false);
+    if (!key) throw Error($("unlock-error").textContent || "Check your recovery phrase and account.");
+  }
+  throw Error((total ? "Messages unlocked. " : "") + "This is a 12-word kit. Passwords and authenticators need a 24-word kit.");
+}
+// A single-line field drops line breaks and would join the words around them.
+document.addEventListener("paste", (event) => {
+  const input = event.target, text = event.clipboardData?.getData("text/plain") ?? "";
+  if (!input.matches?.("#key, #autofill-phrase, .pv-words") || !/[\r\n]/.test(text)) return;
+  event.preventDefault();
+  input.setRangeText(text.trim().replace(/\s+/g, " "), input.selectionStart, input.selectionEnd, "end");
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+});
 async function unlockArchive(raw, persist, entropy = null) {
   $("unlock-error").hidden = true;
   if (raw.length !== 32 && !/^[0-9a-f]{64}$/.test(raw)) {
@@ -1259,7 +1280,9 @@ $("settings").onclick = async () => {
   $("erase-note").textContent = "";
   $("api-key-expiry").value = "year";
   $("api-keys-section").hidden = !!activeInbox;
+  $("email-section").hidden = !!activeInbox;
   $("settings-dialog").showModal();
+  if (!activeInbox && subject) emailCodes($("email-codes"), subject);
   void loadPhones();
   void loadTeam();
   void loadHooks();
@@ -1336,7 +1359,7 @@ $("kit-file").onchange = async () => {
     const raw = await keyFromKit(await file.arrayBuffer(), words => { entropy = vaultEntropy(words); });
     if (ticket !== generation) return;
     const vaultTab = !$("pv-body").hidden;
-    if (vaultTab && !entropy) throw Error("Use the 24-word pVault recovery PDF.");
+    if (vaultTab && !entropy) return await unlockOriginal(raw);
     await unlockArchive(raw, !vaultTab && $("trust-unlock").checked, entropy);
   } catch (error) {
     unlockFailed(error.message || "Could not read that file.");

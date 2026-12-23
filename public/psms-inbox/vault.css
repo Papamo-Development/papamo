@@ -686,3 +686,27 @@ body:has(#pv-startup) .pv-setup-logo { visibility: hidden; }
 #pv-body:has(.pv-setup) { padding-block: 60px; }
 dialog .pv-back { margin: -8px 0 0 -8px; }
 a.pv-back { color: var(--text); }
+
+.pv-upload { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Connected inboxes, in setup and in Settings. */
+.email-codes, .email-inboxes, .email-steps, .email-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.email-codes { text-align: left; }
+.email-codes > :is(:empty, [hidden]), .email-form [hidden] { display: none; }
+.email-inboxes { gap: 8px; }
+.email-inbox { border: 1px solid var(--line); border-radius: 9px; }
+.email-codes summary { cursor: pointer; }
+.email-inbox > summary { padding: 11px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.email-steps { padding: 0 12px 12px; font-size: 14px; }
+.email-steps ol { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.email-steps details ol, .email-steps details p { margin-top: 6px; }
+.email-address { display: flex; align-items: center; gap: 8px; }
+.email-codes .one-line { display: flex; flex: 1; min-width: 0; margin: 0; color: var(--muted); font-size: 13px; white-space: nowrap; }
+.one-line span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.one-line span:last-child { flex: none; }
+.email-codes p { margin: 0; max-width: none; font-size: 14px; }
+.email-codes .email-remove { justify-self: start; }
+.email-form label { display: grid; gap: 6px; font-size: 14px; }
+.email-form input { width: 100%; min-width: 0; }
+.email-form > div { display: flex; gap: 12px; }
+.email-form > div button, .email-another { flex: 1; min-height: 44px; }

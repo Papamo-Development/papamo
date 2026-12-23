@@ -1,4 +1,5 @@
 import { generator } from "./vault-generator.js";
+import { emailCodes } from "./email-codes.js";
 const by = (id) => document.getElementById(id);
 function el(tag, css = "", ...children) {
   const n = document.createElement(tag);
@@ -193,7 +194,7 @@ export function createVault(session) {
   }
   function advance(step) {
     if (step !== setup || !state?.managed) return;
-    if (step === 4) return finishSetup();
+    if (step === 5) return finishSetup();
     setup++;
     note("");
     render();
@@ -207,7 +208,7 @@ export function createVault(session) {
     const heading = el("h1", "", title);
     heading.tabIndex = -1;
     const page = el("section", "pv-setup", logo, heading,
-      el("small", "", "Step " + setup + " of 4"), el("p", "", help));
+      el("small", "", "Step " + setup + " of 5"), el("p", "", help));
     const step = setup;
     const back = step === 1 ? el("a", "pv-back") : backButton(() => {
       if (saving || step !== setup) return;
@@ -235,6 +236,15 @@ export function createVault(session) {
       setupPage("Connect your phone?",
         "Use pSMS for Android to sync encrypted messages with this vault. You can connect a phone later from Messages.")
         .append(row(skip, button("Connect phone", session.pair, "primary")));
+    } else if (step === 4) {
+      const codes = el("div", "email-codes");
+      setupPage("Get codes from your email?",
+        "Each email gets its own address to forward codes to.")
+        .append(codes, row(skip));
+      emailCodes(codes, owner, (count, adding) => {
+        skip.textContent = count ? "Next" : "Not now";
+        skip.className = count && !adding ? "primary" : "";
+      });
     } else {
       const count = state.accounts.filter(a => a.kind === "KDBX").length;
       const found = count === 1 ? "1 KeePass authenticator is ready." : count + " KeePass authenticators are ready.";
@@ -286,7 +296,7 @@ export function createVault(session) {
         URL.revokeObjectURL(url);
         pixels?.data.fill(0);
       }
-      if (live()) advance(4);
+      if (live()) advance(5);
     });
   }
   function importLinks() {
@@ -299,7 +309,7 @@ export function createVault(session) {
       if (!live()) return;
       const result = await call("import-codes", {text});
       show(result);
-      if (live()) advance(4);
+      if (live()) advance(5);
     });
   }
   function lock() {
@@ -620,7 +630,7 @@ export function createVault(session) {
       ),
     );
     if (!team) {
-      const input = el("input");
+      const input = el("input", "pv-words");
       input.type = "password";
       input.autocomplete = "off";
       input.required = true;
@@ -634,16 +644,15 @@ export function createVault(session) {
         submit.disabled = true;
         try {
           await session.unlock(input.value);
-        } catch {
-          note("Check your 24 words and account.", true);
+        } catch (error) {
+          note(error.message || "Check your 24 words and account.", true);
         } finally {
           submit.disabled = false;
         }
       };
-      box.append(
-        f,
-        row(button("Use recovery PDF", () => by("kit-file").click())),
-      );
+      const pdf = button("Use recovery PDF", () => by("kit-file").click(), "pv-upload");
+      pdf.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+      box.append(f, row(pdf));
       if (owner && session.canCreate())
         box.append(row(button("Create a 24-word kit", newKit)));
     }

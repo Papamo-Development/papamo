@@ -50,7 +50,7 @@ export async function POST(req: NextRequest) {
   )
     return fail(403);
   const action = req.headers.get("x-vault-action");
-  if (!["read", "write", "codes", "save-codes", "icon"].includes(action ?? ""))
+  if (!["read", "write", "codes", "save-codes", "icon", ...Object.keys(inboxCalls)].includes(action ?? ""))
     return fail(400);
   try {
     const session = unseal("session", req.cookies.get(sessionCookie)?.value);
@@ -63,6 +63,8 @@ export async function POST(req: NextRequest) {
     if (req.headers.get("x-pvault-subject") !== subject) return fail(409);
     const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
     if (!key) return fail(503);
+    if (action && action in inboxCalls)
+      return await inboxes(req, subject, key, inboxCalls[action]);
     const grant = await remote(archive + "/auth/exchange", key, {
       subject: player.id,
       username: player.username,
@@ -170,6 +172,55 @@ async function codes(
     );
     if (!r.ok || write) return fail(r.ok ? 204 : r.status);
     return new Response(r.body, {
+      headers: { ...headers, "Content-Type": "application/json" },
+    });
+  } finally {
+    await remote(
+      autofillServer + "/v1/account/session",
+      token,
+      undefined,
+      "DELETE",
+    ).catch(() => null);
+  }
+}
+
+// The receiver keeps one connector address per connected inbox. Its Gmail confirmation is
+// encrypted for the page that asks, so this route never sees the link.
+const inboxCalls: Record<string, { method: string; path: string }> = {
+  inboxes: { method: "GET", path: "/v1/inboxes" },
+  "add-inbox": { method: "POST", path: "/v1/inboxes" },
+  "remove-inbox": { method: "DELETE", path: "/v1/inboxes" },
+  "inbox-confirmation": { method: "POST", path: "/v1/setup/confirmation" },
+};
+async function inboxes(
+  req: NextRequest,
+  subject: string,
+  key: string,
+  { method, path }: { method: string; path: string },
+) {
+  let body: object | undefined;
+  if (method !== "GET") {
+    const data = JSON.parse(new TextDecoder().decode(await bounded(req, 2048)));
+    if (path === "/v1/inboxes") {
+      if (typeof data?.email !== "string") return fail(400);
+      body = { email: data.email };
+    } else {
+      if (typeof data?.publicKey !== "string") return fail(400);
+      body = { scope: "account", publicKey: data.publicKey };
+    }
+  }
+  const grant = await remote(
+    autofillServer + "/v1/account/exchange",
+    autofillKey(key),
+    { subject },
+  );
+  if (!grant.ok) return fail(503);
+  const { token } = await grant.json();
+  if (!token) return fail(503);
+  try {
+    const r = await remote(autofillServer + path, token, body, method);
+    if (r.status !== 200) return fail(r.status);
+    return new Response(await r.text(), {
       headers: { ...headers, "Content-Type": "application/json" },
     });
   } finally {

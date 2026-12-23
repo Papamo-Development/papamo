@@ -14,10 +14,12 @@ Link the account to its sign-in site to see the current code beside the verifica
 1. **Install the extension.** Open the [Chrome Web Store listing](https://chromewebstore.google.com/detail/psms-autofill/kfenemchnddldcdajamkllejlbekfphe) and select **Add to Chrome**. Chrome keeps the extension up to date automatically. In Firefox, open the [Firefox Add-ons listing](https://addons.mozilla.org/en-US/firefox/addon/pautofill/) and select **Add to Firefox**.
 2. **Sign in with Papamo.** Open pAutofill setup and continue with your existing Papamo account.
 3. **Set up SMS.** Connect your pSMS inbox and unlock it with your recovery kit if prompted.
-4. **Set up email.** Copy your account alias. Use it at signup or add it in [Gmail forwarding settings](https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F%23settings%2Ffwdandpop), click **Next**, and complete Google's identity check if prompted. Check the alias in the popup and click **Proceed**. Open the confirmation link in pAutofill, then create a Gmail filter for the verification messages you want to forward.
+4. **Connect your email.** Enter an email address you get codes on. pAutofill makes a connector address for that inbox only. Add it in [Gmail forwarding settings](https://accounts.google.com/AccountChooser?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F%23settings%2Ffwdandpop), click **Next**, and complete Google's identity check if prompted. Check the address in the popup and click **Proceed**. Open the confirmation link in pAutofill, then create a Gmail filter for the verification messages you want to forward. Choose **Add another email** for each other inbox. You can also connect an inbox while setting up pVault, or in pVault under **Settings → Email codes**.
 5. **Finish setup.** Keep the setup tab open for email. Click the suggestion on the site where you want to fill a code.
 
-You can also enter the alias directly when signing up on a site and skip the Gmail steps. To receive codes on your own domain, [set up a self-hosted email receiver](/docs/autofill/self-host-email). For text messages, follow the [pSMS connection guide](/docs/sms/autofill).
+Every code shows the inbox it came to. An inbox connected before connector addresses still forwards to your shared alias, so its codes have no inbox label. Choose **Upgrade** beside it in email setup, then change its forwarding to the new address.
+
+To skip forwarding, choose **Copy alias for signups** in pAutofill Settings and enter that alias when signing up on a site. To receive codes on your own domain, [set up a self-hosted email receiver](/docs/autofill/self-host-email). For text messages, follow the [pSMS connection guide](/docs/sms/autofill).
 
 ## Sync up to 5 authenticators free or 5,000 with Papamo Plus
 
@@ -25,4 +27,4 @@ In Settings, choose **Enable encrypted authenticator sync**. On a new browser, s
 
 ## What the receiver keeps
 
-The receiver saves your account-to-alias mapping. If you enable authenticator sync, it also stores your encrypted authenticator backup. The recovery key stays on your device. It reads incoming mail in memory, encrypts the code or confirmation link for your connected extension, and discards the message. During setup, the receiver keeps the latest Gmail confirmation link in memory so you can reopen the extension. Finishing setup clears it. It also expires after 15 minutes. Codes are delivered only while connected. Gmail manages its own copy.
+The receiver saves your account's alias, the email addresses you connect, and the connector address made for each. Removing an inbox deletes its email address and connector address. If you enable authenticator sync, it also stores your encrypted authenticator backup. The recovery key stays on your device. It reads incoming mail in memory, encrypts the code or confirmation link for your connected extension, and discards the message. During setup, the receiver keeps the latest Gmail confirmation link in memory so you can reopen the extension. Finishing setup clears it. It also expires after 15 minutes. Codes are delivered only while connected. Gmail manages its own copy.
