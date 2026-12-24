@@ -38,6 +38,8 @@ async function visit(account, url = "/") {
       account.confirmed.push(req.postDataJSON().token);
       return account.spent ? route.fulfill({ status: 410, json: { error: "This link has expired or was already used." } }) : route.fulfill({ json: { subject: account.id } });
     }
+    if (u.pathname === "/login/api/password-check") return req.postDataJSON().password === account.password
+      ? route.fulfill({ json: { ok: true } }) : route.fulfill({ status: 403, json: { error: "Wrong password." } });
     if (u.pathname.startsWith("/login/api/")) return route.fulfill({ json: { subject: account.id, username: "Demo", messages: account.messages, next_offset: null, used: account.messages.length, limit: 500, phones: [], cards: [], chats: [] } });
     if (vault === "read") return route.fulfill({
       status: account.file.length ? 200 : 204, body: account.file,
@@ -60,7 +62,15 @@ async function visit(account, url = "/") {
   const words = (raw) => page.evaluate(async (raw) => (await import("/psms-inbox/recovery-kit.js")).recoveryWords(raw).join(" "), raw);
   return {
     page, see, press, words,
+    // A kit that opens the vault is followed by an offer to choose a password.
     async type(raw) { await page.locator(".pv-words").fill(await words(raw)); await press("Unlock"); },
+    async skip() { await page.getByRole("dialog", { name: "Unlock with your Papamo password?" }).getByRole("button", { name: /^(Not now|Back)$/ }).click(); },
+    async turnOn(password) {
+      const box = page.getByRole("dialog", { name: "Unlock with your Papamo password?" });
+      await box.getByLabel("Papamo password", { exact: true }).fill(password);
+      await box.getByRole("button", { name: "Turn on" }).click();
+    },
+    async password(value) { await page.locator(".pv-unlock input").fill(value); await press("Unlock"); },
     async upload(raw) {
       const pdf = await page.evaluate(async (raw) => Array.from(await (await import("/psms-inbox/recovery-kit.js")).recoveryPdf(raw, "Demo")), raw);
       await page.locator("#kit-file").setInputFiles({ name: "kit.pdf", mimeType: "application/pdf", buffer: Buffer.from(pdf) });
@@ -70,7 +80,7 @@ async function visit(account, url = "/") {
     close: () => context.close(),
   };
 }
-const person = (messages = [], more = {}) => ({ id: randomUUID(), messages, file: Buffer.alloc(0), codes: { revision: 0, limit: 5 }, errors: [], confirmed: [], ...more });
+const person = (messages = [], more = {}) => ({ id: randomUUID(), messages, file: Buffer.alloc(0), codes: { revision: 0, limit: 5 }, errors: [], confirmed: [], password: "correct horse", ...more });
 const open = ["pv-tabs", "pv-lock", "pair", "account"];
 const tests = {
   async "each tab has its own address"() {
@@ -84,6 +94,7 @@ const tests = {
     let v = await visit(me, "/vault/authenticator");
     await tab(v, "Authenticators", "/vault/authenticator");
     await v.type(old24);
+    await v.skip();
     await v.page.locator("#pv-tabs").waitFor();
     await tab(v, "Authenticators", "/vault/authenticator");
     await v.press("Messages");
@@ -151,6 +162,7 @@ const tests = {
     const kit = fs.readFileSync(await (await pdf).path());
     await v.shot("2-upgrade-save");
     await v.press("I saved my kit");
+    await v.skip();
     await v.press("+ New login");
     await v.page.getByLabel("Title", { exact: true }).fill("Example");
     await v.press("Save");
@@ -163,6 +175,7 @@ const tests = {
     // Another browser, the new kit alone.
     v = await visit(me);
     await v.page.locator("#kit-file").setInputFiles({ name: "kit.pdf", mimeType: "application/pdf", buffer: kit });
+    await v.skip();
     await v.page.locator("#conversations").getByText("Demo Bank").waitFor();
     await v.press("Passwords");
     await v.page.locator(".pv-table").getByText("Example").waitFor();
@@ -174,6 +187,24 @@ const tests = {
     // The phone and pAutofill keep the key they already have.
     assert.equal(await v.page.evaluate(async () => (await window.connectPapamoAutofill()).key), old12);
     await v.page.evaluate(() => document.getElementById("autofill-dialog").close());
+    // A refresh keeps everything open, on the same tab, until it's locked.
+    for (let i = 0; i < 2; i++) {
+      await v.page.goto(origin + "/vault/passwords");
+      await v.page.locator(".pv-table").getByText("Example").waitFor();
+    }
+    // The kit isn't readable where it's kept, and five quiet minutes end it.
+    const slot = await v.page.evaluate(() => sessionStorage.getItem("pv-open"));
+    assert(!/raw|entropy/.test(slot));
+    await v.page.evaluate(() => addEventListener("pagehide", () => {
+      const kept = JSON.parse(sessionStorage.getItem("pv-open"));
+      sessionStorage.setItem("pv-open", JSON.stringify({ ...kept, at: kept.at - 300000 }));
+    }));
+    await v.page.reload();
+    await v.see("Unlock passwords");
+    assert.equal(await v.page.evaluate(() => sessionStorage.getItem("pv-open")), null);
+    await v.page.locator("#kit-file").setInputFiles({ name: "kit.pdf", mimeType: "application/pdf", buffer: kit });
+    await v.skip();
+    await v.page.locator(".pv-table").getByText("Example").waitFor();
     await v.press("Lock");
     await v.see("Unlock pVault");
     assert.deepEqual(await v.shown(), ["account"]);
@@ -200,12 +231,12 @@ const tests = {
     await v.see("Unlock your vault");
     await v.shot("3-new-account");
     await v.type(old24);
+    await v.skip();
     await v.see("Import a KeePass database?");
     await v.page.getByRole("button", { name: "Not now", exact: true }).click();
     await v.page.evaluate((id) => localStorage.setItem("pv-setup-v1:" + id, "done"), me.id);
     await v.page.reload();
     await v.press("Passwords");
-    await v.type(old24);
     await v.press("+ New login");
     await v.page.getByLabel("Title", { exact: true }).fill("Before");
     await v.press("Save");
@@ -218,12 +249,14 @@ const tests = {
     assert.deepEqual(await v.shown(), ["account"]);
     await v.shot("4-older-kit");
     await v.type(old12);
+    await v.skip();
     await v.page.locator("#conversations").getByText("Demo Bank").waitFor();
     await v.press("Passwords");
     await v.page.locator(".pv-table").getByText("Before").waitFor();
     await v.close();
     v = await visit(me);
     await v.upload(old24);
+    await v.skip();
     await v.page.locator("#conversations").getByText("Demo Bank").waitFor();
     await v.close();
     // An account with a vault but no messages is locked too, not new.
@@ -266,6 +299,120 @@ const tests = {
     await v.press("I already have a recovery kit");
     await v.see("Unlock pVault");
     await v.close();
+    return me;
+  },
+  async "the Papamo password opens it after the kit was used once"() {
+    const me = person([await message(messages24)]);
+    let v = await visit(me, "/vault/passwords");
+    await v.upload(old24);
+    await v.page.getByRole("dialog", { name: "Unlock with your Papamo password?" }).waitFor();
+    await v.shot("7-choose");
+    await v.turnOn("wrong horse");
+    await v.see("Wrong password.");
+    await v.turnOn("correct horse");
+    await v.press("+ New login");
+    await v.page.getByLabel("Title", { exact: true }).fill("Example");
+    await v.press("Save");
+    const open = () => v.page.locator(".pv-table").getByText("Example").waitFor();
+    await open();
+    // Neither the words, the key nor the password is readable in this browser's storage.
+    await v.press("Lock");
+    await v.see("Unlock pVault");
+    assert.equal(await v.page.getByText("Upload recovery PDF").count(), 0);
+    assert.deepEqual(await v.shown(), ["account"]);
+    const kept = await v.page.evaluate(() => new Promise((done) => {
+      const req = indexedDB.open("psms-device-archive", 1);
+      req.onsuccess = () => {
+        const all = req.result.transaction("archives").objectStore("archives").getAll();
+        all.onsuccess = () => done(all.result.map((r) => r.sealed ? new TextDecoder("latin1").decode(r.sealed) : Object.keys(r).join()).join() + JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));
+      };
+    }));
+    assert(!kept.includes(messages24) && !kept.includes(old24) && !kept.includes("correct horse"));
+    await v.shot("7-password");
+    await v.page.setViewportSize({ width: 390, height: 780 });
+    assert(!(await v.page.evaluate(() => document.documentElement.scrollWidth > innerWidth)));
+    await v.shot("7-password-phone");
+    await v.page.setViewportSize({ width: 1280, height: 860 });
+    await v.password("wrong horse");
+    await v.see("Wrong password.");
+    await v.shot("7-password-wrong");
+    await v.password("correct horse");
+    await open();
+    // It works after a refresh while locked, and opens messages too.
+    await v.press("Lock");
+    await v.page.reload();
+    await v.password("correct horse");
+    await open();
+    await v.press("Messages");
+    await v.page.locator("#conversations").getByText("Demo Bank").waitFor();
+    // pAutofill can use it as well.
+    await v.press("Lock");
+    await v.see("Unlock pVault");
+    assert.equal((await v.page.evaluate(() => window.connectPapamoAutofill())).state, "needs-key");
+    await v.shot("7-autofill");
+    await v.page.locator("#autofill-phrase").fill("correct horse");
+    await v.page.locator("#autofill-words button").click();
+    await v.page.locator("#autofill-status").getByText("Connecting pAutofill…").waitFor();
+    assert.equal(await v.page.evaluate(async () => (await window.connectPapamoAutofill()).key), messages24);
+    await v.page.evaluate(() => { window.papamoAutofillConnected("Demo"); document.getElementById("autofill-dialog").close(); });
+    // The Papamo password changed: the kit opens it once more, then the new password does.
+    me.password = "another horse";
+    await v.press("Lock");
+    await v.press("Forgot password? Use recovery kit");
+    await v.press("Use password");
+    await v.press("Forgot password? Use recovery kit");
+    await v.press("Use password");
+    await v.password("another horse");
+    await v.see("Your Papamo password changed. Use your recovery kit once.");
+    await v.press("Forgot password? Use recovery kit");
+    await v.upload(old24);
+    await v.turnOn("another horse");
+    await v.press("Lock");
+    await v.password("correct horse");
+    await v.see("Wrong password.");
+    await v.password("another horse");
+    await v.press("Passwords");
+    await open();
+    // The vault was deleted elsewhere: the old kit must not start a new one.
+    await v.press("Lock");
+    me.messages = []; me.file = Buffer.alloc(0); me.codes = { revision: 0, limit: 5 };
+    await v.page.evaluate((id) => localStorage.setItem("pv-setup-v1:" + id, "done"), me.id);
+    await v.page.reload();
+    await v.password("another horse");
+    await v.see("Your recovery kit changed. Use the new one.");
+    assert.equal(me.file.length, 0);
+    await v.close();
+    return me;
+  },
+  async "locking wins over a key that is still being saved"() {
+    const me = person([await message(messages24)]);
+    for (const wait of [0, 150, 350, 600]) {
+      const v = await visit(me, "/vault/passwords");
+      // Slow sealing, so Lock lands while the kit and the messages key are being saved.
+      await v.page.evaluate(() => {
+        const encrypt = crypto.subtle.encrypt.bind(crypto.subtle);
+        crypto.subtle.encrypt = async (...args) => { await new Promise((r) => setTimeout(r, 400)); return encrypt(...args); };
+      });
+      await v.page.locator(".pv-words").fill(await v.words(old24));
+      await v.page.evaluate((wait) => {
+        const seen = new MutationObserver(() => {
+          if (!document.querySelector(".pv-table, #pv-body input[type=search]")) return;
+          seen.disconnect();
+          setTimeout(() => { document.getElementById("pv-lock").click(); window.lockPressed = true; }, wait);
+        });
+        seen.observe(document.body, { childList: true, subtree: true });
+      }, wait);
+      await v.press("Unlock");
+      await v.page.waitForFunction(() => window.lockPressed);
+      await v.see("Unlock pVault");
+      await v.page.waitForTimeout(1500);
+      assert.equal(await v.page.locator(".pv-dialog").count(), 0);
+      assert.equal(await v.page.evaluate(() => sessionStorage.getItem("pv-open")), null);
+      await v.page.reload();
+      await v.see("Unlock pVault");
+      assert.deepEqual(await v.shown(), ["account"]);
+      await v.close();
+    }
     return me;
   },
   async "a KeePass file opens without a kit"() {

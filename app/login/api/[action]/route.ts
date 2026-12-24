@@ -97,6 +97,7 @@ export async function POST(
         "pautofill-account",
         "pautofill-desktop",
         "vault-reset",
+        "password-check",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -119,6 +120,21 @@ export async function POST(
       const { player } = await check.json();
       if (data.subject !== undefined && data.subject !== player.id)
         return reply({ error: "Account changed. Open your inbox again." }, 409);
+      if (action === "password-check") {
+        // Unlocks the web vault: only says whether this is the signed-in account's password. The
+        // session made by checking it ends at once. 401 would mean this session itself ended.
+        if (typeof data.password !== "string" || !data.password)
+          return reply({ error: "Enter your password." }, 400);
+        const made = await remote(identity + "/auth/login", undefined, { username: player.username, password: data.password });
+        if (made.status === 429) return reply({ error: "Too many tries. Wait a minute and try again." }, 429);
+        if (made.status >= 500) return reply({ error: "Could not check your password. Try again." }, 503);
+        const found = made.ok ? await made.json() : null;
+        if (typeof found?.token === "string")
+          await remote(identity + "/auth/logout", found.token, {}).catch(() => null);
+        if (!found || String(found.player?.id) !== String(player.id))
+          return reply({ error: "Wrong password." }, 403);
+        return reply({ ok: true });
+      }
       const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
       if (!key) return reply({ error: "The archive is unavailable." }, 503);
       if (action === "vault-reset") {

@@ -18,11 +18,12 @@ try {
   process.env.PAPAMO_PSMS_EXCHANGE_KEY = randomUUID();
   const { default: route } = await import(join(dir, "route.cjs"));
   const subject = randomUUID(), origin = "https://example.test", token = randomBytes(32).toString("hex");
-  let email = "someone@example.com", calls = [], fail = {};
+  let email = "someone@example.com", calls = [], fail = {}, other = null;
   globalThis.fetch = async (url, opts) => {
     const u = new URL(url), body = opts.body && JSON.parse(opts.body), name = u.host.split(".")[0] + u.pathname + (body?.check ? "?check" : "");
     calls.push({ name, body });
     if (fail[name]) return new Response(null, { status: fail[name] });
+    if (u.pathname === "/auth/login") return body.password === "right" ? Response.json({ token: "checked", player: { id: other ?? subject } }) : new Response(null, { status: 401 });
     if (u.pathname === "/auth/session") return Response.json({ player: { id: subject, username: "Demo", email } });
     if (u.pathname.endsWith("/auth/exchange")) return Response.json({ token: "owner" });
     if (u.pathname.endsWith("/auth/reset")) return Response.json({ token });
@@ -51,6 +52,22 @@ try {
   email = null;
   assert.equal((await run("vault-reset", {})).status, 409);
   assert.deepEqual(names(), ["16competitive/auth/session"]);
+
+  // The Papamo password unlocks the web vault: checked for the signed-in account only, and the
+  // session made by checking it ends.
+  assert.equal((await run("password-check", { password: "right" }, false)).status, 401);
+  assert.deepEqual(await run("password-check", { password: "right" }), { status: 200, ok: true });
+  assert.deepEqual(names(), ["16competitive/auth/session", "16competitive/auth/login", "16competitive/auth/logout"]);
+  assert.equal(calls[1].body.username, "Demo");
+  assert.deepEqual(await run("password-check", { password: "wrong", username: "Someone" }), { status: 403, error: "Wrong password." });
+  assert.equal(calls[1].body.username, "Demo");
+  assert.equal((await run("password-check", {})).status, 400);
+  other = randomUUID();
+  assert.equal((await run("password-check", { password: "right" })).status, 403);
+  assert.equal(names().at(-1), "16competitive/auth/logout");
+  fail = { "16competitive/auth/login": 429 };
+  assert.equal((await run("password-check", { password: "right" })).status, 429);
+  fail = {};
 
   // The link works without signing in, and is spent last.
   assert.equal((await run("vault-reset-confirm", { token: "short" }, false)).status, 400);

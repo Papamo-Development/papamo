@@ -1,5 +1,5 @@
 // The emailed link's page: the last step before a vault whose recovery key is lost is deleted.
-import { forget } from "./device-key.js";
+import { forget, forgetPassword } from "./device-key.js";
 const $ = (id) => document.getElementById(id);
 const token = location.hash.slice(1);
 history.replaceState(null, "", location.pathname);
@@ -28,6 +28,7 @@ $("doom").onsubmit = async (event) => {
     if (!res.ok) throw Error(result.error || "Could not finish. Open the link again to retry.");
     // This browser may still hold the old key and skip the setup steps.
     await forget(result.subject).catch(() => {});
+    await forgetPassword(result.subject).catch(() => {});
     try {
       for (const name of ["pv-setup-v1:", "psms-kit-due:"]) localStorage.removeItem(name + result.subject);
     } catch { /* Storage can be off. */ }

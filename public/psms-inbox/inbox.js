@@ -1,7 +1,7 @@
 import { startVault } from "./startup.js";
 import { createVault } from "./vault.js";
 import { emailCodes } from "./email-codes.js";
-import { remember, recall, forget } from "./device-key.js";
+import { remember, recall, forget as forgetKey, keepKit, touchKit, keptKit, dropKit, passwordKit, savePassword, openPassword, forgetPassword } from "./device-key.js";
 import { renderSVG } from "./qr.js";
 function smsKeyBytes(raw) {
   return /^[0-9a-f]{64}$/.test(raw) ? Uint8Array.from(raw.match(/../g), b => parseInt(b,16)) : new TextEncoder().encode(raw);
@@ -51,8 +51,14 @@ async function toggleStar(m) {
 let restoringEmpty = false;
 // Remember messages on this browser: the choice, and whether this key is saved.
 let trust = true, remembered = false;
+// Counts locks and wipes, so saving a key that finishes after one leaves nothing behind.
+let locks = 0, wipes = 0;
+// Forgetting an archive's key also ends the open vault, in every tab.
+const forget = (name) => Promise.all([forgetKey(name), dropKit(subject)]);
 // A 24-word kit that opens the passwords, waiting for the older kit that opens the messages.
 let held = null;
+// The kit sealed with the Papamo password, if that unlocks this browser.
+let sealedKit = null;
 let subject = null, sessionRecovery = null, autoRestore = true;
 let key = null,
   records = [],
@@ -81,7 +87,9 @@ const pv = createVault({
     stored: total > 0 || restoringEmpty,
     legacy: !!key && total > 0 && sessionRecovery?.length === 32 && !activeInbox,
     older: !!held,
+    password: !!sealedKit && !activeInbox,
   }),
+  unlockPassword,
   remember(on) {
     if (on !== undefined) trust = on;
     return trust;
@@ -98,13 +106,17 @@ const pv = createVault({
   retitle: showUnread,
   connecting: () => !!autofillView && autofillView !== "done",
   lock() {
+    locks++;
     autoRestore = false;
     if (subject) void forget(vault()).catch(() => {});
     lock();
     clearFiles();
   },
   // Passwords always lock when left alone. Remembered messages stay open, as they do on reload.
+  active: touchKit,
   idle() {
+    locks++;
+    void dropKit();
     if (remembered) pv.lock();
     else this.lock();
   },
@@ -1060,8 +1072,10 @@ async function load(append = false, quiet = false, signal) {
     }
     if (!key && autoRestore && subject) {
       autoRestore = false;
+      sealedKit = await passwordKit(subject).catch(() => null) || null;
       const saved = await recall(vault()).catch(() => null);
       if (saved && !key) remembered = await openMessages(saved).catch(() => false);
+      await reopen();
     }
     if (!key) drawThread();
     // pSMS for Mac opens the inbox with #connect to pair a phone here, with this account's key.
@@ -1108,6 +1122,7 @@ function lock() {
 // One kit, everything it opens. A 24-word kit opens passwords, authenticators and messages. A
 // 12-word kit opens the messages it was made for, and can then be folded into a new 24-word kit.
 async function unlockKit(raw, entropy) {
+  const at = locks;
   if (!subject) throw Error("Your account is still loading. Try again.");
   const wrong = "This kit doesn't open this account. Check that you're signed in to the right one.";
   const opens = !total || await opensMessages(raw);
@@ -1116,6 +1131,8 @@ async function unlockKit(raw, entropy) {
     if (held && !activeInbox) {
       const kit = held;
       await pv.unlock(subject, kit.entropy.slice(), kit.raw, { link: raw, messages: rememberMessages });
+      await keepOpen(kit.raw, kit.entropy, at);
+      offerPassword(kit.raw, kit.entropy, at);
       kit.entropy.fill(0);
       held = null;
       return;
@@ -1135,20 +1152,77 @@ async function unlockKit(raw, entropy) {
     pv.archiveChanged();
     return;
   }
+  await keepOpen(raw, spare, at);
+  offerPassword(raw, spare, at);
   spare.fill(0);
+}
+// So a refresh opens the vault again. Only when this browser may remember the account.
+async function keepOpen(raw, entropy, at) {
+  const hex = Array.from(entropy, (b) => b.toString(16).padStart(2, "0")).join("");
+  if (trust && at === locks) await keepKit(subject, { raw, entropy: hex }, () => at === locks).catch(() => {});
+}
+async function reopen() {
+  if (activeInbox) return;
+  try {
+    const kit = await keptKit(subject);
+    if (kit) await openKept(kit);
+  } catch { /* The unlock screen asks for the kit. */ }
+}
+async function openKept(kit) {
+  const entropy = Uint8Array.from(kit.entropy.match(/../g), (b) => parseInt(b, 16));
+  const foreign = !!total && !(await opensMessages(kit.raw));
+  await pv.unlock(subject, entropy, kit.raw, { foreign, messages: rememberMessages });
+}
+async function unlockPassword(password) {
+  const at = locks;
+  await request("password-check", { password });
+  const kit = await openPassword(sealedKit, password);
+  if (!kit) throw Error("Your Papamo password changed. Use your recovery kit once.");
+  // The vault was deleted since. Opening it with the old kit would start a new one on that kit.
+  await pv.findBackup();
+  const stale = sealedKit.used && !total && pv.empty();
+  try {
+    if (stale) throw Error("This kit is out of date.");
+    await openKept(kit);
+  } catch (error) {
+    if (!error.message.startsWith("This kit") && error.message !== "older-kit") throw error;
+    await dropPassword();
+    pv.redraw();
+    throw Error("Your recovery kit changed. Use the new one.");
+  }
+  if (at === locks) await keepKit(subject, kit, () => at === locks).catch(() => {});
+}
+async function dropPassword() {
+  sealedKit = null;
+  await forgetPassword(subject).catch(() => {});
+}
+// Asked after each unlock with a kit, which also covers a changed Papamo password.
+function offerPassword(raw, entropy, at) {
+  if (!trust || at !== locks || pv.connecting()) return;
+  const account = subject, wiped = wipes, hex = Array.from(entropy, (b) => b.toString(16).padStart(2, "0")).join("");
+  pv.askPassword(async (password) => {
+    await request("password-check", { password });
+    const saved = await savePassword(account, password, { raw, entropy: hex }, total > 0 || !pv.empty());
+    if (wiped !== wipes) return forgetPassword(account);
+    if (subject === account) sealedKit = saved;
+  });
 }
 async function opensMessages(raw) {
   const cipher = await crypto.subtle.importKey("raw", smsKeyBytes(raw), "AES-GCM", false, ["decrypt"]);
   return (await decode(records, cipher)).length > 0;
 }
 async function rememberMessages(raw) {
+  const at = locks, name = vault();
   if (!(await openMessages(raw))) return;
   if (!trust) {
     remembered = false;
     await forget(vault()).catch(() => {});
     return;
   }
-  remembered = await remember(vault(), raw).then(() => true, () => false);
+  const kept = await remember(name, raw).then(() => true, () => false);
+  // An idle lock leaves messages open; every other lock closes them.
+  if (at !== locks && !key) return void (await forgetKey(name).catch(() => {}));
+  remembered = kept;
 }
 // A single-line field drops line breaks and would join the words around them.
 document.addEventListener("paste", (event) => {
@@ -1338,7 +1412,10 @@ $("archive-erase").onclick = async () => {
 $("lock-cancel").onclick = () => $("lock-dialog").close();
 $("lock-confirm").onclick = async () => {
   $("lock-dialog").close();
+  locks++;
+  wipes++;
   if (subject) await forget(vault()).catch(() => {});
+  if (subject) await dropPassword();
   autoRestore = false;
   lock();
   clearFiles();
@@ -1807,6 +1884,8 @@ $("sign-out").onclick = async () => {
   $("sign-out").disabled = true;
   try {
     await request("logout");
+    locks++;
+    await dropKit(subject)?.catch(() => {});
     lock();
     location.replace("/login?product=pvault");
   } catch (error) {
@@ -1849,6 +1928,12 @@ function askForKit() {
   if (autofillView === "unlock" && autofillDialog.open) return;
   showAutofill("unlock");
   $("autofill-status").textContent = "";
+  if (!sealedKit) return;
+  $("autofill-help").textContent = "Enter your Papamo password, or choose your recovery kit PDF.";
+  $("autofill-type").open = true;
+  $("autofill-type").querySelector("summary").hidden = true;
+  $("autofill-phrase").placeholder = "Papamo password";
+  $("autofill-phrase").setAttribute("aria-label", "Papamo password");
 }
 async function autofillUnlock(getKit) {
   $("autofill-status").textContent = "Opening your archive…";
@@ -1872,6 +1957,13 @@ $("autofill-words").onsubmit = (event) => {
   event.preventDefault();
   const typed = $("autofill-phrase").value;
   $("autofill-phrase").value = "";
+  if (sealedKit) {
+    $("autofill-status").textContent = "Opening your archive…";
+    void unlockPassword(typed).then(
+      () => { $("autofill-status").textContent = "Connecting pAutofill…"; },
+      (error) => { $("autofill-status").textContent = error.message; });
+    return;
+  }
   void autofillUnlock((kit, words) => { words(typed); return kit.restoreKey(typed); });
 };
 $("autofill-close").onclick = () => autofillDialog.close();

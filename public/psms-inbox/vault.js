@@ -73,7 +73,7 @@ async function bytes(f, max = 32) {
     throw new Problem("Choose a file up to " + max + " MiB.");
   return new Uint8Array(await f.arrayBuffer());
 }
-function form(title, action, fields, submit) {
+function form(title, action, fields, submit, { help, cancel = "Cancel" } = {}) {
   const d = el("dialog", "pv-dialog"),
     f = el("form"),
     warning = el("p");
@@ -116,7 +116,7 @@ function form(title, action, fields, submit) {
   if (wizard) d.append(back);
   f.append(
     warning,
-    wizard ? row(save) : row(button("Cancel", () => d.close()), save),
+    wizard ? row(save) : row(button(cancel, () => d.close()), save),
   );
   f.onsubmit = async (e) => {
     e.preventDefault();
@@ -138,6 +138,7 @@ function form(title, action, fields, submit) {
       save.disabled = back.disabled = false;
     }
   };
+  if (help) f.prepend(el("p", "", help));
   d.append(el("h2", "", title), f);
   document.body.append(d);
   d.onclose = () => d.remove();
@@ -178,8 +179,10 @@ export function createVault(session) {
   try {
     iconMode = localStorage.getItem("pv-icons") || "auto";
   } catch {}
-  // Only the completion flag survives a reload. Every new session must unlock.
+  // Whether setup was finished on this browser.
   let setup = 0;
+  // The recovery kit was asked for instead of the Papamo password.
+  let useKit = false;
   let destination = "passwords";
   const setupKey = () => "pv-setup-v1:" + owner;
   function onboard() {
@@ -319,6 +322,9 @@ export function createVault(session) {
   }
   function lock() {
     if (setup) setup = 1;
+    useKit = false;
+    // Messages may be locking too, right after this: draw whatever they end up as.
+    pane = "";
     handle = fingerprint = null;
     saving = false;
     epoch++;
@@ -343,7 +349,9 @@ export function createVault(session) {
   }
   function activity() {
     clearTimeout(idle);
-    if (worker) idle = setTimeout(() => session.idle(), 300000);
+    if (!worker) return;
+    idle = setTimeout(() => session.idle(), 300000);
+    session.active();
   }
   for (const event of ["pointerdown", "keydown", "input", "wheel"])
     document.addEventListener(event, activity, { passive: true });
@@ -478,8 +486,8 @@ export function createVault(session) {
   // The message archive changed. Redraw only what that changes: a kit may be half typed.
   function archiveChanged() {
     if (busy) return;
-    const { messages, legacy, older } = session.status();
-    const next = [needsKit(), messages, legacy, older, tab].join();
+    const { messages, legacy, older, password } = session.status();
+    const next = [needsKit(), messages, legacy, older, password, tab].join();
     if (next === pane) return;
     pane = next;
     if (state && tab !== "messages") return chrome();
@@ -704,7 +712,7 @@ export function createVault(session) {
     return page;
   }
   function locked() {
-    const { messages, legacy, older } = session.status();
+    const { messages, legacy, older, password } = session.status();
     if (team && messages)
       return gatePage("Personal vault", "Switch to your own inbox in Settings to use your Papamo vault.");
     if (!team && legacy && backup === null) {
@@ -714,6 +722,7 @@ export function createVault(session) {
       return;
     }
     if (!team && legacy && !backup) return upgrade();
+    if (password && !useKit && !older && !setup) return passwordGate(messages);
     const box = setup
       ? setupPage("Unlock your vault", "Use your recovery kit, or make one if you're new.")
       : gatePage(
@@ -759,6 +768,7 @@ export function createVault(session) {
       return;
     }
     const links = el("div", "pv-gate-links");
+    if (password && !older) links.append(button("Use password", () => { useKit = false; render(); }, "pv-setup-link"));
     if (!team && needsKit()) links.append(button("Forgot recovery key?", forgot, "pv-setup-link"));
     if (!state && !older)
       links.append(button("Use a KeePass file", () => {
@@ -768,6 +778,44 @@ export function createVault(session) {
         );
       }, "pv-setup-link"));
     box.append(links);
+  }
+  function passwordGate(messages) {
+    const box = gatePage(state ? "Unlock messages" : messages ? "Unlock passwords" : "Unlock pVault");
+    const input = el("input");
+    input.type = "password";
+    input.autocomplete = "current-password";
+    input.required = true;
+    input.placeholder = "Papamo password";
+    input.setAttribute("aria-label", input.placeholder);
+    const submit = el("button", "primary", "Unlock");
+    const f = el("form", "pv-unlock", input, submit);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      if (submit.disabled) return;
+      submit.disabled = true;
+      note("");
+      try {
+        await session.unlockPassword(input.value);
+      } catch (error) {
+        note(error.message || "Check your connection and try again.", true);
+        input.select();
+      } finally {
+        submit.disabled = false;
+      }
+    };
+    box.append(f, button("Forgot password? Use recovery kit", () => { useKit = true; render(); }, "pv-setup-link"));
+    input.focus();
+  }
+  function askPassword(save) {
+    form("Unlock with your Papamo password?", "Turn on", [
+      ["password", "Papamo password", "password", "", true],
+    ], async ({ password }) => {
+      try {
+        await save(password);
+      } catch (error) {
+        throw new Problem(error.message);
+      }
+    }, { help: "This browser won't ask for your recovery kit again. Keep it for new browsers.", cancel: "Not now" });
   }
   // A 12-word kit opens messages only, and its key is also on the phone, so it can't guard
   // passwords. A new kit can hold it instead.
@@ -1657,6 +1705,10 @@ export function createVault(session) {
   return {
     account, unlock, lock, onboard, archiveChanged, findBackup, note,
     open: () => !!state,
+    empty: () => !backup,
+    redraw: render,
+    askPassword,
+    connecting: session.connecting,
     show: switchTo,
     paired: () => advance(3),
   };
