@@ -49,6 +49,10 @@ async function toggleStar(m) {
   }
 }
 let restoringEmpty = false;
+// Remember messages on this browser: the choice, and whether this key is saved.
+let trust = true, remembered = false;
+// A 24-word kit that opens the passwords, waiting for the older kit that opens the messages.
+let held = null;
 let subject = null, sessionRecovery = null, autoRestore = true;
 let key = null,
   records = [],
@@ -71,25 +75,37 @@ const vault = () => subject + (activeInbox ? ":inbox:" + activeInbox : "");
 const pv = createVault({
   pair: openPairing,
   canCreate: () => total === 0 && !sessionRecovery && !activeInbox,
+  status: () => ({
+    messages: !!key,
+    ready: total !== null,
+    stored: total > 0 || restoringEmpty,
+    legacy: !!key && total > 0 && sessionRecovery?.length === 32 && !activeInbox,
+    older: !!held,
+  }),
+  remember(on) {
+    if (on !== undefined) trust = on;
+    return trust;
+  },
   async unlock(words) {
-    const ticket = generation;
     const {restoreKey, vaultEntropy} = await import("./recovery-kit.js");
     const found = words.toLowerCase().split(/[^a-z]+/).filter(Boolean).length;
-    if (found !== 12 && found !== 24) throw Error("Found " + found + (found === 1 ? " word" : " words") + ". Enter all 24, in order.");
-    if (!subject || activeInbox) throw Error("Use your personal 24-word recovery phrase.");
-    const raw = await restoreKey(words);
-    const entropy = vaultEntropy(words);
-    if (ticket !== generation) return;
-    if (!entropy) return unlockOriginal(raw);
-    await unlockArchive(raw, false, entropy);
-    if (!key) throw Error($("unlock-error").textContent || "Check your recovery phrase and account.");
+    // The words, or an original key typed as it was printed.
+    if (/\s/.test(words.trim()) && found !== 12 && found !== 24)
+      throw Error("Found " + found + (found === 1 ? " word" : " words") + ". Enter all 12 or 24, in order.");
+    await unlockKit(await restoreKey(words), vaultEntropy(words));
   },
+  reset: () => request("vault-reset"),
   lock() {
     autoRestore = false;
     if (subject) void forget(vault()).catch(() => {});
     lock();
     clearFiles();
-  }
+  },
+  // Passwords always lock when left alone. Remembered messages stay open, as they do on reload.
+  idle() {
+    if (remembered) pv.lock();
+    else this.lock();
+  },
 });
 const ownOnly = /^(team|admin-)/;
 async function request(action, data = {}, deviceKey = sessionRecovery, signal) {
@@ -219,13 +235,13 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener(
   frameMessage,
 );
 function drawThread(focus = false) {
+  pv.archiveChanged();
   const rows = groups.get(selected) || [];
   const waiting = pending.some((r) => r.to === targetOf(selected) && r.status !== "sent");
   $("thread").hidden = !rows.length && !draft && !waiting;
   $("new-message").hidden = !key;
   const firstRun = total === 0 && !records.length && !restoringEmpty && !key;
   $("first-run").hidden = !firstRun;
-  $("locked").hidden = !!key || firstRun || total === null;
   $("lock").hidden = !key;
   $("lock-already").hidden = !!key;
   $("empty").hidden = !key || !!rows.length || draft || waiting;
@@ -1042,7 +1058,7 @@ async function load(append = false, quiet = false, signal) {
     if (!key && autoRestore && subject) {
       autoRestore = false;
       const saved = await recall(vault()).catch(() => null);
-      if (saved && !key) await unlockArchive(saved, false);
+      if (saved && !key) remembered = await openMessages(saved).catch(() => false);
     }
     if (!key) drawThread();
     // pSMS for Mac opens the inbox with #connect to pair a phone here, with this account's key.
@@ -1064,7 +1080,8 @@ function lock() {
   generation++;
   cards = new Map();
   closeCard();
-  key = sessionRecovery = null;
+  key = sessionRecovery = held = null;
+  remembered = false;
   pending = [];
   groups.clear();
   selected = sentTo = null;
@@ -1075,9 +1092,8 @@ function lock() {
   draftTo = "";
   newestSeen = null;
   currentLines = [];
-  $("key").value = $("search").value = "";
+  $("search").value = "";
   $("search").disabled = true;
-  $("unlock-error").hidden = true;
   graphic = false;
   frameOpen = false;
   $("canvas").removeAttribute("src");
@@ -1086,96 +1102,74 @@ function lock() {
   drawList();
   drawThread();
 }
-$("unlock").onsubmit = async (e) => {
-  e.preventDefault();
-  try {
-    const ticket = generation;
-    const {restoreKey, vaultEntropy} = await import("./recovery-kit.js");
-    const words = $("key").value;
-    const raw = await restoreKey(words);
-    if (ticket === generation) await unlockArchive(raw, $("trust-unlock").checked, vaultEntropy(words));
-  } catch (error) { unlockFailed(error.message); }
-};
-// A wrong key must be obvious where the person is looking, not only in the footer status.
-function unlockFailed(text) {
-  note(text);
-  if (!$("pv-body").hidden) { $("pv-message").textContent = text; $("pv-message").dataset.error = "true"; }
-  $("unlock-error").textContent = text;
-  $("unlock-error").hidden = false;
-}
-// An original 12-word kit, given to the password vault: it opens the messages it was made for,
-// and only a 24-word kit opens passwords. An empty archive takes any key, so it isn't tried there.
-async function unlockOriginal(raw) {
-  if (total) {
-    await unlockArchive(raw, false);
-    if (!key) throw Error($("unlock-error").textContent || "Check your recovery phrase and account.");
+// One kit, everything it opens. A 24-word kit opens passwords, authenticators and messages. A
+// 12-word kit opens the messages it was made for, and can then be folded into a new 24-word kit.
+async function unlockKit(raw, entropy) {
+  if (!subject) throw Error("Your account is still loading. Try again.");
+  const wrong = "This kit doesn't open this account. Check that you're signed in to the right one.";
+  const opens = !total || await opensMessages(raw);
+  if (activeInbox || !entropy) {
+    if (!opens) throw Error(wrong);
+    if (held && !activeInbox) {
+      const kit = held;
+      await pv.unlock(subject, kit.entropy.slice(), kit.raw, { link: raw, messages: rememberMessages });
+      kit.entropy.fill(0);
+      held = null;
+      return;
+    }
+    await rememberMessages(raw);
+    // Offer the rest right away: one kit for everything, or the 24 words that already open it.
+    if (!activeInbox && total > 0 && !pv.open()) pv.show("passwords");
+    return;
   }
-  throw Error((total ? "Messages unlocked. " : "") + "This is a 12-word kit. Passwords and authenticators need a 24-word kit.");
+  const link = !opens && key && sessionRecovery?.length === 32 ? sessionRecovery : undefined;
+  const spare = entropy.slice();
+  try {
+    await pv.unlock(subject, entropy, raw, { link, foreign: !opens && !link, messages: rememberMessages });
+  } catch (error) {
+    if (error.message !== "older-kit") throw error.message.startsWith("This kit") ? Error(wrong) : error;
+    held = { entropy: spare, raw };
+    pv.archiveChanged();
+    return;
+  }
+  spare.fill(0);
+}
+async function opensMessages(raw) {
+  const cipher = await crypto.subtle.importKey("raw", smsKeyBytes(raw), "AES-GCM", false, ["decrypt"]);
+  return (await decode(records, cipher)).length > 0;
+}
+async function rememberMessages(raw) {
+  if (!(await openMessages(raw))) return;
+  if (!trust) {
+    remembered = false;
+    await forget(vault()).catch(() => {});
+    return;
+  }
+  remembered = await remember(vault(), raw).then(() => true, () => false);
 }
 // A single-line field drops line breaks and would join the words around them.
 document.addEventListener("paste", (event) => {
   const input = event.target, text = event.clipboardData?.getData("text/plain") ?? "";
-  if (!input.matches?.("#key, #autofill-phrase, .pv-words") || !/[\r\n]/.test(text)) return;
+  if (!input.matches?.("#autofill-phrase, .pv-words") || !/[\r\n]/.test(text)) return;
   event.preventDefault();
   input.setRangeText(text.trim().replace(/\s+/g, " "), input.selectionStart, input.selectionEnd, "end");
   input.dispatchEvent(new Event("input", { bubbles: true }));
 });
-async function unlockArchive(raw, persist, entropy = null) {
-  $("unlock-error").hidden = true;
-  if (raw.length !== 32 && !/^[0-9a-f]{64}$/.test(raw)) {
-    unlockFailed("Enter your recovery kit or device key.");
-    return;
-  }
-  const ticket = ++generation;
-  try {
-    const imported = await crypto.subtle.importKey(
-      "raw",
-      smsKeyBytes(raw),
-      "AES-GCM",
-      false,
-      ["decrypt"],
-    );
-    if (ticket !== generation) return;
-    key = imported;
-    $("key").value = "";
-    const count = await regroup(imported, ticket);
-    if (ticket !== generation) return;
-    if (count || (total === 0 && subject)) {
-      if (entropy && !activeInbox && !(await pv.unlock(subject, entropy, raw)) && !count) {
-        if (ticket === generation) {
-          key = sessionRecovery = null;
-          drawThread();
-        }
-        return;
-      }
-      if (ticket !== generation) return;
-      sessionRecovery = raw;
-      if (persist && subject) await remember(vault(), raw).catch(() => note("Browser storage unavailable. Keep your backup key."));
-
-    }
-    if (!count && total) {
-      // None of the loaded messages opened: this key belongs to another archive. Stay locked.
-      key = null;
-      $("search").disabled = true;
-      drawList();
-      drawThread();
-      unlockFailed("That recovery kit doesn't open this account's messages. Check that you're signed in to the account it was made for, or try another kit.");
-      $("key").focus();
-      return;
-    }
-    document.body.dataset.pane = count ? "list" : "detail";
-    $("back").hidden = false;
-    if (count) {
-      $("search").focus();
-      note("Archive unlocked.");
-    } else {
-      note("Archive unlocked.");
-      $("subject").focus();
-    }
-  } catch {
-    lock();
-    unlockFailed("Could not unlock this archive.");
-  }
+// Opens the message archive with its key. False when none of the loaded messages open with it.
+async function openMessages(raw) {
+  if (raw.length !== 32 && !/^[0-9a-f]{64}$/.test(raw)) return false;
+  const ticket = ++generation, before = key;
+  const imported = await crypto.subtle.importKey("raw", smsKeyBytes(raw), "AES-GCM", false, ["decrypt"]);
+  if (ticket !== generation || (total && !(await opensMessages(raw)))) return false;
+  if (ticket !== generation) return false;
+  key = imported;
+  sessionRecovery = raw;
+  const count = await regroup(imported, ticket);
+  if (ticket !== generation) return false;
+  if (!before) document.body.dataset.pane = count ? "list" : "detail";
+  $("back").hidden = false;
+  note("");
+  return true;
 }
 $("back").onclick = () => {
   document.body.dataset.pane = "list";
@@ -1345,8 +1339,6 @@ $("lock-confirm").onclick = async () => {
   autoRestore = false;
   lock();
   clearFiles();
-  $("key").focus();
-  note("Archive locked. Use your recovery phrase or kit to unlock it.");
 };
 $("kit-file").onchange = async () => {
   const file = $("kit-file").files[0];
@@ -1355,14 +1347,11 @@ $("kit-file").onchange = async () => {
   try {
     const ticket = generation;
     const {keyFromKit, vaultEntropy} = await import("./recovery-kit.js");
-    let entropy;
+    let entropy = null;
     const raw = await keyFromKit(await file.arrayBuffer(), words => { entropy = vaultEntropy(words); });
-    if (ticket !== generation) return;
-    const vaultTab = !$("pv-body").hidden;
-    if (vaultTab && !entropy) return await unlockOriginal(raw);
-    await unlockArchive(raw, !vaultTab && $("trust-unlock").checked, entropy);
+    if (ticket === generation) await unlockKit(raw, entropy);
   } catch (error) {
-    unlockFailed(error.message || "Could not read that file.");
+    pv.note(error.message || "Could not read that file.", true);
   }
 };
 // New messages appear without a refresh button: check the stored count while the tab is visible.
@@ -1758,7 +1747,10 @@ async function createPairing() {
 drawThread();
 // A stalled initial request must eventually release the modal and show the error.
 const firstVisit = !location.hash || location.hash === "#passwords";
-const startup = startVault(load(false, false, AbortSignal.timeout(30000)).then(() => {
+const startup = startVault(load(false, false, AbortSignal.timeout(30000)).then(async () => {
+  // Nothing stored yet: only the vault itself says whether this is a new account.
+  if (total === 0 && !key && !activeInbox) await pv.findBackup().catch(() => {});
+  pv.archiveChanged();
   if (firstVisit && !activeInbox && total === 0 && !key) pv.onboard();
 }));
 
@@ -1855,25 +1847,29 @@ function askForKit() {
   showAutofill("unlock");
   $("autofill-status").textContent = "";
 }
-async function autofillUnlock(getKey) {
+async function autofillUnlock(getKit) {
   $("autofill-status").textContent = "Opening your archive…";
   try {
-    await unlockArchive(await getKey(), true);
-    $("autofill-status").textContent = sessionRecovery ? "Connecting pAutofill\u2026" : "That didn't open this archive. Check the file or words.";
+    let words = null;
+    const kit = await import("./recovery-kit.js");
+    const raw = await getKit(kit, (found) => { words = found; });
+    trust = true;
+    await unlockKit(raw, words && kit.vaultEntropy(words));
   } catch {
-    $("autofill-status").textContent = "That didn't open this archive. Check the file or words.";
+    // The status below says so.
   }
+  $("autofill-status").textContent = sessionRecovery ? "Connecting pAutofill\u2026" : "That didn't open this archive. Check the file or words.";
 }
 $("autofill-kit").onchange = () => {
   const file = $("autofill-kit").files[0];
   $("autofill-kit").value = "";
-  if (file) void autofillUnlock(async () => (await import("./recovery-kit.js")).keyFromKit(await file.arrayBuffer()));
+  if (file) void autofillUnlock(async (kit, words) => kit.keyFromKit(await file.arrayBuffer(), words));
 };
 $("autofill-words").onsubmit = (event) => {
   event.preventDefault();
-  const words = $("autofill-phrase").value;
+  const typed = $("autofill-phrase").value;
   $("autofill-phrase").value = "";
-  void autofillUnlock(async () => (await import("./recovery-kit.js")).restoreKey(words));
+  void autofillUnlock((kit, words) => { words(typed); return kit.restoreKey(typed); });
 };
 $("autofill-close").onclick = () => autofillDialog.close();
 autofillDialog.addEventListener("close", () => {
@@ -1920,7 +1916,6 @@ if (location.hash === "#pautofill-connect") void startup.then(() => {
 $("restore-empty").onclick = () => {
   restoringEmpty = true;
   drawThread();
-  $("key").focus();
 };
 
 

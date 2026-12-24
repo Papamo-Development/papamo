@@ -20,7 +20,8 @@ function backButton(action) {
   return back;
 }
 function note(text, error = false) {
-  const n = by("pv-message");
+  // The unlock screen shows its own messages, next to what was just typed or chosen.
+  const n = by("pv-gate-note") || by("pv-message");
   n.dataset.error = String(error);
   n.textContent = text;
 }
@@ -110,7 +111,7 @@ function form(title, action, fields, submit) {
     f.append(l);
   }
   const save = el("button", "primary", action);
-  const wizard = document.querySelector(".pv-setup");
+  const wizard = document.querySelector(".pv-setup:not(.pv-gate)");
   const back = backButton(() => d.close());
   if (wizard) d.append(back);
   f.append(
@@ -155,6 +156,10 @@ export function createVault(session) {
     owner,
     team,
     state,
+    // The password backup's revision: 0 when there is none, null until the server has said.
+    backup = null,
+    pane = "",
+    busy = false,
     worker,
     serial = 0,
     filter = "",
@@ -178,7 +183,7 @@ export function createVault(session) {
   let destination = "passwords";
   const setupKey = () => "pv-setup-v1:" + owner;
   function onboard() {
-    if (!owner || team || state || setup) return;
+    if (!owner || team || state || setup || backup) return;
     try {
       if (localStorage.getItem(setupKey()) === "done") return;
     } catch { /* Private browsing can disable storage. */ }
@@ -338,7 +343,7 @@ export function createVault(session) {
   }
   function activity() {
     clearTimeout(idle);
-    if (worker) idle = setTimeout(session.lock, 300000);
+    if (worker) idle = setTimeout(() => session.idle(), 300000);
   }
   for (const event of ["pointerdown", "keydown", "input", "wheel"])
     document.addEventListener(event, activity, { passive: true });
@@ -371,6 +376,7 @@ export function createVault(session) {
   }
   function show(s) {
     state = s;
+    if (s.managed) backup = s.revision;
     report = null;
     resultsFor = matched = null;
     render();
@@ -382,28 +388,54 @@ export function createVault(session) {
           : "Local file · Changes download as encrypted copies.",
     );
   }
-  async function unlock(subject, entropy, sms) {
-    if (!subject || team || subject !== owner) return false;
+  // `messages` opens the archive with the key found for it, so both appear at once.
+  async function unlock(subject, entropy, sms, { link, foreign, messages }) {
+    if (!subject || team || subject !== owner)
+      throw new Problem("Switch to your own inbox in Settings first.");
     start();
     const token = epoch;
     try {
-      const opened = await call("unlock", { owner, entropy, sms });
+      const opened = await call("unlock", { owner, entropy, sms, link, foreign });
       if (setup === 1) setup = 2;
-      show(opened);
+      busy = true;
+      await messages(opened.sms);
+      if (token !== epoch) return;
+      busy = false;
+      show(opened.state);
       void daily().catch(failure);
-      return true;
     } catch (e) {
-      if (token === epoch) {
-        lock();
-        failure(e);
-      }
+      busy = false;
+      if (token === epoch) lock();
+      throw e;
     } finally {
+      busy = false;
       entropy.fill(0);
     }
+  }
+  // Only the headers matter here; the encrypted file itself isn't downloaded.
+  async function probe(action) {
+    const r = await fetch("/api/vault", {
+      method: "POST",
+      cache: "no-store",
+      redirect: "error",
+      headers: { "x-vault-action": action, "x-pvault-subject": owner },
+      signal: requests.signal,
+    });
+    return r;
+  }
+  async function findBackup() {
+    if (backup !== null || team || !owner) return;
+    const of = owner, r = await probe("read");
+    void r.body?.cancel();
+    const tag = /^(?:W\/)?"(\d+)"$/.exec(r.headers.get("etag") ?? "");
+    if (!r.ok || !tag || of !== owner || r.headers.get("x-pvault-subject") !== of)
+      throw new Problem("Could not check your vault. Reload to try again.");
+    backup = Number(tag[1]);
   }
   function account(subject, shared) {
     if (owner !== subject || team !== shared) {
       setup = 0;
+      backup = null;
       owner = subject;
       team = shared;
       lock();
@@ -413,10 +445,34 @@ export function createVault(session) {
     tab = next;
     query = filter = "";
     selected = null;
-    by("foot").hidden = by("workspace").hidden = next !== "messages";
-    by("pv-message").hidden = root.hidden = next === "messages";
+    pane = "";
     for (const b of document.querySelectorAll("#pv-tabs button"))
       b.setAttribute("aria-pressed", String(b.dataset.tab === next));
+    render();
+  }
+  // Messages can't be shown: they exist, or this account's vault does, and no key is open here.
+  const needsKit = () => {
+    const { messages, stored } = session.status();
+    return !messages && (stored || backup > 0);
+  };
+  // The tabs, Lock and Connect a phone have nothing to act on until something is open.
+  function chrome() {
+    const { messages, ready } = session.status();
+    document.body.toggleAttribute("data-no-key", !messages && !state);
+    document.body.toggleAttribute("data-gate", !ready || (needsKit() && !state));
+    const covered = tab !== "messages" || !!setup || needsKit();
+    by("foot").hidden = by("workspace").hidden = covered;
+    root.hidden = !covered;
+    by("pv-message").hidden = !covered || (!state && !setup);
+  }
+  // The message archive changed. Redraw only what that changes: a kit may be half typed.
+  function archiveChanged() {
+    if (busy) return;
+    const { messages, legacy, older } = session.status();
+    const next = [needsKit(), messages, legacy, older, tab].join();
+    if (next === pane) return;
+    pane = next;
+    if (state && tab !== "messages") return chrome();
     render();
   }
   for (const b of document.querySelectorAll("#pv-tabs button"))
@@ -554,28 +610,21 @@ export function createVault(session) {
     }
   }
   async function newKit() {
-    const token = epoch;
-    const probe = (action) =>
-      fetch("/api/vault", {
-        method: "POST",
-        cache: "no-store",
-        redirect: "error",
-        headers: { "x-vault-action": action, "x-pvault-subject": owner },
-        signal: requests.signal,
-      });
-    const [backup, auths] = await Promise.all([probe("read"), probe("codes")]);
+    const token = epoch, { legacy } = session.status();
+    const [existing, auths] = await Promise.all([probe("read"), probe("codes")]);
     if (
-      backup.status !== 204 ||
-      backup.headers.get("etag") !== '"0"' ||
-      backup.headers.get("x-pvault-subject") !== owner ||
+      existing.status !== 204 ||
+      !/^(?:W\/)?"0"$/.test(existing.headers.get("etag") ?? "") ||
+      existing.headers.get("x-pvault-subject") !== owner ||
       !auths.ok ||
-      (await auths.json()).revision !== 0
+      // An older kit's authenticators open with that kit's key, which the new one will hold.
+      (!legacy && (await auths.json()).revision !== 0)
     )
       throw new Problem(
         "Could not verify an empty account. Use your existing 24-word kit or check the connection.",
       );
     const { recoveryWords, recoveryPdf } = await import("./recovery-kit.js");
-    if (epoch !== token || !session.canCreate()) return;
+    if (epoch !== token || !(legacy || session.canCreate())) return;
     const raw = crypto.getRandomValues(new Uint8Array(32));
     const hex = Array.from(raw, (b) => b.toString(16).padStart(2, "0")).join(
       "",
@@ -590,7 +639,11 @@ export function createVault(session) {
       "I saved my kit",
       async () => {
         d.close();
-        await session.unlock(words);
+        try {
+          await session.unlock(words);
+        } catch (error) {
+          note(error.message || "Could not finish. Try again.", true);
+        }
       },
       "primary",
     );
@@ -601,7 +654,9 @@ export function createVault(session) {
       el(
         "p",
         "",
-        "Only you can recover this vault. Store the PDF somewhere safe. A new kit cannot open existing backups.",
+        legacy
+          ? "This opens everything on papamo.dev. Keep your 12-word kit too: pAutofill and the desktop app still ask for it."
+          : "Only you can recover this vault. Store the PDF somewhere safe. A new kit cannot open existing backups.",
       ),
       row(
         button("Download PDF", () => {
@@ -615,63 +670,134 @@ export function createVault(session) {
     document.body.append(d);
     d.showModal();
   }
+  const icon = (path) =>
+    '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="' + path +
+    '" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function gatePage(title, help) {
+    const logo = el("img", "pv-setup-logo");
+    logo.src = "/vault/icon.svg";
+    logo.width = logo.height = 68;
+    logo.alt = "";
+    const heading = el("h1", "", title);
+    heading.tabIndex = -1;
+    const status = el("p", "pv-gate-note");
+    status.id = "pv-gate-note";
+    status.setAttribute("role", "alert");
+    const page = el("section", "pv-setup pv-gate", logo, heading);
+    if (help) page.append(el("p", "", help));
+    page.append(status);
+    root.append(page);
+    return page;
+  }
   function locked() {
-    const box = setup ? setupPage("Unlock your vault",
-      "Upload your Papamo recovery kit or enter the same 24 words you use for pSMS.") : el(
-      "div",
-      "pv-empty",
-      el("h2", "", team ? "Personal vault" : "Unlock pVault"),
-      el(
-        "p",
-        "",
-        team
-          ? "Switch to your own inbox in Settings to use your Papamo vault."
-          : "Use your 24 recovery words to open passwords, authenticators and messages together.",
-      ),
-    );
-    if (!team) {
-      const input = el("input", "pv-words");
-      input.type = "password";
-      input.autocomplete = "off";
-      input.required = true;
-      input.placeholder = "24 recovery words";
-      input.setAttribute("aria-label", input.placeholder);
-      const submit = el("button", "primary", "Unlock");
-      submit.disabled = !owner;
-      const f = el("form", "pv-actions", input, submit);
-      f.onsubmit = async (e) => {
-        e.preventDefault();
-        submit.disabled = true;
-        try {
-          await session.unlock(input.value);
-        } catch (error) {
-          note(error.message || "Check your 24 words and account.", true);
-        } finally {
-          submit.disabled = false;
-        }
-      };
-      const pdf = button("Use recovery PDF", () => by("kit-file").click(), "pv-upload");
-      pdf.insertAdjacentHTML("afterbegin", '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>');
-      box.append(f, row(pdf));
-      if (owner && session.canCreate())
-        box.append(row(button("Create a 24-word kit", newKit)));
-    }
-    if (setup) {
-      box.append(button("Go to locked workspace", finishSetup, "pv-setup-link"));
+    const { messages, legacy, older } = session.status();
+    if (team && messages)
+      return gatePage("Personal vault", "Switch to your own inbox in Settings to use your Papamo vault.");
+    if (!team && legacy && backup === null) {
+      gatePage("One moment…");
+      const token = epoch;
+      findBackup().then(() => { if (token === epoch && !state) render(); }, failure);
       return;
     }
-    box.append(
-      el(
-        "p",
-        "",
-        "Or work with a local KeePass database. Allow file access to save in place. Otherwise, edits download as encrypted copies.",
-      ),
-      row(
-        button("Open KDBX", openFile),
-        button("New KDBX", () => local("Create")),
-      ),
-    );
-    root.append(box);
+    if (!team && legacy && !backup) return upgrade();
+    const box = setup
+      ? setupPage("Unlock your vault", "Use your recovery kit, or make one if you're new.")
+      : gatePage(
+          older ? "Add your older kit" : state ? "Unlock messages" : messages ? "Unlock passwords" : "Unlock pVault",
+          older ? "This kit opens your passwords. Your messages use your 12-word kit. You'll only do this once."
+            : legacy ? "Use your 24-word kit." : "");
+    const pdf = button("Upload recovery PDF", () => by("kit-file").click(), "primary pv-upload");
+    pdf.insertAdjacentHTML("afterbegin", icon("M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"));
+    pdf.disabled = !owner;
+    const input = el("input", "pv-words");
+    input.type = "password";
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.required = true;
+    input.placeholder = "Recovery words";
+    input.setAttribute("aria-label", input.placeholder);
+    const submit = el("button", "", "Unlock");
+    submit.disabled = !owner;
+    const f = el("form", "pv-unlock", input, submit);
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      submit.disabled = pdf.disabled = true;
+      try {
+        await session.unlock(input.value);
+      } catch (error) {
+        note(error.message || "Check your words and account.", true);
+      } finally {
+        submit.disabled = pdf.disabled = false;
+      }
+    };
+    box.append(row(pdf), el("p", "pv-or", "or"), f);
+    if (!messages) {
+      const keep = el("input");
+      keep.type = "checkbox";
+      keep.checked = session.remember();
+      keep.onchange = () => session.remember(keep.checked);
+      box.append(el("label", "pv-keep", keep, "Remember messages on this browser"));
+    }
+    if (owner && !team && session.canCreate() && !backup)
+      box.append(row(button("Create a recovery kit", newKit)));
+    if (setup) {
+      box.append(button("Skip for now", finishSetup, "pv-setup-link"));
+      return;
+    }
+    const links = el("div", "pv-gate-links");
+    if (!team && needsKit()) links.append(button("Forgot recovery key?", forgot, "pv-setup-link"));
+    if (!state && !older)
+      links.append(button("Use a KeePass file", () => {
+        links.replaceChildren(
+          button("Open KDBX", openFile, "pv-setup-link"),
+          button("New KDBX", () => local("Create"), "pv-setup-link"),
+        );
+      }, "pv-setup-link"));
+    box.append(links);
+  }
+  // A 12-word kit opens messages only, and its key is also on the phone, so it can't guard
+  // passwords. A new kit can hold it instead.
+  function upgrade() {
+    gatePage("Get one kit for everything",
+      "Your 12-word kit only opens messages. A new kit opens passwords and authenticators too. Your phone stays connected.")
+      .append(row(button("Not now", () => switchTo("messages")), button("Make new kit", newKit, "primary")));
+  }
+  function forgot() {
+    root.replaceChildren();
+    const page = el("section", "pv-setup pv-gate pv-doom");
+    const status = el("p", "pv-gate-note");
+    status.id = "pv-gate-note";
+    status.setAttribute("role", "alert");
+    const heading = el("h1", "", "Delete everything?");
+    heading.tabIndex = -1;
+    const mark = el("div", "pv-doom-mark");
+    mark.innerHTML = icon("M12 3 2 20h20zM12 10v4M12 17v.01");
+    const send = button("Email delete link", async () => {
+      send.disabled = true;
+      note("Sending…");
+      try {
+        const { email } = await session.reset();
+        heading.textContent = "Check your email";
+        const address = el("strong", "pv-doom-email", email);
+        address.title = email;
+        list.replaceWith(el("p", "", "Open the link within an hour to delete everything. Nothing is deleted yet."), address);
+        help.remove();
+        send.remove();
+        back.textContent = "Back";
+        note("");
+        heading.focus();
+      } catch (error) {
+        note(error.message, true);
+        send.disabled = false;
+      }
+    }, "pv-doom-button");
+    const back = button("Keep my vault", () => render());
+    const help = el("p", "", "Without your recovery key, nobody can open this vault. You can only destroy it and start over.");
+    const list = el("ul", "pv-doom-list",
+      ...["Every password", "Every authenticator", "Every message and contact", "Every connected phone"].map(t => el("li", "", t)));
+    page.append(mark, heading, help, list, status, row(back, send));
+    root.append(page);
+    heading.focus();
   }
   const folders = () => state.groups.filter((g) => !g.trash);
   function edit(e = {}, requireOtp = false) {
@@ -1404,8 +1530,9 @@ export function createVault(session) {
   });
   function render() {
     root.replaceChildren();
-    if (tab === "messages") return;
-    if (!state) return locked();
+    chrome();
+    if (tab === "messages" && !setup && !needsKit()) return;
+    if (!state || tab === "messages") return locked();
     if (setup) return optionalSetup();
     const authTab = tab === "authenticators";
     const search = el("input");
@@ -1509,5 +1636,10 @@ export function createVault(session) {
       void updateSearch().catch(failure);
   }
   if (location.hash === "#passwords") switchTo("passwords");
-  return { account, unlock, lock, onboard, paired: () => advance(3) };
+  return {
+    account, unlock, lock, onboard, archiveChanged, findBackup, note,
+    open: () => !!state,
+    show: switchTo,
+    paired: () => advance(3),
+  };
 }

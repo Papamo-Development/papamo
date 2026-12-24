@@ -56,11 +56,10 @@ async function aes(bytes) {
     bytes.fill(0);
   }
 }
-async function keys({ owner, entropy, sms }) {
+async function keys({ owner, entropy }) {
   if (
     !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(owner) ||
-    entropy.length !== 32 ||
-    !/^[a-f0-9]{64}$/.test(sms)
+    entropy.length !== 32
   )
     throw "Use the 24 words for this account.";
   subject = owner.toLowerCase();
@@ -77,6 +76,11 @@ async function keys({ owner, entropy, sms }) {
   inner = encode(bytes);
   bytes.fill(0);
   entropy.fill(0);
+}
+// Authenticators are sealed with the messages key, which pAutofill holds too.
+async function messageKeys(sms) {
+  if (!/^(?:[\x21-\x7e]{32}|[a-f0-9]{64})$/.test(sms))
+    throw "Use the 24 words for this account.";
   otpKey = await aes(
     await hkdf(
       utf(sms),
@@ -251,6 +255,45 @@ async function codes() {
     throw bad;
   return { rows, items, revision: v.revision, limit: v.limit };
 }
+// An account that began with a 12-word kit keeps its messages, and the phone that sends them, on
+// that key. The key is kept inside the password vault, so the 24-word kit alone opens everything.
+const linkMark = () => "pvault:messages-key/" + subject;
+const linkEntry = (file) =>
+  JSON.parse(file.summary()).entries.find((e) => !e.trash && e.url === linkMark());
+async function saveLink(sms) {
+  const next = db.fork();
+  try {
+    const found = linkEntry(next);
+    next.apply(JSON.stringify({
+      op: "save", id: found?.id, folder: JSON.parse(next.summary()).groups[0].id,
+      title: "pVault messages key", user: "", password: sms, url: linkMark(),
+      notes: "Opens your messages. Keep this entry.", tags: "", expiry: "",
+    }), empty);
+    await upload(next.export(inner, localKey));
+    db.free();
+    db = next;
+  } finally {
+    if (next !== db) next.free();
+  }
+}
+// `link` is an older key known to open this account's messages. `foreign` says the kit's own key
+// doesn't open them, so without a link this is another account's kit or half of an older pair.
+async function unlock({ sms, link, foreign, ...kit }) {
+  await keys(kit);
+  const { file, rev } = await passwords();
+  const found = linkEntry(file), saved = found && file.secret(found.id, "Password");
+  if (!saved && !link && foreign) {
+    file.free();
+    throw rev ? "older-kit" : "This kit doesn't open this account.";
+  }
+  const key = link || saved || sms;
+  await messageKeys(key);
+  portable = await codes();
+  db = file;
+  revision = rev;
+  if (link && link !== saved && link !== sms) await saveLink(link);
+  return { sms: key, state: await snapshot() };
+}
 async function refresh() {
   const synced = await codes();
   const { file, rev } = await passwords();
@@ -266,6 +309,7 @@ async function refresh() {
 }
 async function snapshot() {
   summary = JSON.parse(db.summary());
+  summary.entries = summary.entries.filter((e) => !e.url.startsWith("pvault:messages-key/"));
   accounts = [];
   let skipped = 0;
   const legacy = new Set();
@@ -524,8 +568,7 @@ async function run(m) {
   switch (m.op) {
     case "unlock":
       source = "Papamo";
-      await keys(m);
-      return refresh();
+      return unlock(m);
     case "local":
       source = m.name || "Personal.kdbx";
       inner = m.password;

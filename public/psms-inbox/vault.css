@@ -627,7 +627,7 @@
 .pv-start-mark > * { grid-area: 1 / 1; }
 body:has(#pv-startup) header .brand img { visibility: hidden; }
 
-body:has(.pv-setup) > :is(header, .skip),
+body:has(.pv-setup:not(.pv-gate)) > :is(header, .skip),
 body:has(.pv-setup) #pv-message:empty { display: none; }
 body:has(#pv-startup) .pv-setup-logo { visibility: hidden; }
 #pv-body:has(.pv-setup) { overflow: auto; padding: 24px 20px; }
@@ -683,7 +683,7 @@ body:has(#pv-startup) .pv-setup-logo { visibility: hidden; }
 }
 .pv-back:hover, .pv-dialog button.pv-back:hover { background: var(--rail); }
 #pv-body > .pv-back { position: fixed; top: 12px; left: 12px; }
-#pv-body:has(.pv-setup) { padding-block: 60px; }
+#pv-body:has(.pv-setup:not(.pv-gate)) { padding-block: 60px; }
 dialog .pv-back { margin: -8px 0 0 -8px; }
 a.pv-back { color: var(--text); }
 
@@ -710,3 +710,40 @@ a.pv-back { color: var(--text); }
 .email-form input { width: 100%; min-width: 0; }
 .email-form > div { display: flex; gap: 12px; }
 .email-form > div button, .email-another { flex: 1; min-height: 44px; }
+
+/* One unlock screen. Nothing in the header works until something is open. */
+body[data-no-key] > header :is(#pv-lock, #pair),
+body[data-gate] > header #pv-tabs { display: none; }
+.pv-gate h1 + .pv-gate-note, .pv-gate h1 { margin-bottom: 4px; }
+.pv-setup .pv-gate-note { margin: 0 auto; color: var(--text); font-size: 15px; }
+.pv-setup .pv-gate-note[data-error="true"] { color: light-dark(#962b21, #ffb4ad); }
+.pv-setup .pv-gate-note:empty { display: none; }
+.pv-setup .pv-or { display: flex; align-items: center; gap: 12px; width: 100%; max-width: none; margin: 0; font-size: 14px; }
+.pv-or::before, .pv-or::after { content: ""; flex: 1; border-top: 1px solid var(--line); }
+.pv-unlock { display: flex; gap: 8px; margin: 0; }
+.pv-setup .pv-unlock input { flex: 1; margin: 0; }
+.pv-unlock button { min-height: 44px; flex: none; }
+.pv-setup label.pv-keep { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 24px; color: var(--muted); font-weight: 400; cursor: pointer; }
+.pv-setup .pv-keep input { width: 18px; min-height: 0; height: 18px; margin: 0; accent-color: var(--accent); }
+.pv-gate-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 12px; }
+
+/* Destroying the vault, on the unlock screen and on the emailed link's page. */
+.pv-doom { padding: 32px 24px 24px; border-radius: 14px; background: #7a0c0c; color: #fff; }
+#pv-body:has(.pv-doom), body:has(> .pv-doom-page) { background: #2b0505; }
+.pv-doom-mark svg { width: 64px; height: 64px; color: #ffd0ca; }
+.pv-doom.pv-setup h1 { font-size: 32px; font-weight: 800; }
+.pv-doom.pv-setup p, .pv-doom.pv-setup .pv-gate-note, .pv-doom.pv-setup .pv-gate-note[data-error="true"] { color: #ffe3df; margin-bottom: 0; }
+.pv-doom .pv-gate-note[data-error="true"] { font-weight: 700; }
+.pv-doom-list { list-style: none; margin: 0; padding: 0; text-align: left; border-block: 1px solid #b04a42; }
+.pv-doom-list li { display: flex; gap: 12px; padding: 10px 4px; font-weight: 600; }
+.pv-doom-list li + li { border-top: 1px solid #96302a; }
+.pv-doom-list li::before { content: "✕"; color: #ff9d92; font-weight: 800; }
+.pv-doom-email { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pv-doom .pv-actions button, .pv-doom .pv-actions a { border: 1px solid #ffb4ad; background: transparent; color: #fff; }
+.pv-doom .pv-actions a { flex: 1 1 140px; min-height: 44px; display: grid; place-items: center; border-radius: 0.45rem; font-size: 15px; text-decoration: none; }
+#pv-body .pv-doom button.pv-doom-button, .pv-doom button.pv-doom-button { background: #fff; border-color: #fff; color: #9b0f0f; font-weight: 800; }
+.pv-doom button.pv-doom-button:disabled { opacity: .55; }
+.pv-doom :focus-visible { outline-color: #fff; }
+.pv-doom.pv-setup label { color: #fff; }
+.pv-doom.pv-setup label input { background: #4d0707; color: #fff; border-color: #ffb4ad; }
+.pv-doom-page { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); padding: 24px 20px; overflow: auto; }

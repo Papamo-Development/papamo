@@ -19,6 +19,11 @@ function reply(data: object, status = 200) {
     headers: { "Cache-Control": "private, no-store" },
   });
 }
+// Enough to recognise the inbox without printing the address on a screen anyone may see.
+function maskedEmail(email: string) {
+  const at = email.lastIndexOf("@");
+  return email.slice(0, Math.min(2, at)) + "•••" + email.slice(at);
+}
 export async function POST(
   req: NextRequest,
   ctx: RouteContext<"/login/api/[action]">,
@@ -91,6 +96,7 @@ export async function POST(
         "webhook-replay",
         "pautofill-account",
         "pautofill-desktop",
+        "vault-reset",
         "autofill-create",
         "autofill-revoke",
       ].includes(action)
@@ -115,6 +121,21 @@ export async function POST(
         return reply({ error: "Account changed. Open your inbox again." }, 409);
       const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
       if (!key) return reply({ error: "The archive is unavailable." }, 503);
+      if (action === "vault-reset") {
+        // The lost-key reset is confirmed from the account's own email. Only the address, masked,
+        // comes back here; the link never does.
+        const email = typeof player.email === "string" ? player.email : "";
+        if (!email) return reply({ error: "Your account has no email address. Write to info@papamo.dev to reset it." }, 409);
+        const grant = await remote(archive + "/auth/exchange", key, { subject: player.id, username: player.username });
+        if (!grant.ok) return reply({ error: "Could not reach your vault. Try again." }, 503);
+        await remote(archive + "/auth/session", (await grant.json()).token, undefined, "DELETE").catch(() => null);
+        const link = await remote(archive + "/auth/reset", key, { subject: player.id });
+        if (link.status === 429) return reply({ error: "We just sent a link. Check your email, or try again in a minute." }, 429);
+        if (!link.ok) return reply({ error: "Could not start the reset. Try again." }, 503);
+        const sent = await remote(autofillServer + "/v1/account/reset/mail", autofillKey(key), { email, token: (await link.json()).token });
+        if (!sent.ok) return reply({ error: "Could not send the email. Try again in a minute." }, 503);
+        return reply({ email: maskedEmail(email) });
+      }
       if (action === "pautofill-account") {
         const accountKey = autofillKey(key);
         // Resolve billing for the personal archive, independently of the selected team inbox.
@@ -488,6 +509,25 @@ export async function POST(
         maxAge: 86400,
       });
       return out;
+    }
+    if (action === "vault-reset-confirm") {
+      // The emailed link is the proof, so it also works on a device that isn't signed in.
+      const key = process.env.PAPAMO_PSMS_EXCHANGE_KEY?.trim();
+      if (!key) return reply({ error: "The vault is unavailable." }, 503);
+      if (typeof data.token !== "string" || !/^[0-9a-f]{64}$/.test(data.token))
+        return reply({ error: "This link is incomplete. Open it from the email again." }, 400);
+      const gone = (status: number) => status === 410
+        ? reply({ error: "This link has expired or was already used." }, 410)
+        : reply({ error: "Could not finish. Open the link again to retry." }, 503);
+      const check = await remote(archive + "/auth/reset/confirm", key, { token: data.token, check: true });
+      if (!check.ok) return gone(check.status);
+      const { subject } = await check.json();
+      // The link is spent last, so it can be used again if either service fails.
+      const codes = await remote(autofillServer + "/v1/account/reset", autofillKey(key), { subject });
+      if (!codes.ok) return gone(codes.status);
+      const done = await remote(archive + "/auth/reset/confirm", key, { token: data.token });
+      if (!done.ok) return gone(done.status);
+      return reply({ subject });
     }
     if (action === "start") {
       if (!["google", "discord"].includes(data.provider))

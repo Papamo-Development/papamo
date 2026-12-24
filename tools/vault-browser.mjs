@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 const { chromium } = createRequire(import.meta.url)("playwright");
 (async () => {
-  const browser = await chromium.launch({ channel: "chrome", headless: true });
+  const browser = await chromium.launch({ channel: "chrome", headless: true, args: ["--no-sandbox"] });
   try {
     const page = await browser.newPage();
     page.setDefaultTimeout(15000);
@@ -99,22 +99,24 @@ const { chromium } = createRequire(import.meta.url)("playwright");
         path: path.join(process.cwd(), "public", u.pathname),
       });
     });
+    // Setup has its own steps; this covers the vault behind them.
+    await page.addInitScript((id) => localStorage.setItem("pv-setup-v1:" + id, "done"), owner);
     await page.goto("http://localhost:4501/");
     const click = async (s) => page.locator(s).first().click(),
       btn = async (name) =>
         page.getByRole("button", { name, exact: true }).first().click();
     try {
       await btn("Passwords");
-      await page.waitForSelector("#pv-body button.primary:enabled");
+      await page.waitForSelector(".pv-unlock button:enabled");
       const unlock = async () => {
         await page.evaluate(async () => {
-          document.querySelector("#pv-body input").value = (
+          document.querySelector(".pv-words").value = (
             await import("/psms-inbox/recovery-kit.js")
           )
             .recoveryWords("00".repeat(32))
             .join(" ");
         });
-        await click("#pv-body button.primary");
+        await click(".pv-unlock button");
       };
       const pdf = await page.evaluate(async () => {
         const kit = await import("/psms-inbox/recovery-kit.js");
@@ -209,12 +211,12 @@ const { chromium } = createRequire(import.meta.url)("playwright");
       );
       await btn("Messages");
       await btn("Lock");
-      await btn("Passwords");
       wrongRevision = true;
       await unlock();
       await page.getByText("Invalid backup revision.", { exact: true }).waitFor();
       wrongRevision = false;
       await unlock();
+      await btn("Passwords");
       await page.waitForSelector(".pv-detail");
       await page.setViewportSize({ width: 390, height: 820 });
       if (
@@ -233,7 +235,7 @@ const { chromium } = createRequire(import.meta.url)("playwright");
         (await page.locator(".pv-code,.pv-detail,.pv-dialog").count())
       )
         throw Error("Page or lock failure");
-      await btn("Passwords");
+      await btn("Use a KeePass file");
       await btn("New KDBX");
       const password = await page.evaluate(() => crypto.randomUUID());
       await page
@@ -247,12 +249,14 @@ const { chromium } = createRequire(import.meta.url)("playwright");
       const file = page.waitForEvent("download");
       await btn("Create");
       const local = await file;
+      await btn("Passwords");
       await page.waitForSelector(".pv-tools");
       await btn("Lock");
       const original = snapshot;
       await page.evaluate(() => {
         window.showOpenFilePicker = undefined;
       });
+      await btn("Use a KeePass file");
       await btn("Open KDBX");
       await page
         .locator(".pv-dialog input[type=file]")
