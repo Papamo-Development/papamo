@@ -1,13 +1,13 @@
 ---
-title: "Self-host pSMS"
-description: "Run the pSMS archive on your own computer, connect your iPhone, and manage it from the desktop app or the CLI."
+title: "Self-host pVault"
+description: "Run the pVault archive on your own computer, connect your iPhone, and manage it from the desktop app or the CLI."
 ---
 
 ## Install and start
 
-[Download pSMS](/vault#downloads) for your system. On a Mac, open the disk image and drag **pSMS** to Applications. The first time, right-click it and choose **Open**.
+[Download pVault](/vault#downloads) for your system. On a Mac, open the disk image and drag **pSMS** (the app's name for now) to Applications. The first time, right-click it and choose **Open**.
 
-Open pSMS, or run `psms init` in a terminal. pSMS keeps its archive in your user data folder and listens on `127.0.0.1`, port 47832 when it is free. `psms status` shows the address. `psms stop` stops it.
+Open pVault, or run `psms init` in a terminal. pVault keeps its archive in your user data folder and listens on `127.0.0.1`, port 47832 when it is free. `psms status` shows the address. `psms stop` stops it.
 
 Keep the CLI and the desktop app from the same release together.
 
@@ -15,11 +15,11 @@ Keep the CLI and the desktop app from the same release together.
 
 Your phone needs an HTTPS address that reaches your computer. Pick one:
 
-- **No tunnel at all:** on a Plus plan, [connect this archive to papamo.dev](/docs/sms/connect-to-papamo). Your phone sends to papamo.dev and pSMS pulls the messages down.
-- **Automatic:** in the desktop app choose **Settings → Phone setup**. pSMS checks for an existing public hostname, and otherwise sets up an ngrok or Cloudflare tunnel for you.
+- **No tunnel at all:** on a Plus plan, [connect this archive to papamo.dev](/docs/sms/connect-to-papamo). Your phone sends to papamo.dev and pVault pulls the messages down.
+- **Automatic:** in the desktop app choose **Settings → Phone setup**. pVault checks for an existing public hostname, and otherwise sets up an ngrok or Cloudflare tunnel for you.
 - **From the terminal:** run `psms onboard` and follow the prompts.
 
-When the address works, pSMS writes your personal shortcut and recovery key into a new private folder.
+When the address works, pVault writes your personal shortcut and recovery key into a new private folder.
 
 1. On a Mac, sign the shortcut: `shortcuts sign --mode anyone --input pSMS_Encrypted.shortcut --output pSMS_Ready.shortcut`.
 2. Open the signed copy on your iPhone and add it. Keep it private: whoever has it can read your messages.
@@ -38,7 +38,7 @@ Add `--wait 300` to wait for the first message. Run `cloudflared tunnel login` o
 
 `psms tunnel quick` starts a temporary Cloudflare tunnel for testing.
 
-## Manage pSMS
+## Manage pVault
 
 Everything in desktop Settings is also in the CLI. Run `psms manage --help` for the list.
 

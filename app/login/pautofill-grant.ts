@@ -22,7 +22,7 @@ export async function pautofillGrant(
     subject: player.id,
     username: player.username,
   });
-  if (!owner.ok) return { error: "Could not connect pSMS.", status: 503 };
+  if (!owner.ok) return { error: "Could not connect your messages.", status: 503 };
   const { token } = await owner.json();
   let plus = false,
     sms: { token: string; expires_at: number | null } | undefined,
@@ -41,7 +41,7 @@ export async function pautofillGrant(
       error:
         refused === 402
           ? "One-time codes are not included in your pVault plan."
-          : "Could not connect pSMS.",
+          : "Could not connect your messages.",
       status: refused,
     };
   const issued = await remote(autofillServer + "/v1/account/exchange", autofillKey(key), {

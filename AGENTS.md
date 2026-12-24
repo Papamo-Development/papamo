@@ -8,9 +8,11 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 <!-- END:nextjs-agent-rules -->
 
-## pSMS
+## pVault messages (formerly pSMS)
 
-The hosted pSMS inbox under `app/sms` and `public/psms-inbox` must keep feature parity with the pSMS desktop app, CLI and MCP server in the psms repository. When a feature lands in one place, bring it to the others in the same change or record the gap and its reason in that repository's HANDOFF.md.
+Call the product pVault in text people read; pSMS is retired (Aczell, 2026-12-24). Write "the Mac app" and "the Android app". Say pSMS only where someone must match a name on their device: the iPhone shortcuts and the installed apps, until their renamed versions ship. Never change `pSMS archive encryption v2` (it derives keys), the `pSMS setup` senders, `dev.papamo.psms`, `psms://`, `/sms/inbox` or the `psms` command.
+
+The hosted inbox under `app/sms` and `public/psms-inbox` must keep feature parity with the desktop app, CLI and MCP server in the psms repository. When a feature lands in one place, bring it to the others in the same change or record the gap and its reason in that repository's HANDOFF.md.
 
 ## GitHub and deploys
 

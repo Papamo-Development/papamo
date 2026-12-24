@@ -136,7 +136,7 @@ export default function Home() {
           <h2 id="more-title" className="more__title" data-sc-in>Also from Papamo</h2>
           <div className="more__grid" data-sc-in data-sc-stagger="90">
             <Link href="/vault" className="more__item">
-              <Image src="/images/psms/icon.svg" width={56} height={56} alt="" unoptimized />
+              <Image src="/vault/icon.svg" width={56} height={56} alt="" unoptimized />
               <span><strong>pVault</strong>An open-source, encrypted vault for texts and authenticators.</span>
               <Arrow />
             </Link>

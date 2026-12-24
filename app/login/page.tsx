@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { identity, remote, sessionCookie, unseal } from "./service";
 import Login from "./screen";
+import { vaultTab } from "../sms/inbox/tabs";
 import { PlusBilling } from "../sms/plus-billing";
 export const metadata = {
   title: "Papamo account",
@@ -19,8 +20,8 @@ export default async function Page({ searchParams }: PageProps<"/login">) {
   if (username && params.product === "pautofill")
     redirect("/autofill/connected");
   if (username && params.product === "psms-plus") return <PlusBilling />;
-  if (username && params.product === "pvault") redirect("/sms/inbox#passwords");
-  if (username && params.product === "psms") redirect("/vault?tab=messages");
+  if (username && params.product === "pvault") redirect("/vault/" + (vaultTab(params.tab) ? params.tab : "passwords"));
+  if (username && params.product === "psms") redirect("/vault/sms");
   return (
     <Login
       username={username}

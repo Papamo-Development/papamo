@@ -10,6 +10,9 @@ const nextConfig: NextConfig = {
           has: [{ type: "query", key: "tab", value: "messages" }],
           destination: "/sms/inbox",
         },
+        // One page with three tabs. /sms/inbox keeps serving it too: installed pAutofill
+        // extensions and the desktop apps open that address and check for it.
+        { source: "/vault/:tab(passwords|authenticator|sms)", destination: "/sms/inbox?tab=:tab" },
       ],
       afterFiles: [{ source: "/docs/:slug*.md", destination: "/llms.mdx/docs/:slug*/content.md" }],
       fallback: [],
@@ -35,7 +38,8 @@ const nextConfig: NextConfig = {
       },
       // The docs split into one section per product.
       { source: "/docs/papamo-sms", destination: "/docs/sms", permanent: true },
-      { source: "/sms", destination: "/vault?tab=messages", permanent: false },
+      { source: "/sms", destination: "/vault/sms", permanent: false },
+      { source: "/vault/authenticators", destination: "/vault/authenticator", permanent: true },
       { source: "/pvault", destination: "/vault", permanent: true },
       { source: "/docs/setup", destination: "/docs/16competitive/setup", permanent: true },
       { source: "/docs/setup.md", destination: "/docs/16competitive/setup.md", permanent: true },

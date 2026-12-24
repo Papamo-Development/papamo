@@ -2,7 +2,7 @@
 // root with Playwright installed. All data is synthetic and every request stays in this file.
 // Pass a folder to save screenshots.
 import { createRequire } from "node:module";
-import { webcrypto as crypto, randomUUID } from "node:crypto";
+import { webcrypto as crypto, createHmac, randomUUID } from "node:crypto";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -14,6 +14,8 @@ const resetPage = fs.readFileSync("app/vault/reset/route.ts", "utf8").split("`")
 const csp = fs.readFileSync("app/sms/inbox/route.ts", "utf8").match(/"(default-src [^"]+)"/)[1];
 const resetCsp = fs.readFileSync("app/vault/reset/route.ts", "utf8").match(/"(default-src [^"]+)"/)[1];
 const old12 = "11".repeat(16), old24 = "22".repeat(32);
+// The messages key a 24-word kit gives.
+const messages24 = createHmac("sha256", Buffer.from(old24, "hex")).update("pSMS archive encryption v2").digest("hex");
 
 async function message(raw) {
   const key = await crypto.subtle.importKey("raw", raw.length === 64 ? Buffer.from(raw, "hex") : Buffer.from(raw), "AES-GCM", false, ["encrypt"]);
@@ -45,14 +47,14 @@ async function visit(account, url = "/") {
     if (vault === "codes") return route.fulfill({ json: account.codes });
     if (vault === "save-codes") { account.codes = { ...req.postDataJSON(), limit: 5, revision: account.codes.revision + 1 }; return route.fulfill({ status: 204 }); }
     if (vault) return route.fulfill({ status: 404 });
-    if (u.pathname === "/") return route.fulfill({ contentType: "text/html", headers: { "Content-Security-Policy": csp }, body: shell });
+    if (["/", "/sms/inbox", "/vault", "/vault/passwords", "/vault/authenticator", "/vault/sms"].includes(u.pathname)) return route.fulfill({ contentType: "text/html", headers: { "Content-Security-Policy": csp }, body: shell });
     if (u.pathname === "/vault/reset") return route.fulfill({ contentType: "text/html", headers: { "Content-Security-Policy": resetCsp }, body: resetPage });
     if (u.pathname === "/vault/icon.svg") return route.fulfill({ path: "app/vault/icon.svg" });
     const file = path.join("public", u.pathname);
     return fs.existsSync(file) ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
   });
   await page.goto(origin + url);
-  if (url === "/") await page.waitForFunction(() => !document.getElementById("pv-startup"));
+  if (!url.startsWith("/vault/reset")) await page.waitForFunction(() => !document.getElementById("pv-startup"));
   const see = (t) => page.getByText(t, { exact: true }).first().waitFor();
   const press = (name) => page.getByRole("button", { name, exact: true }).first().click();
   const words = (raw) => page.evaluate(async (raw) => (await import("/psms-inbox/recovery-kit.js")).recoveryWords(raw).join(" "), raw);
@@ -71,6 +73,60 @@ async function visit(account, url = "/") {
 const person = (messages = [], more = {}) => ({ id: randomUUID(), messages, file: Buffer.alloc(0), codes: { revision: 0, limit: 5 }, errors: [], confirmed: [], ...more });
 const open = ["pv-tabs", "pv-lock", "pair", "account"];
 const tests = {
+  async "each tab has its own address"() {
+    const me = person([await message(messages24)]);
+    const tab = async (v, name, path) => {
+      await v.page.waitForFunction((path) => location.pathname === path, path);
+      assert.equal(await v.page.locator('#pv-tabs [aria-pressed="true"]').textContent(), name);
+      assert.equal(await v.page.title(), name + " · pVault");
+      assert.equal(await v.page.evaluate(() => location.search + location.hash), "");
+    };
+    let v = await visit(me, "/vault/authenticator");
+    await tab(v, "Authenticators", "/vault/authenticator");
+    await v.type(old24);
+    await v.page.locator("#pv-tabs").waitFor();
+    await tab(v, "Authenticators", "/vault/authenticator");
+    await v.press("Messages");
+    await tab(v, "Messages", "/vault/sms");
+    await v.press("Passwords");
+    await tab(v, "Passwords", "/vault/passwords");
+    await v.page.goBack();
+    await tab(v, "Messages", "/vault/sms");
+    await v.page.goBack();
+    await tab(v, "Authenticators", "/vault/authenticator");
+    await v.page.goForward();
+    await tab(v, "Messages", "/vault/sms");
+    await v.page.reload();
+    await tab(v, "Messages", "/vault/sms");
+    await v.close();
+    // Older addresses.
+    v = await visit(me, "/sms/inbox#passwords");
+    await tab(v, "Passwords", "/vault/passwords");
+    await v.close();
+    v = await visit(me, "/vault?tab=messages");
+    await tab(v, "Messages", "/vault/sms");
+    await v.close();
+    return me;
+  },
+  async "pAutofill still finds the page at /sms/inbox"() {
+    const me = person([await message(messages24)]);
+    const v = await visit(me, "/sms/inbox");
+    const at = () => v.page.evaluate(() => location.pathname);
+    assert.equal(await at(), "/sms/inbox");
+    assert.equal((await v.page.evaluate(() => window.connectPapamoAutofill())).state, "needs-key");
+    await v.page.evaluate((words) => {
+      document.getElementById("autofill-phrase").value = words;
+      document.getElementById("autofill-words").requestSubmit();
+    }, await v.words(old24));
+    await v.page.locator("#pv-tabs").waitFor();
+    assert.equal(await at(), "/sms/inbox");
+    await v.page.evaluate(() => { document.getElementById("autofill-dialog").close(); document.querySelector('[data-tab="passwords"]').click(); });
+    assert.equal(await at(), "/sms/inbox");
+    await v.page.evaluate(() => { window.papamoAutofillConnected("Demo"); document.getElementById("autofill-dialog").close(); document.querySelector('[data-tab="authenticators"]').click(); });
+    assert.equal(await at(), "/vault/authenticator");
+    await v.close();
+    return me;
+  },
   async "a 12-word account moves to one kit, which then opens everything"() {
     const me = person([await message(old12)]);
     let v = await visit(me);

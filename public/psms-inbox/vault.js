@@ -239,7 +239,7 @@ export function createVault(session) {
         .append(row(skip, button("Import KDBX", () => local("Merge"), "primary")));
     } else if (step === 3) {
       setupPage("Connect your phone?",
-        "Use pSMS for Android to sync encrypted messages with this vault. You can connect a phone later from Messages.")
+        "Use the Android app to sync encrypted messages with this vault. You can connect a phone later from Messages.")
         .append(row(skip, button("Connect phone", session.pair, "primary")));
     } else if (step === 4) {
       const codes = el("div", "email-codes");
@@ -441,13 +441,23 @@ export function createVault(session) {
       lock();
     }
   }
-  function switchTo(next) {
+  // Each tab has its own address. /sms/inbox shows the same page, and pAutofill checks for that
+  // address while it connects, so there only choosing a tab moves on.
+  const paths = { passwords: "/vault/passwords", authenticators: "/vault/authenticator", messages: "/vault/sms" };
+  const tabHere = () => Object.keys(paths).find((name) => paths[name] === location.pathname);
+  function address(next, chosen) {
+    if (paths[next] === location.pathname || (chosen ? session.connecting() : !tabHere())) return;
+    window.history[chosen ? "pushState" : "replaceState"](null, "", paths[next]);
+  }
+  function switchTo(next, chosen = false) {
+    address(next, chosen);
     tab = next;
     query = filter = "";
     selected = null;
     pane = "";
     for (const b of document.querySelectorAll("#pv-tabs button"))
       b.setAttribute("aria-pressed", String(b.dataset.tab === next));
+    session.retitle();
     render();
   }
   // Messages can't be shown: they exist, or this account's vault does, and no key is open here.
@@ -476,7 +486,11 @@ export function createVault(session) {
     render();
   }
   for (const b of document.querySelectorAll("#pv-tabs button"))
-    b.onclick = () => switchTo(b.dataset.tab);
+    b.onclick = () => switchTo(b.dataset.tab, true);
+  addEventListener("popstate", () => {
+    const here = tabHere();
+    if (here && here !== tab) switchTo(here);
+  });
   by("pv-lock").onclick = session.lock;
   async function openFile() {
     if (!window.showOpenFilePicker) return local("Open");
@@ -760,7 +774,7 @@ export function createVault(session) {
   function upgrade() {
     gatePage("Get one kit for everything",
       "Your 12-word kit only opens messages. A new kit opens passwords and authenticators too. Your phone stays connected.")
-      .append(row(button("Not now", () => switchTo("messages")), button("Make new kit", newKit, "primary")));
+      .append(row(button("Not now", () => switchTo("messages", true)), button("Make new kit", newKit, "primary")));
   }
   function forgot() {
     root.replaceChildren();
@@ -1017,7 +1031,7 @@ export function createVault(session) {
       line(
         "Authenticator",
         row(
-          button("View codes", () => switchTo("authenticators")),
+          button("View codes", () => switchTo("authenticators", true)),
           button(
             "Remove",
             () => confirm("Remove this authenticator?") && field("otp", null),
@@ -1575,7 +1589,7 @@ export function createVault(session) {
       tool("Change master password", () => local("Change password"));
     tool("Open another vault in a new tab", () =>
       window.open(
-        "/sms/inbox#passwords",
+        "/vault/passwords",
         "_blank",
         "noopener,noreferrer",
       ),
@@ -1635,7 +1649,11 @@ export function createVault(session) {
     if (!authTab && query && resultsFor !== query)
       void updateSearch().catch(failure);
   }
-  if (location.hash === "#passwords") switchTo("passwords");
+  // Addresses from before the tabs had their own.
+  const old = location.hash === "#passwords" ? "passwords" : location.pathname === "/vault" ? "messages" : "";
+  if (old) window.history.replaceState(null, "", paths[old]);
+  const first = tabHere();
+  if (first) switchTo(first);
   return {
     account, unlock, lock, onboard, archiveChanged, findBackup, note,
     open: () => !!state,

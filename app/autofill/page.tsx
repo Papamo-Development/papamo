@@ -20,7 +20,7 @@ const windowsDownloadUrl = `https://github.com/Papamo-Development/pAutofill/rele
 
 export const metadata: Metadata = {
   title: "pAutofill | Papamo Software",
-  description: "Fill verification codes from your email alias, pSMS inbox or authenticator in Chrome, Firefox, and apps on Windows and Mac.",
+  description: "Fill verification codes from your email alias, pVault inbox or authenticator in Chrome, Firefox, and apps on Windows and Mac.",
   icons: { icon: "/images/pautofill/icon.png" },
   alternates: { canonical: "/autofill" },
 };
@@ -31,7 +31,7 @@ export default async function AutofillPage() {
     <section className={`shell ${styles.hero}`}>
       <div>
         <h1 className={styles.productName}><Image src="/images/pautofill/icon.png" alt="" width={64} height={64} />pAutofill</h1>
-        <p>Get the verification code from your email, pSMS inbox, or authenticator right in the field that asks for it. Click the suggestion to fill it.</p>
+        <p>Get the verification code from your email, pVault inbox, or authenticator right in the field that asks for it. Click the suggestion to fill it.</p>
         <div className="sms-actions">
           <a className="sms-primary" href={chromeStoreUrl}><Image src="/images/pautofill/chrome-web-store.png" width={26} height={26} alt="" />Get it on the Chrome Web Store</a>
           <a href={firefoxStoreUrl}><Image src="/images/pautofill/firefox.svg" width={26} height={26} alt="" />Get it on Firefox Add-ons</a>

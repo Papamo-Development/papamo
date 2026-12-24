@@ -76,7 +76,7 @@ if (setup) {
   // longer holds the setup, so a reload does not download again.
   if (straightToApp) setTimeout(() => $("open-app").click(), 300);
   else if (onAndroid) setTimeout(() => location.assign($("android-download").href), 800);
-  $("android-status").textContent = onAndroid ? "Waiting for pSMS on this phone…" : "Waiting for pSMS on your phone…";
+  $("android-status").textContent = onAndroid ? "Waiting for the app on this phone…" : "Waiting for the app on your phone…";
   pickRegion(new URL(JSON.parse(setup).endpoint).hostname.split(".")[0]);
   void chooseRegion();
 }
@@ -107,7 +107,7 @@ $("copy-android").onclick = async () => {
   if (!setup) return;
   try {
     await navigator.clipboard.writeText(appLink());
-    $("android-copied").textContent = "Copied. In pSMS for Android, tap Paste a setup instead and paste it. Then clear your clipboard.";
+    $("android-copied").textContent = "Copied. In the Android app, tap Paste a setup instead and paste it. Then clear your clipboard.";
   } catch {
     $("android-copied").textContent = "Copying failed. Tap Copy pairing code again.";
   }
@@ -116,7 +116,7 @@ $("open-app").onclick = (event) => {
   event.preventDefault();
   if (!setup) return;
   location.href = appLink();
-  $("android-status").textContent = "If nothing opened, install pSMS for Android first, then tap Open in pSMS again.";
+  $("android-status").textContent = "If nothing opened, install the Android app first, then tap Open the app again.";
 };
 // Steps whose button was used tick themselves, like Copy setup above.
 for (const link of document.querySelectorAll('#steps a.button'))
@@ -169,7 +169,7 @@ async function waitForFirstRun() {
 let worked = false;
 function updateFinish() {
   $("finish").disabled = !(worked && $("auto-done").checked);
-  $("finish-note").textContent = !worked ? "Run pSMS once first." : $("auto-done").checked ? "" : "Tick the box when the automation is saved.";
+  $("finish-note").textContent = !worked ? "Run the shortcut once first." : $("auto-done").checked ? "" : "Tick the box when the automation is saved.";
 }
 $("auto-done").onchange = updateFinish;
 // Tells the computer's pairing dialog this phone is done, so it can show the recovery kit.

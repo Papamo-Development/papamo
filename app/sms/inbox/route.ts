@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { identity, remote, sessionCookie, unseal } from "../../login/service";
 import { shell } from "./shell";
+import { vaultTab } from "./tabs";
 
 export async function GET(request: NextRequest) {
   const token = unseal("session", (await cookies()).get(sessionCookie)?.value);
@@ -17,8 +18,14 @@ export async function GET(request: NextRequest) {
       "Papamo sign-in is temporarily unavailable. Please try again.",
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
-  if (!session?.ok)
-    return NextResponse.redirect(new URL("/login?product=psms", request.url));
+  if (!session?.ok) {
+    // The address is the one asked for, or the rewritten one, depending on where this runs.
+    const { searchParams, pathname } = request.nextUrl;
+    const tab = searchParams.get("tab") ?? pathname.split("/").pop();
+    return NextResponse.redirect(
+      new URL(vaultTab(tab) ? "/login?product=pvault&tab=" + tab : "/login?product=psms", request.url),
+    );
+  }
   return new Response(shell, {
     headers: {
       "Content-Type": "text/html; charset=utf-8",

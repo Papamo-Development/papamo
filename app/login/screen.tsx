@@ -100,7 +100,7 @@ export default function Login({
           ? "pautofill-desktop"
           : null;
       if (!app) {
-        window.location.replace("/vault?tab=messages");
+        window.location.replace("/vault/sms");
         return;
       }
       const name = app === "desktop" ? "pVault" : "pAutofill";
@@ -167,7 +167,7 @@ export default function Login({
             "One account for 1.6 Competitive, pVault and pAutofill."}
       </p>
       {username ? (
-        <a href="/vault?tab=messages">Continue to inbox</a>
+        <a href="/vault/sms">Continue to inbox</a>
       ) : step ? (
         <>
           <p>
@@ -341,7 +341,7 @@ export default function Login({
             One <em>account.</em>
           </p>
           <p className="identity-deck">
-            Play 1.6 Competitive, keep your texts in pSMS and fill codes with
+            Play 1.6 Competitive, keep your texts in pVault and fill codes with
             pAutofill, all with the same sign-in.
           </p>
         </div>

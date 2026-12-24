@@ -21,7 +21,7 @@ const downloads = [
 ];
 const shots: [string, number, number, string][] = [
   ["inbox-web.webp", 2400, 1520, "Your inbox in any browser at papamo.dev"],
-  ["inbox-mac.webp", 1800, 1304, "pSMS for Mac, replying through Messages"],
+  ["inbox-mac.webp", 1800, 1304, "The Mac app, replying through Messages"],
   ["inbox-phone.webp", 780, 1560, "On your phone"],
 ];
 const description = "Keep passwords, texts and authenticator accounts encrypted with your own key. Try free password health checks in the pVault desktop preview.";
@@ -62,7 +62,7 @@ export default async function SmsPage() {
       <div className="sms-intro-copy">
         <h2>Your passwords, texts and authenticators, sealed with your key.</h2>
         <p>Read your texts in a browser and fill verification codes with pAutofill. In the desktop preview, you can also sync passwords for free and see which ones need changing.</p>
-        <p className="sms-platforms">Your pSMS recovery words unlock all three in the desktop preview.</p>
+        <p className="sms-platforms">Your recovery words unlock all three in the desktop preview.</p>
         <div className="sms-actions"><Link className="sms-primary" href="/login?product=pvault">Open pVault <ArrowUpRight size={17} aria-hidden="true" /></Link>
           <a href="#password-health">Check password health</a><Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pVault</a></div>
       </div>
@@ -104,7 +104,7 @@ export default async function SmsPage() {
     </section>
     <section className="shell sms-gallery" aria-labelledby="sms-shots">
       <h2 id="sms-shots">Your texts, wherever you are.</h2>
-      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add pSMS for Mac to reply from any of them: your Mac sends each reply through Messages.</p>
+      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add the Mac app to reply from any of them: your Mac sends each reply through Messages.</p>
       <div className="sms-shots">
         {shots.map(([file, width, height, caption]) => <figure key={file} className={"sms-shot-" + file.slice(6, -5)}>
           <a className="sms-preview" href={"/images/psms/" + file}><Image src={"/images/psms/" + file} width={width} height={height} alt={caption} unoptimized /></a>
