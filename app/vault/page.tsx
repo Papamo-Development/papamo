@@ -1,10 +1,15 @@
 import { DownloadButton } from "../sms/download-button";
 import { PlansSection, loadPlans } from "../sms/plans";
+import type { CSSProperties } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowUpRight, Download } from "lucide-react";
 import { SiteHeader, SiteFooter } from "../site-chrome";
+import { CopyCode } from "./copy-code";
+import VaultMotion from "./vault-motion";
+import "../scrollcraft.css";
+import "./vault.css";
 
 const repo = "https://github.com/Papamo-Development/pvault";
 const downloads = [
@@ -19,19 +24,16 @@ const downloads = [
   ["Linux", "ARM64 · tar.gz", "linux-arm64.tar.gz"],
   ["macOS", "Apple Silicon · tar.gz", "macos-arm64.tar.gz"],
 ];
-const shots: [string, number, number, string][] = [
-  ["inbox-web.webp", 2400, 1520, "Your inbox in any browser at papamo.dev"],
-  ["inbox-mac.webp", 1800, 1304, "The Mac app, replying through Messages"],
-  ["inbox-phone.webp", 780, 1560, "On your phone"],
-];
-const description = "Keep passwords, texts and authenticator accounts encrypted with your own key. Try free password health checks in the pVault desktop preview.";
+const kept = ["Groups", "Key files", "Attachments", "Entry history", "Custom fields", "Authenticator codes", "Recycle bin"];
+const screenshots = ["pvault/vault.webp", "psms/inbox-web.webp", "psms/inbox-phone.webp"];
+const description = "Keep passwords, sign-in codes and texts in one open-source vault, encrypted with your key. Open it in any browser and bring your KeePass file.";
 export const metadata: Metadata = {
-  title: "pVault — Encrypted passwords, texts and authenticators",
+  title: "pVault — Passwords, codes and texts in one vault",
   description,
-  keywords: ["pVault", "password manager", "password breach check", "pSMS", "encrypted SMS", "self-hosted authenticator vault", "TOTP sync", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
+  keywords: ["pVault", "password manager", "KeePassXC alternative", "KDBX", "KeePass web", "Rust password manager", "password breach check", "pSMS", "encrypted SMS", "self-hosted authenticator vault", "TOTP sync", "SMS inbox", "read texts on computer", "iPhone SMS to browser", "OTP autofill", "self-hosted SMS archive", "SMS webhook", "Mac Messages reply"],
   alternates: { canonical: "/vault" },
-  openGraph: { type: "website", siteName: "Papamo Software", title: "pVault — Encrypted passwords, texts and authenticators", url: "/vault", description },
-  twitter: { card: "summary_large_image", title: "pVault — Encrypted passwords, texts and authenticators", description },
+  openGraph: { type: "website", siteName: "Papamo Software", title: "pVault — Passwords, codes and texts in one vault", url: "/vault", description },
+  twitter: { card: "summary_large_image", title: "pVault — Passwords, codes and texts in one vault", description },
   appleWebApp: { title: "pVault" },
 };
 const structured = {
@@ -39,12 +41,12 @@ const structured = {
   "@type": "SoftwareApplication",
   name: "pVault",
   alternateName: ["pSMS", "Papamo SMS"],
-  applicationCategory: "CommunicationApplication",
+  applicationCategory: "SecurityApplication",
   operatingSystem: "Web, macOS, Windows, Linux, iOS, Android",
   description,
   url: "https://www.papamo.dev/vault",
   image: "https://www.papamo.dev/vault/opengraph-image",
-  screenshot: shots.map(([file]) => "https://www.papamo.dev/images/psms/" + file),
+  screenshot: screenshots.map((file) => "https://www.papamo.dev/images/" + file),
   downloadUrl: repo + "/releases/latest",
   license: repo + "/blob/main/LICENSE",
   offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -52,76 +54,104 @@ const structured = {
 };
 
 export const revalidate = 300;
-export default async function SmsPage() {
+export default async function VaultPage() {
   const plans = await loadPlans();
-  return <main className="sms-page">
+  return <main className="sms-page vp-page">
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structured).replace(/</g, "\\u003c") }} />
-    <SiteHeader dark githubUrl={repo} />
-    <section className="shell sms-intro">
-      <h1 className="vault-wordmark"><Image src="/vault/icon.svg" width={128} height={128} alt="" priority unoptimized />pVault</h1>
-      <div className="sms-intro-copy">
-        <h2>Your passwords, texts and authenticators, sealed with your key.</h2>
-        <p>Read your texts in a browser and fill verification codes with pAutofill. In the desktop preview, you can also sync passwords for free and see which ones need changing.</p>
-        <p className="sms-platforms">Your recovery words unlock all three in the desktop preview.</p>
-        <div className="sms-actions"><Link className="sms-primary" href="/login?product=pvault">Open pVault <ArrowUpRight size={17} aria-hidden="true" /></Link>
-          <a href="#password-health">Check password health</a><Link href="/docs/sms">Setup guide <ArrowUpRight size={17} aria-hidden="true" /></Link><a href="#downloads">Self-host pVault</a></div>
+    <VaultMotion />
+    <noscript><style>{".vp-page [data-sc-in]{opacity:1!important;transform:none!important}"}</style></noscript>
+    {/* The mark is a vault door. Scrolling turns its handle, swings it open and lets the app out. */}
+    <div className="vp-open" data-sc-act="pin" data-sc-span="3.6"><div className="vp-open__stage" data-sc-stage>
+    <div className="vp-hero" data-door-copy>
+      <SiteHeader dark githubUrl={repo} />
+      <section className="shell vp-hero__copy">
+        <div className="vp-hero__title">
+          <h1>Passwords, codes and texts. <span>One vault.</span></h1>
+          <p className="vp-mark"><Image src="/vault/icon.svg" width={256} height={256} alt="" priority unoptimized data-door-slot /><span>pVault</span></p>
+        </div>
+        <div className="vp-hero__offer">
+          <p>Encrypted with your key, and ready in any browser. Already use KeePass? Bring your file.</p>
+          <div className="vp-actions">
+            <Link className="vp-button" href="/login?product=pvault">Open pVault <ArrowUpRight size={19} aria-hidden="true" /></Link>
+            <a href={repo}>View the source</a>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div className="shell vp-stage" data-door-room>
+      <div className="vp-stage__intro">
+        <h2>All your logins, in one place.</h2>
+        <p>pVault is a password manager that opens in your browser. Search your vault, copy a password or get a sign-in code.</p>
+      </div>
+      <picture>
+        <source media="(max-width:700px)" srcSet="/images/pvault/vault-phone.webp" width={800} height={1280} />
+        <img src="/images/pvault/vault.webp" width={2480} height={1720} fetchPriority="high" alt="A KeePass file, Personal.kdbx, open in pVault with its groups, logins and the selected login’s details" />
+      </picture>
+    </div>
+    <div className="vp-door" data-door aria-hidden="true">
+      <span className="vp-door__rim" />
+      <span className="vp-door__hinge" /><span className="vp-door__hinge" />
+      <span className="vp-door__leaf" data-door-leaf><Image src="/images/pvault/handle.svg" width={546} height={546} alt="" unoptimized data-door-handle /></span>
+    </div>
+    </div></div>
+    <section className="shell vp-file" data-sc-act="flow" aria-labelledby="kdbx">
+      <div data-sc-in>
+        <h2 id="kdbx">Bring your KeePass file.</h2>
+        <p>pVault reads KDBX 3.1, 4.0 and 4.1, and exports your vault whenever you like.</p>
+        <p className="vp-note">A Rust remake of KeePassXC. Independent, not affiliated.</p>
+      </div>
+      <ul aria-label="What pVault keeps from your KeePass file">{kept.map((item, i) => <li key={item} style={{ "--i": i } as CSSProperties}>{item}</li>)}</ul>
+    </section>
+    <section className="vp-health" aria-labelledby="password-health">
+      <div className="shell">
+        <div data-sc-in>
+          <h2 id="password-health">Know which passwords to change.</h2>
+          <p>pVault finds weak and reused passwords on your device. To check for leaks, it sends <a href="https://haveibeenpwned.com/Passwords">Have I Been Pwned</a> only the first five characters of each password’s hash.</p>
+        </div>
+        <div className="vp-scan" data-sc-act="flow">
+          <picture>
+            <source media="(max-width:700px)" srcSet="/images/pvault/health-before-phone.webp" width={800} height={770} />
+            <img src="/images/pvault/health-before.webp" width={2480} height={1104} loading="lazy" alt="" />
+          </picture>
+          <picture>
+            <source media="(max-width:700px)" srcSet="/images/pvault/health-phone.webp" width={800} height={770} />
+            <img src="/images/pvault/health.webp" width={2480} height={1104} loading="lazy" alt="pVault listing three weak passwords, with two reused ones counted beside them" />
+          </picture>
+          <span className="vp-scan__line" aria-hidden="true" />
+        </div>
       </div>
     </section>
-    <section className="shell sms-autofill" aria-labelledby="password-health">
-      <div>
-        <h2 id="password-health">Which passwords should you change first?</h2>
-        <p>In the desktop preview, open <strong>Passwords → Password health</strong>. pVault flags weak and reused passwords on your device. Choose <strong>Check for breaches</strong> to see which passwords have appeared in known leaks.</p>
-        <p>pVault sends <a href="https://haveibeenpwned.com/Passwords">Have I Been Pwned</a> only the first five characters of each password hash. The match happens on your device. A match alone can’t tell you which account was breached.</p>
+    <section className="shell vp-rust" data-sc-act="flow" aria-labelledby="rust">
+      <div data-sc-in>
+        <h2 id="rust">One Rust engine.</h2>
+        <p>It runs in your browser as WebAssembly, and natively in the desktop app. You can also build the command line tool from source.</p>
       </div>
-      <div className="sms-event-example">
-        <strong>Free</strong>
-        <p>Sync passwords across devices and run a breach check whenever you like. Local vaults can run checks too.</p>
-        <strong>Papamo Plus</strong>
-        <p>Turn on daily checks while your vault is unlocked. See new exposures in the app and review your last 30 checks in encrypted history on this device.</p>
-        <div className="sms-actions"><a className="sms-primary" href="#plans">Compare plans <ArrowUpRight size={16} aria-hidden="true" /></a></div>
-      </div>
+      <figure>
+        <CopyCode lines={["git clone " + repo, "cd pvault", "cargo run --locked --bin pvault -- create demo.kdbx"]} />
+        <figcaption>Creates a new KDBX vault.</figcaption>
+      </figure>
     </section>
-    <section className="shell sms-autofill" aria-labelledby="autofill">
-      <div><h2 id="autofill">Your code, right where you need it.</h2>
-        <p>Focus a verification field on a site you’ve enabled. When a matching SMS arrives, click the sender’s suggestion to fill the code.</p>
-        <div className="sms-actions"><Link className="sms-primary" href="/autofill">Get pAutofill <ArrowUpRight size={16} aria-hidden="true" /></Link><Link href="/docs/sms/autofill">SMS setup guide</Link></div>
+    <section className="shell vp-texts" data-sc-act="flow" aria-labelledby="sms-shots">
+      <div data-sc-in>
+        <h2 id="sms-shots">Your texts, sealed too.</h2>
+        <p>Your phone encrypts each text before sending it to pVault. Read them in any browser, and let pAutofill fill the codes.</p>
+        <div className="vp-actions"><Link href="/docs/sms">Connect a phone</Link><Link href="/autofill">Get pAutofill</Link></div>
       </div>
-      <a className="sms-preview" href="/images/pautofill/01-fill-a-code.png"><Image src="/images/pautofill/01-fill-a-code.png" width={1280} height={800} alt="A text message code and an authenticator code suggested under a verification field" unoptimized /></a>
-    </section>
-    <section className="shell sms-autofill" aria-labelledby="vault">
-      <div><h2 id="vault">Keep your authenticators in your own vault.</h2>
-        <p>Connect pAutofill to your self-hosted pVault and your authenticator accounts sync to it, in the browser extension and the desktop app. Each one is encrypted on your device before it leaves, so your server only ever stores ciphertext. No Papamo account needed, and no limit on how many you keep.</p>
-        <div className="sms-actions"><a className="sms-primary" href="#downloads">Self-host pVault <ArrowUpRight size={16} aria-hidden="true" /></a><Link href="/autofill">Get pAutofill</Link></div>
-      </div>
-      <a className="sms-preview" href="/images/pautofill/03-authenticator.png"><Image src="/images/pautofill/03-authenticator.png" width={1280} height={800} alt="Authenticator accounts in the pAutofill extension, synced with pVault" unoptimized /></a>
-    </section>
-    <section className="shell sms-autofill" aria-labelledby="sms-events">
-      <div><h2 id="sms-events">Start a workflow when a text arrives.</h2>
-        <p>Waiting for a supplier to text that an order is ready? Your self-hosted archive can notify your service by webhook. Use the message ID to fetch the encrypted SMS through the HTTP API, then decrypt it on your trusted system and check the sender before updating the order.</p>
-        <div className="sms-actions"><Link href="/docs/sms/api">API and webhook guide <ArrowUpRight size={16} aria-hidden="true" /></Link></div>
-      </div>
-      <div className="sms-event-example"><strong>Incoming webhook</strong><pre><code>{JSON.stringify({event:"message.created",message_id:"9c01aafa-3530-49b3-b96a-3970da8a3cbe",delivery_id:42},null,2)}</code></pre><strong>Retrieve the message</strong><pre><code>GET /v1/messages/&#123;message_id&#125;</code></pre></div>
-    </section>
-    <section className="shell sms-gallery" aria-labelledby="sms-shots">
-      <h2 id="sms-shots">Your texts, wherever you are.</h2>
-      <p>The same encrypted inbox in your browser, in the desktop app and on your phone, with contact names and photos. Add the Mac app to reply from any of them: your Mac sends each reply through Messages.</p>
-      <div className="sms-shots">
-        {shots.map(([file, width, height, caption]) => <figure key={file} className={"sms-shot-" + file.slice(6, -5)}>
-          <a className="sms-preview" href={"/images/psms/" + file}><Image src={"/images/psms/" + file} width={width} height={height} alt={caption} unoptimized /></a>
-          <figcaption>{caption}</figcaption>
-        </figure>)}
-      </div>
+      <Image className="vp-texts__web" src="/images/pvault/inbox-laptop.webp" width={1800} height={1098} alt="Text conversations in pVault on a laptop" unoptimized />
+      <Image className="vp-texts__phone" src="/images/pvault/inbox-hand.webp" width={1200} height={1439} alt="The same conversations on a phone held in one hand" unoptimized />
     </section>
     <PlansSection plans={plans} />
     <section className="sms-download-band" aria-labelledby="downloads">
       <div className="shell sms-downloads">
         <div className="sms-install">
-          <h2 id="downloads">Self-host pVault</h2>
-          <p>Run the open-source vault on your own computer or server for your texts and authenticators. Choose an installer or a portable archive.</p>
+          <h2 id="downloads">Host it yourself</h2>
+          <p>Open your KeePass file in the desktop app, and keep your texts and authenticators on your own computer or server. The app installs as pSMS.</p>
           <DownloadButton className="sms-primary" fallback="#packages" />
-          <details><summary>Start your archive</summary>
-            <p>In that folder, open a terminal and run:</p><pre><code>psms init</code></pre>
-            <p>In Windows PowerShell, use <code>.\psms.exe init</code>.</p>
+          <details><summary>Open it for the first time</summary>
+            <p>Open pSMS and choose “Open Database…” for your KeePass file, or “Create Database” to start a new one.</p>
+            <p>If your Mac blocks it, go to System Settings, then Privacy &amp; Security, and choose “Open Anyway”.</p>
+            <p>From a ZIP or tar.gz, open a terminal in its folder and run:</p><pre><code>./psms desktop</code></pre>
+            <p>In Windows PowerShell, use <code>.\psms.exe desktop</code>.</p>
           </details>
         </div>
         <ul id="packages">{downloads.map(([os, architecture, asset]) => <li key={asset}>

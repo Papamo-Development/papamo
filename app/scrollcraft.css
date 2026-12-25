@@ -1,6 +1,6 @@
-/* scrollcraft engine stylesheet (MIT, github.com/nateherkai/scroll-craft), scoped to the home page: tokens live on .pm-home and the global reset is dropped. */
+/* scrollcraft engine stylesheet (MIT, github.com/nateherkai/scroll-craft), scoped to the pages that use it: tokens live on .pm-home and .vp-page and the global reset is dropped. */
 /* ---------------------------------------------------------------- tokens -- */
-.pm-home {
+.pm-home, .vp-page {
   /* --- colour roles. Override these six and the page is rebranded. -------- */
   --sc-canvas:      #08090b;   /* the page ground. Drift interpolates this.   */
   --sc-surface:     #101217;   /* anything raised off the ground             */

@@ -1,15 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-
-type ScrollCraftApi = { destroy: () => void; layout: () => void };
-type ScrollCraftGlobal = { mount: (root: Element) => ScrollCraftApi; reduce: boolean };
-
-declare global {
-  interface Window { ScrollCraft?: ScrollCraftGlobal }
-}
-
-const ENGINE = "/scrollcraft/scrollcraft.js";
+import { clamp01, ease, loadEngine, progress, type ScrollCraftApi } from "./scroll-engine";
 
 /* The CRT screen in /images/papamo-hero.webp (1672 x 941), as fractions of the image. */
 const PLATE = 1672 / 941;
@@ -29,25 +21,6 @@ function warp(w: number, h: number, q: number[][]) {
   const d = y1 - y0 + g * y1, e = y3 - y0 + k * y3;
   // Unit square to quad, then scale the box down to the unit square.
   return `matrix3d(${a / w},${d / w},0,${g / w},${b / h},${e / h},0,${k / h},0,0,1,0,${x0},${y0},0,1)`;
-}
-
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const ease = (x: number) => x * x * (3 - 2 * x);
-const progress = (el: Element | null) => (el ? parseFloat((el as HTMLElement).style.getPropertyValue("--sc-p")) || 0 : 0);
-
-function loadEngine(): Promise<ScrollCraftGlobal> {
-  if (window.ScrollCraft) return Promise.resolve(window.ScrollCraft);
-  return new Promise((resolve, reject) => {
-    let script = document.querySelector<HTMLScriptElement>(`script[src="${ENGINE}"]`);
-    if (!script) {
-      script = document.createElement("script");
-      script.src = ENGINE;
-      script.async = true;
-      document.head.appendChild(script);
-    }
-    script.addEventListener("load", () => (window.ScrollCraft ? resolve(window.ScrollCraft) : reject()));
-    script.addEventListener("error", reject);
-  });
 }
 
 /**
