@@ -136,6 +136,7 @@ const en = {
     headlineBottom: "squad.",
     description: "Meet other CS 1.6 players, organize matches, and follow 1.6 Competitive news on our Discord server.",
     join: "Join our Discord",
+    joinSteam: "Join our Steam group",
     widgetTitle: "1.6 Competitive Discord server widget",
   },
   creators: {
@@ -291,6 +292,7 @@ const id: CompetitiveCopy = {
     headlineBottom: "tim kamu.",
     description: "Bertemu pemain CS 1.6 lainnya, atur pertandingan, dan ikuti berita 1.6 Competitive di server Discord kami.",
     join: "Gabung Discord kami",
+    joinSteam: "Gabung grup Steam kami",
     widgetTitle: "Widget server Discord 1.6 Competitive",
   },
   creators: {
@@ -436,6 +438,7 @@ const ru: CompetitiveCopy = {
     headlineBottom: "команду.",
     description: "Знакомьтесь с другими игроками CS 1.6, организуйте матчи и следите за новостями 1.6 Competitive на нашем сервере Discord.",
     join: "Вступить в Discord",
+    joinSteam: "Вступить в группу Steam",
     widgetTitle: "Виджет сервера Discord 1.6 Competitive",
   },
   creators: {
@@ -581,6 +584,7 @@ const vi: CompetitiveCopy = {
     headlineBottom: "đồng đội.",
     description: "Gặp gỡ người chơi CS 1.6 khác, tổ chức trận đấu và theo dõi tin tức 1.6 Competitive trên máy chủ Discord của chúng tôi.",
     join: "Tham gia Discord",
+    joinSteam: "Tham gia nhóm Steam",
     widgetTitle: "Tiện ích máy chủ Discord 1.6 Competitive",
   },
   creators: {
@@ -726,6 +730,7 @@ const th: CompetitiveCopy = {
     headlineBottom: "ทีมของคุณ",
     description: "พบผู้เล่น CS 1.6 คนอื่น ๆ นัดหมายการแข่งขัน และติดตามข่าวสาร 1.6 Competitive บนเซิร์ฟเวอร์ Discord ของเรา",
     join: "เข้าร่วม Discord ของเรา",
+    joinSteam: "เข้าร่วมกลุ่ม Steam ของเรา",
     widgetTitle: "วิดเจ็ตเซิร์ฟเวอร์ Discord ของ 1.6 Competitive",
   },
   creators: {
@@ -872,6 +877,7 @@ const tl: CompetitiveCopy = {
     headlineBottom: "squad mo.",
     description: "Kilalanin ang ibang CS 1.6 players, mag-organize ng matches, at sundan ang balita ng 1.6 Competitive sa Discord server natin.",
     join: "Join sa Discord natin",
+    joinSteam: "Join sa Steam group natin",
     widgetTitle: "Discord server widget ng 1.6 Competitive",
   },
   creators: {
@@ -1016,6 +1022,7 @@ const hi: CompetitiveCopy = {
     headlineBottom: "खोजें।",
     description: "दूसरे CS 1.6 खिलाड़ियों से मिलें, मैच आयोजित करें और हमारे Discord सर्वर पर 1.6 Competitive की खबरें देखें।",
     join: "हमारे Discord से जुड़ें",
+    joinSteam: "हमारे Steam ग्रुप से जुड़ें",
     widgetTitle: "1.6 Competitive Discord सर्वर विजेट",
   },
   creators: {
@@ -1161,6 +1168,7 @@ const ja: CompetitiveCopy = {
     headlineBottom: "仲間を探そう。",
     description: "DiscordサーバーでほかのCS 1.6プレイヤーと交流し、試合を企画したり、1.6 Competitiveの最新情報をチェックしたりしよう。",
     join: "Discordに参加",
+    joinSteam: "Steamグループに参加",
     widgetTitle: "1.6 Competitive Discordサーバーウィジェット",
   },
   creators: {
@@ -1306,6 +1314,7 @@ const pt: CompetitiveCopy = {
     headlineBottom: "equipe.",
     description: "Conheça outros jogadores de CS 1.6, organize partidas e acompanhe as novidades do 1.6 Competitive no nosso servidor do Discord.",
     join: "Entre no nosso Discord",
+    joinSteam: "Entre no nosso grupo Steam",
     widgetTitle: "Widget do servidor do Discord do 1.6 Competitive",
   },
   creators: {

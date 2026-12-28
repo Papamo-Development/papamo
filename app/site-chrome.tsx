@@ -96,6 +96,13 @@ export function SiteFooter({
         {showValveNotice ? (
           <>
             <a
+              href="https://s.team/chat/On6y2sJ9"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Steam <ArrowUpRight aria-hidden="true" size={14} strokeWidth={2.2} />
+            </a>
+            <a
               href="https://www.facebook.com/share/19Lr7DaTcD/?mibextid=wwXIfr"
               target="_blank"
               rel="noreferrer"
