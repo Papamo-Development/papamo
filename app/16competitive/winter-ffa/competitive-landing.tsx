@@ -13,6 +13,7 @@ import { LadderTabs } from "../ladder-tabs";
 import { LanguageSwitcher } from "../language-switcher";
 import styles from "./winter.module.css";
 import { WinterReel, winterIntro } from "./winter-reel";
+import { LiveMatchesSection } from "../live-matches-section";
 import { CommunitySection } from "../community-section";
 import {
   interpolate,
@@ -625,6 +626,7 @@ export default async function CompetitivePage({
         <div className="app-frame app-frame--dark"><div className="app-frame__bar"><i /><i /><i /><span>{copy.showcase.loadout}</span></div><Image src="/images/16competitive/skins.png" alt={copy.showcase.imageAlt} width={1920} height={935} sizes="(max-width: 900px) 94vw, 64vw" /></div>
       </div></section>
 
+      <LiveMatchesSection game="cs16" locale={locale} />
       <CommunitySection copy={copy.community} />
 
       <section className="download-panel" id="download"><div className="shell download-panel__grid">

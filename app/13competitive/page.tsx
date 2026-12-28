@@ -5,6 +5,7 @@ import { cookies, headers } from "next/headers";
 import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
 import { SiteFooter, SiteHeader } from "../site-chrome";
 import { SITE_URL } from "../site-url";
+import { LiveMatchesSection } from "../16competitive/live-matches-section";
 import { CommunitySection } from "../16competitive/community-section";
 import { LanguageSwitcher } from "../16competitive/language-switcher";
 import { normalizeLocale, resolveLocale, translations, type Locale } from "../16competitive/i18n";
@@ -105,6 +106,7 @@ export default async function Cs13CompetitivePage({ searchParams }: { searchPara
         </div>
       </section>
 
+      <LiveMatchesSection game="cs13" locale={locale} />
       <CommunitySection copy={site.community} />
 
       <section className="download-panel" id="download"><div className="shell download-panel__grid">
