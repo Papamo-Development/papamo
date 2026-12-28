@@ -73,6 +73,7 @@ export async function generateMetadata({
     hi: "1.6 Competitive — Counter-Strike रैंक्ड 5v5 और मैचमेकिंग",
     ja: "1.6 Competitive — Counter-Strike ランク5v5・マッチメイキング",
     pt: "1.6 Competitive — Counter-Strike 5v5 ranqueado e matchmaking",
+    es: "1.6 Competitive — Counter-Strike 5v5 clasificatorio y emparejamiento",
   };
   const title = cleanOgOverride(params.title, 110) ?? seoTitles[locale];
   const description =
@@ -82,7 +83,7 @@ export async function generateMetadata({
   const ogParams = new URLSearchParams({ lang: locale });
   const eyebrow =
     cleanOgOverride(params.eyebrow, 80) ??
-    (locale === "pt" ? copy.hero.eyebrow : "Counter-Strike 1.6 by Papamo");
+    (locale === "pt" || locale === "es" ? copy.hero.eyebrow : "Counter-Strike 1.6 by Papamo");
   ogParams.set("eyebrow", eyebrow);
   ogParams.set("title", title);
   ogParams.set("subtitle", description);

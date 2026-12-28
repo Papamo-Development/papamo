@@ -4,7 +4,7 @@ import styles from "./halloween.module.css";
 
 const credits: Record<Locale, string> = {
   en: "Models by", id: "Model oleh", ru: "Модели от", vi: "Mô hình bởi",
-  th: "โมเดลโดย", tl: "Mga modelo ni", hi: "मॉडल निर्माता", ja: "モデル制作", pt: "Modelos por",
+  th: "โมเดลโดย", tl: "Mga modelo ni", hi: "मॉडल निर्माता", ja: "モデル制作", pt: "Modelos por", es: "Modelos de",
 };
 
 export function HalloweenReel({ locale }: { locale: Locale }) {

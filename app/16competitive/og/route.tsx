@@ -191,13 +191,13 @@ export async function GET(request: Request) {
               textTransform: "uppercase",
             }}
           >
-            <span>{locale === "pt" ? "MATCHMAKING 5V5" : "5V5 MATCHMAKING"}</span>
+            <span>{locale === "pt" ? "MATCHMAKING 5V5" : locale === "es" ? "EMPAREJAMIENTO 5V5" : "5V5 MATCHMAKING"}</span>
             <span style={{ color: "#ffbf00" }}>•</span>
             <span>FFA</span>
             <span style={{ color: "#ffbf00" }}>•</span>
-            <span>{locale === "pt" ? "SKINS DE ARMAS" : "WEAPON SKINS"}</span>
+            <span>{locale === "pt" || locale === "es" ? "SKINS DE ARMAS" : "WEAPON SKINS"}</span>
             <span style={{ color: "#ffbf00" }}>•</span>
-            <span>{locale === "pt" ? "MMR RANQUEADO" : "RANKED MMR"}</span>
+            <span>{locale === "pt" ? "MMR RANQUEADO" : locale === "es" ? "MMR CLASIFICATORIO" : "RANKED MMR"}</span>
           </div>
         </div>
       </div>

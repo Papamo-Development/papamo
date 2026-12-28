@@ -11,6 +11,7 @@ export const winterIntro: Record<Locale, string> = {
   hi: "Counter-Strike 1.6 में बर्फ़ के गोलों की भिड़ंत। दीवार से उछालकर निशाना लगाएँ, दोनों हाथों से गोले फेंकें और बर्फ़ पर पावर-अप बटोरें।",
   ja: "Counter-Strike 1.6で雪合戦。壁に跳ね返して狙ったり、両手で連投したり。氷上のパワーアップを奪い合おう。",
   pt: "Uma guerra de bolas de neve no Counter-Strike 1.6. Acerte por tabela, arremesse com as duas mãos e dispute poderes no gelo.",
+  es: "Una guerra de bolas de nieve en Counter-Strike 1.6. Haz rebotar tus tiros en las paredes, lanza con ambas manos y ve por los potenciadores sobre el hielo.",
 };
 
 export function WinterReel() {

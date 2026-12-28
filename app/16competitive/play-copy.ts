@@ -116,4 +116,16 @@ export const playCopy: Record<Locale, PlayCopy> = {
     latest: "Os downloads sempre usam a versão mais recente.", overall: "Classificação geral de MMR", challenge: "Classificação do desafio",
     standings: "Ver classificação completa", minimum: "Partidas ranqueadas necessárias: {count}",
   },
+  es: {
+    description: "Counter-Strike 1.6 con emparejamiento moderno, 5v5 clasificatorio y skins de armas. Encuentra partida en cuatro regiones del mundo.",
+    requirement: "Gratis para jugar. El launcher de escritorio requiere tener Counter-Strike 1.6 instalado.",
+    choose: "Elige cómo jugar", desktop: "Launcher de escritorio",
+    desktopDetail: "Windows, macOS (Apple Silicon) o Linux, con Counter-Strike 1.6 instalado. Abre el juego, entra a servidores y descarga skins personalizadas desde el launcher.",
+    browser: "Jugar en el navegador", browserDetail: "Busca partida desde el navegador y conéctate con tu CS 1.6 instalado. Web Helper es opcional en las partidas normales.",
+    devices: "¿Estás en el celular? El launcher es para computadoras con Windows, macOS (Apple Silicon) y Linux. Abre Web Play para ver los modos y controles disponibles en tu dispositivo.",
+    steps: "De la descarga a tu primera partida", setup: "Instala el launcher y selecciona tu instalación de Counter-Strike 1.6.",
+    account: "Inicia sesión en tu cuenta de jugador.", match: "Elige un modo disponible, entra en la cola y únete a tu partida.",
+    latest: "Las descargas siempre usan la versión más reciente.", overall: "Clasificación general de MMR", challenge: "Clasificación del desafío",
+    standings: "Ver la clasificación completa", minimum: "Partidas clasificatorias necesarias: {count}",
+  },
 };

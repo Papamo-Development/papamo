@@ -21,6 +21,7 @@ const labels: Record<Locale, { title: string; action: string }> = {
   hi: { title: "साझेदार", action: "साझेदारी कार्यक्रम देखें" },
   ja: { title: "パートナー", action: "パートナープログラムを見る" },
   pt: { title: "Parceiros", action: "Conheça o programa de parcerias" },
+  es: { title: "Socios", action: "Conoce el programa de socios" },
 };
 
 function safeLink(value: unknown): string | null {

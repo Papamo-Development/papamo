@@ -11,4 +11,5 @@ export const openSlot: Record<Locale, string> = {
   hi: "आपका सर्वर यहाँ हो सकता है।",
   ja: "ここにあなたのサーバーを。",
   pt: "Seu servidor pode estar aqui.",
+  es: "Tu servidor podría estar aquí.",
 };

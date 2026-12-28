@@ -1,4 +1,4 @@
-export const supportedLocales = ["en", "id", "ru", "vi", "th", "tl", "hi", "ja", "pt"] as const;
+export const supportedLocales = ["en", "id", "ru", "vi", "th", "tl", "hi", "ja", "pt", "es"] as const;
 
 export type Locale = (typeof supportedLocales)[number];
 
@@ -12,6 +12,7 @@ export const localeLabels: Record<Locale, string> = {
   hi: "हिन्दी",
   ja: "日本語",
   pt: "Português (Brasil)",
+  es: "Español",
 };
 
 export const localeTags: Record<Locale, string> = {
@@ -24,6 +25,7 @@ export const localeTags: Record<Locale, string> = {
   hi: "hi-IN",
   ja: "ja-JP",
   pt: "pt-BR",
+  es: "es-419",
 };
 
 const en = {
@@ -1352,6 +1354,152 @@ const pt: CompetitiveCopy = {
   },
 };
 
+const es: CompetitiveCopy = {
+  language: { label: "Idioma" },
+  chrome: {
+    homeAriaLabel: "Página de inicio de Papamo Software",
+    mainNavigationAriaLabel: "Navegación principal",
+    releases: "Versiones",
+    programs: "Programas",
+    softwareBy: "Papamo Software",
+    privacy: "Política de privacidad",
+    terms: "Términos y condiciones",
+    valveNotice:
+      "Counter-Strike y Steam son marcas comerciales y/o marcas registradas de Valve Corporation. 1.6 Competitive es un proyecto independiente y no está afiliado a Valve Corporation ni cuenta con su respaldo.",
+  },
+  hero: {
+    eyebrow: "1.6 Competitive de Papamo",
+    headlineTop: "Puntería clásica.",
+    headlineBottom: "Competencia moderna.",
+    description:
+      "Una plataforma de emparejamiento de Counter-Strike 1.6 para jugar desde la aplicación o el navegador en cuatro regiones. Los administradores de 1.6 Competitive definen los modos de Web Play, mientras que la aplicación de escritorio ofrece funciones exclusivas para las partidas y el launcher.",
+    welcomeGift: "Regalo de bienvenida",
+    afterFirstGame: "Después de tu primera partida",
+    giftDetail: "¡Elige 1 de 3 regalos al azar!",
+    playWeb: "Jugar en el navegador",
+    viewSource: "Ver el código fuente en GitHub",
+    viewOtherDownloads: "Otras plataformas",
+    downloadWindows: "Descargar para Windows",
+    downloadMac: "Descargar para macOS (Apple Silicon)",
+    downloadLinux: "Descargar para Linux",
+    windowsInstaller: "Instalador para Windows",
+    linuxAppImage: "AppImage para Linux",
+    requirement:
+      "Descarga gratuita · Norteamérica + Europa del Este + Sudeste Asiático + Sudamérica · Requiere Counter-Strike 1.6",
+  },
+  regions: {
+    eyebrow: "Emparejamiento global",
+    headlineTop: "Cuatro regiones.",
+    headlineBottom: "Una sola clasificación.",
+    description:
+      "Busca partida más cerca de casa, juega con menor latencia y sube en la misma clasificación competitiva mundial.",
+    available: "Servidores disponibles",
+    northAmerica: "Norteamérica",
+    europeEast: "Europa del Este",
+    southeastAsia: "Sudeste Asiático",
+    southAmerica: "Sudamérica",
+  },
+  intro: {
+    eyebrow: "Hecho para quienes juegan 1.6",
+    headlineTop: "La sensación de siempre.",
+    headlineBottom: "Una mejor forma de entrar.",
+    description:
+      "Conserva el movimiento, el retroceso y los mapas que conoces. Únete a partidas compartidas en los modos habilitados para Web Play. El 5v5 clasificatorio otorga MMR en la aplicación de escritorio y, cuando los administradores lo habilitan, también en Web Play. Para usar todas las funciones del launcher necesitas la aplicación de escritorio.",
+    competitivePlay: "Partidas compartidas · Escritorio + Web Play",
+    globalRegions: "Modos de Web Play · Definidos por los administradores",
+    sharedLadder: "5v5 clasificatorio + MMR · Web Play cuando está habilitado",
+  },
+  operation: {
+    eyebrow: "Operación activa · Gratis para los primeros jugadores de la alfa",
+    headlineTop: "Operación",
+    headlineBottom: "First Wave.",
+    description:
+      "La primera ola empieza aquí. Juega partidas, gana Puntos de Operación y avanza por una ruta de recompensas gratuita creada para nuestros primeros jugadores de la alfa.",
+    imageAlt: "Pantalla de la Operación First Wave en el launcher de 1.6 Competitive, con la ruta de recompensas y los Puntos de Operación",
+    caption: "Tu progreso y tus recompensas te esperan en el launcher de 1.6 Competitive.",
+    cta: "Jugar First Wave",
+    jumpToSection: "Conocer First Wave",
+  },
+  leaderboard: {
+    eyebrow: "Mejores jugadores",
+    headlineTop: "Sube en la",
+    headlineBottom: "clasificación.",
+    description:
+      "Mira a los diez jugadores con mayor puntuación en 1.6 Competitive. Tu próxima partida podría ponerte en la tabla.",
+    ariaLabel: "Tabla de posiciones de los mejores jugadores por MMR",
+    rank: "Posición",
+    player: "Jugador",
+    mmr: "MMR",
+    viewProfile: "Ver el perfil de {username}",
+    flagAlt: "Bandera de {country}",
+    unavailable:
+      "La tabla de posiciones no está disponible por el momento. Vuelve a intentarlo pronto.",
+    loading: "Cargando la tabla de posiciones…",
+    updated: "Actualizada",
+    nextRefresh: "Próxima actualización",
+    unknownTime: "Desconocido",
+    minimumGames: "Mínimo de {count} partidas clasificatorias",
+    ends: "Termina",
+    totalGames: "Total de partidas",
+    noEligiblePlayers: "Ningún jugador cumple todavía los requisitos de participación.",
+    visibleUntil: "Visible hasta",
+    discordServer: "servidor de Discord",
+    prizeRequirements:
+      "Requisitos para recibir el premio: únete a nuestro {discord} y ten una cuenta de PayPal para el pago.",
+  },
+  showcase: {
+    eyebrow: "Hazlo tuyo",
+    headlineTop: "Trae tu",
+    headlineBottom: "propio estilo.",
+    description:
+      "Explora tu colección y equipa skins de armas para tu equipamiento de Terrorista o Antiterrorista antes de conectarte.",
+    loadout: "Equipamiento",
+    imageAlt: "Interfaz de equipamiento y skins de armas",
+  },
+  community: {
+    eyebrow: "Nuestra comunidad",
+    headlineTop: "Encuentra a tu",
+    headlineBottom: "equipo.",
+    description: "Conoce a otros jugadores de CS 1.6, organiza partidas y sigue las novedades de 1.6 Competitive en nuestro servidor de Discord.",
+    join: "Únete a nuestro Discord",
+    joinSteam: "Únete a nuestro grupo de Steam",
+    widgetTitle: "Widget del servidor de Discord de 1.6 Competitive",
+  },
+  creators: {
+    program: "Conoce los programas para comunidades y creadores",
+    eyebrow: "Crea con nosotros",
+    headlineTop: "Construye el juego",
+    headlineBottom: "con nosotros.",
+    description:
+      "Trae a tu comunidad al juego o crea skins, kits de música y stickers para jugadores de Counter-Strike 1.6. Conoce los programas y escríbenos en Discord.",
+    logoAlt: "Logo de 1.6 Competitive",
+  },
+  download: {
+    eyebrow: "¿Listo?",
+    headlineTop: "Entra al",
+    headlineBottom: "juego.",
+    windows: "Windows",
+    windowsDetail: "64 bits · instalador .exe",
+    linux: "Linux",
+    linuxDetail: "Elige tu arquitectura · AppImage",
+    web: "Web",
+    webDetail: "Modos disponibles en Web Play · sin instalar el launcher",
+    appImageHeading: "AppImage para Linux",
+    chooseArchitecture: "Elige la arquitectura de tu dispositivo",
+    intelAmd: "Intel / AMD de 64 bits",
+    armModern: "Asahi · ARM moderno",
+    note:
+      "Los enlaces de cada plataforma siempre llevan a la versión publicada más reciente, aunque cambien los nombres de los archivos.",
+  },
+  back: {
+    more: "Más de Papamo Software",
+    softwareBy: "Papamo Software",
+  },
+  alt: {
+    lobby: "Sala de 1.6 Competitive con un grupo completo listo para jugar",
+  },
+};
+
 export const translations: Record<Locale, CompetitiveCopy> = {
   en,
   id,
@@ -1362,6 +1510,7 @@ export const translations: Record<Locale, CompetitiveCopy> = {
   hi,
   ja,
   pt,
+  es,
 };
 
 export function normalizeLocale(value: string | null | undefined): Locale | null {

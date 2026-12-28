@@ -15,6 +15,7 @@ const copy: Record<Locale, Copy> = {
   hi: { example: "उदाहरण", ranked: "Counter-Strike 1.6 के लिए रैंक्ड 5v5 मैचमेकिंग।", open: "अपना समुदाय लाएँ और अपने सर्वर सूची में जोड़ें।", modes: { pub: "पब्लिक", zombie: "ज़ॉम्बी", deathmatch: "डेथमैच", gungame: "गनगेम", surf: "सर्फ", kz: "KZ / चढ़ाई", jailbreak: "जेलब्रेक", awp: "AWP", aim: "निशाना" } },
   ja: { example: "サンプル", ranked: "Counter-Strike 1.6の5対5ランクマッチ。", open: "コミュニティを迎えて、サーバーを掲載しましょう。", modes: { pub: "パブリック", zombie: "ゾンビ", deathmatch: "デスマッチ", gungame: "GunGame", surf: "Surf", kz: "KZ / クライム", jailbreak: "Jailbreak", awp: "AWP", aim: "エイム" } },
   pt: { example: "Exemplo", ranked: "Partidas ranqueadas 5v5 de Counter-Strike 1.6.", open: "Traga sua comunidade e liste seus servidores.", modes: { pub: "Público", zombie: "Zumbi", deathmatch: "Mata-mata", gungame: "GunGame", surf: "Surf", kz: "KZ / Escalada", jailbreak: "Jailbreak", awp: "AWP", aim: "Mira" } },
+  es: { example: "Ejemplo", ranked: "Partidas clasificatorias 5v5 de Counter-Strike 1.6.", open: "Trae a tu comunidad y publica tus servidores.", modes: { pub: "Público", zombie: "Zombi", deathmatch: "Deathmatch", gungame: "GunGame", surf: "Surf", kz: "KZ / Escalada", jailbreak: "Jailbreak", awp: "AWP", aim: "Puntería" } },
 };
 
 // The public partner feed has no description, so these are the partners' own words.
