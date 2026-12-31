@@ -27,6 +27,13 @@ function listed(row: Game, game: 'cs16' | 'cs13'): boolean {
   } catch { return false; }
 }
 
+/** A match nobody watched has no picture of its own: its card shows the map instead, when the service has one. */
+function mapPicture(image: HTMLImageElement, map: string): void {
+  const fallback = `${API}/partners/map-preview/${encodeURIComponent(map.toLowerCase())}`;
+  if (image.src === fallback || !/^[a-z0-9_-]{1,48}$/i.test(map)) { image.style.opacity = '0'; return; }
+  image.src = fallback;
+}
+
 const whole = (value: unknown): value is number => typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 999;
 
 async function read(path: string, { signal }: Options): Promise<Record<string, unknown>> {
@@ -107,7 +114,7 @@ export default function LiveMatchesCards({ game, copy }: { game: 'cs16' | 'cs13'
       <div className={styles.picture}>
         {/* A replay's picture stays the same, so it is not asked for again on a refresh. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`${row.feedUrl}/shot`} alt="" loading="lazy" width="640" height="360" onLoad={event => { event.currentTarget.style.opacity = '1'; }} onError={event => { event.currentTarget.style.opacity = '0'; }} />
+        <img src={`${row.feedUrl}/shot`} alt="" loading="lazy" width="640" height="360" onLoad={event => { event.currentTarget.style.opacity = '1'; }} onError={event => mapPicture(event.currentTarget, row.map)} />
         <span className={`${styles.badge} ${styles.replay}`}>{copy.replay}</span><Play aria-hidden size={32} className={styles.play} />
       </div>
       <div className={styles.cardText}><div><h3>{row.map}{row.score && <span className={styles.score}>{row.score.teamA}–{row.score.teamB}</span>}</h3><p><span className={styles.mode}>{mode(row)}</span> · {row.region.toUpperCase()}</p></div><ArrowUpRight aria-hidden size={20} /></div>
