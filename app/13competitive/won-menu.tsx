@@ -253,7 +253,7 @@ export function WonMenu({ locale, copy, platform, downloads, webPlay, details, l
 
         <Page open={page === "play"} header={0} title="Play CS" from={335}>
           <div className={styles.list}>
-            <MenuButton name="playWeb" href={webPlay} external sound="select" hint={copy.webPlay} />
+            <MenuButton name="playWeb" href={webPlay} sound="select" hint={copy.webPlay} />
             {platform === "linux" || platform === "linuxArm"
               ? <MenuButton name="downloadLinux" href={downloads[platform]} sound="select" hint={details[platform]} />
               : <MenuButton name="downloadWindows" href={downloads.windows} sound="select" hint={details.windows} />}
