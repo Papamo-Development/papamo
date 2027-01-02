@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { liveMatchesCopy } from "../16competitive/live-matches-copy";
-import { useLiveMatches, watchUrl, type Game } from "../16competitive/use-live-matches";
+import { mapPicture, useLiveMatches, watchUrl, type Game } from "../16competitive/use-live-matches";
 import type { Locale } from "../16competitive/i18n";
 import type { Cs13Copy } from "./copy";
 import styles from "./cs13.module.css";
@@ -110,34 +110,60 @@ function Page({ open, header, title, from, children }: {
   );
 }
 
-/** Live matches and replays as the game's server list. */
+/** Live matches and replays as the game's server list, with a picture of the chosen one beside it. */
 function MatchList({ locale }: { locale: Locale }) {
   const copy = liveMatchesCopy[locale];
-  const { live, finished, loaded, failed } = useLiveMatches("cs13");
+  const { live, finished, loaded, failed, revision } = useLiveMatches("cs13");
+  const [chosenId, setChosenId] = useState<string>();
+  const openOnTap = useRef(true);
   if (!live.length && !finished.length) return <p role="status">{failed ? copy.failed : loaded ? copy.empty : copy.loading}</p>;
   const mode = (row: Game) => (row.mode === "unrated" ? copy.unrated : row.mode.replace(/^cs13_/, ""));
   const rows = [
-    ...live.map((row) => ({ row, status: copy.live, isLive: true, score: "", href: watchUrl(row), action: copy.watch })),
+    ...live.map((row) => ({ row, status: copy.live, isLive: true, score: "", href: watchUrl(row), action: copy.watch, picture: `${row.feedUrl}/shot?at=${revision}` })),
     ...finished.map((row) => ({
       row, status: copy.replay, isLive: false,
       score: row.score ? `${row.score.teamA}–${row.score.teamB}` : "",
       href: watchUrl(row, row.topPlayer), action: copy.watchReplay,
+      picture: `${row.feedUrl}/shot`,
     })),
   ];
+  const chosen = rows.find(({ row }) => row.id === chosenId) ?? rows[0];
   return (
-    <ul className={styles.matches}>
-      {rows.map(({ row, status, isLive, score, href, action }) => (
-        <li key={row.id}>
-          <a href={href} target="_blank" rel="noopener noreferrer" title={action} onPointerEnter={hoverSound} onClick={() => playSound("select")}>
-            <span className={isLive ? styles.live : undefined}>{status}</span>
-            <b>{row.map}</b>
-            <span>{mode(row)}</span>
-            <span>{score}</span>
-            <span>{row.region.toUpperCase()}</span>
-          </a>
-        </li>
-      ))}
-    </ul>
+    <div className={styles.browser}>
+      <ul className={styles.matches}>
+        {rows.map(({ row, status, isLive, score, href, action }) => (
+          <li key={row.id}>
+            <a href={href} target="_blank" rel="noopener noreferrer" title={action} data-chosen={row.id === chosen.row.id || undefined}
+              onPointerEnter={(event) => { if (event.pointerType === "mouse") { setChosenId(row.id); playSound("hover"); } }}
+              // A finger cannot point first, so its first tap shows the picture and the next one opens the match.
+              onPointerDown={(event) => { openOnTap.current = event.pointerType === "mouse" || row.id === chosen.row.id; }}
+              onKeyDown={() => { openOnTap.current = true; }}
+              onFocus={() => setChosenId(row.id)}
+              onClick={(event) => {
+                playSound("select");
+                if (!openOnTap.current) { event.preventDefault(); setChosenId(row.id); }
+              }}>
+              <span className={isLive ? styles.live : undefined}>{status}</span>
+              <b>{row.map}</b>
+              <span>{mode(row)}</span>
+              <span>{score}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <a className={styles.preview} href={chosen.href} target="_blank" rel="noopener noreferrer" onClick={() => playSound("select")}>
+        <span className={styles.picture}>
+          {/* A new image for each match, so one that failed does not hide the next. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={chosen.row.id} src={chosen.picture} alt="" width="640" height="360"
+            onLoad={(event) => { event.currentTarget.style.opacity = "1"; }}
+            onError={(event) => mapPicture(event.currentTarget, chosen.row.map)} />
+        </span>
+        <b>{chosen.row.map} {chosen.score}</b>
+        <span>{mode(chosen.row)} · {chosen.row.region.toUpperCase()}</span>
+        <span className={styles.open}>{chosen.action}</span>
+      </a>
+    </div>
   );
 }
 

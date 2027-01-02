@@ -1,15 +1,8 @@
 "use client";
 import { ArrowUpRight, Play } from 'lucide-react';
 import type { LiveMatchesCopy } from './live-matches-copy';
-import { API, useLiveMatches, watchUrl, type Game } from './use-live-matches';
+import { mapPicture, useLiveMatches, watchUrl, type Game } from './use-live-matches';
 import styles from './live-matches.module.css';
-
-/** A match nobody watched has no picture of its own: its card shows the map instead, when the service has one. */
-function mapPicture(image: HTMLImageElement, map: string): void {
-  const fallback = `${API}/partners/map-preview/${encodeURIComponent(map.toLowerCase())}`;
-  if (image.src === fallback || !/^[a-z0-9_-]{1,48}$/i.test(map)) { image.style.opacity = '0'; return; }
-  image.src = fallback;
-}
 
 export default function LiveMatchesCards({ game, copy }: { game: 'cs16' | 'cs13'; copy: LiveMatchesCopy }) {
   const { live, finished, loaded, failed, revision } = useLiveMatches(game);

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from 'react';
-export const API = 'https://16competitive.papamo.dev';
+const API = 'https://16competitive.papamo.dev';
 const UUID = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i;
 /** How many cards the row holds: live matches first, then replays. */
 const SHOWN = 6;
@@ -92,3 +92,10 @@ export function useLiveMatches(game: 'cs16' | 'cs13') {
 /** The watch page opens a match that is over as its replay, from the top scorer's eyes. */
 export const watchUrl = (row: Game, topPlayer?: string | null) =>
   `${API}/pwa/live/${row.id}${topPlayer ? `?player=${encodeURIComponent(topPlayer)}` : ''}`;
+
+/** A match nobody watched has no picture of its own: its card shows the map instead, when the service has one. */
+export function mapPicture(image: HTMLImageElement, map: string): void {
+  const fallback = `${API}/partners/map-preview/${encodeURIComponent(map.toLowerCase())}`;
+  if (image.src === fallback || !/^[a-z0-9_-]{1,48}$/i.test(map)) { image.style.opacity = '0'; return; }
+  image.src = fallback;
+}
