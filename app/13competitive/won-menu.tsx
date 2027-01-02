@@ -25,9 +25,20 @@ const BUTTONS = {
   linuxArm: [10, "Linux ARM"],
 } as const;
 
+/** Rows of buttons-wide.webp, for labels longer than the game's buttons. */
+const WIDE_BUTTONS = {
+  playWeb: [0, "Play on Web"],
+  downloadWindows: [1, "Download Windows"],
+  downloadLinux: [2, "Download Linux"],
+  downloadOther: [3, "Download Other Platforms"],
+} as const;
+
+type ButtonName = keyof typeof BUTTONS | keyof typeof WIDE_BUTTONS;
+
 /** Each page sits behind the address's hash, so the browser's Back button closes it. */
-const PAGES: Record<string, "play" | "live" | "about"> = {
+const PAGES: Record<string, "play" | "platforms" | "live" | "about"> = {
   "#play": "play",
+  "#platforms": "platforms",
   "#live": "live",
   "#about": "about",
   // Sections of the earlier page.
@@ -64,17 +75,18 @@ function playSound(name: Sound) {
 const hoverSound = (event: PointerEvent) => { if (event.pointerType === "mouse") playSound("hover"); };
 
 function MenuButton({ name, href, hint, sound, external }: {
-  name: keyof typeof BUTTONS;
+  name: ButtonName;
   /** Without an address the button is disabled. */
   href?: string;
   hint?: ReactNode;
   sound?: Sound;
   external?: boolean;
 }) {
-  const [row, label] = BUTTONS[name];
+  const wide = name in WIDE_BUTTONS;
+  const [row, label] = { ...BUTTONS, ...WIDE_BUTTONS }[name];
   const content = (
     <>
-      <span className={styles.label} style={{ "--row": row * 3 } as CSSProperties} aria-hidden="true" />
+      <span className={wide ? `${styles.label} ${styles.wide}` : styles.label} style={{ "--row": row * 3 } as CSSProperties} aria-hidden="true" />
       <span className="sr-only">{label}</span>
       {hint && <span className={styles.hint}>{hint}</span>}
     </>
@@ -88,13 +100,15 @@ function MenuButton({ name, href, hint, sound, external }: {
   );
 }
 
-function Page({ open, header, title, from, children }: {
+function Page({ open, header, title, from, back = "#", children }: {
   open: boolean;
   /** Row of headers.webp. */
   header: number;
   title: string;
   /** Height of the menu button the header grows out of, in menu units. */
   from: number;
+  /** Where Done leads: the menu, or the page this one was opened from. */
+  back?: string;
   children: ReactNode;
 }) {
   const heading = useRef<HTMLHeadingElement>(null);
@@ -105,7 +119,7 @@ function Page({ open, header, title, from, children }: {
         <span className="sr-only">{title}</span>
       </h2>
       <div className={styles.body}>{children}</div>
-      <div className={styles.done}><MenuButton name="done" href="#" sound="back" /></div>
+      <div className={styles.done}><MenuButton name="done" href={back} sound="back" /></div>
     </section>
   );
 }
@@ -167,10 +181,13 @@ function MatchList({ locale }: { locale: Locale }) {
   );
 }
 
-export function WonMenu({ locale, copy, downloads, details, language, about }: {
+export function WonMenu({ locale, copy, platform, downloads, webPlay, details, language, about }: {
   locale: Locale;
   copy: Cs13Copy;
+  /** The visitor's system, whose download the Play page offers first. */
+  platform: "windows" | "linux" | "linuxArm" | "other";
   downloads: { windows: string; linux: string; linuxArm: string };
+  webPlay: string;
   details: { windows: string; linux: string; linuxArm: string };
   language: ReactNode;
   about: ReactNode;
@@ -180,9 +197,11 @@ export function WonMenu({ locale, copy, downloads, details, language, about }: {
   const stage = useRef<HTMLDivElement>(null);
   const opened = useRef(page);
 
-  // Closing a page returns to the button that opened it.
+  // Closing a page returns to the button that opened it. Done can hold the same address, so it is left out.
   useEffect(() => {
-    if (!page && opened.current) stage.current?.querySelector<HTMLElement>(`a[href="#${opened.current}"]`)?.focus({ preventScroll: true });
+    if (opened.current) {
+      stage.current?.querySelector<HTMLElement>(`section:not([hidden]) a[href="#${opened.current}"]:not(.${styles.done} a)`)?.focus({ preventScroll: true });
+    }
     opened.current = page;
   }, [page]);
 
@@ -191,7 +210,7 @@ export function WonMenu({ locale, copy, downloads, details, language, about }: {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape" && page) {
         playSound("back");
-        window.location.hash = "";
+        window.location.hash = page === "platforms" ? "play" : "";
         return;
       }
       const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
@@ -234,15 +253,26 @@ export function WonMenu({ locale, copy, downloads, details, language, about }: {
 
         <Page open={page === "play"} header={0} title="Play CS" from={335}>
           <div className={styles.list}>
+            <MenuButton name="playWeb" href={webPlay} external sound="select" hint={copy.webPlay} />
+            {platform === "linux" || platform === "linuxArm"
+              ? <MenuButton name="downloadLinux" href={downloads[platform]} sound="select" hint={details[platform]} />
+              : <MenuButton name="downloadWindows" href={downloads.windows} sound="select" hint={details.windows} />}
+            <MenuButton name="downloadOther" href="#platforms" sound="open" hint="Windows · Linux · Linux ARM" />
+          </div>
+          <div className={styles.text}>
+            <p>{copy.requirement}</p>
+            {platform === "other" && <p>{copy.platformNote}</p>}
+            <p>{copy.haveLauncher}</p>
+          </div>
+        </Page>
+
+        <Page open={page === "platforms"} header={3} title="Platforms" from={186} back="#play">
+          <div className={styles.list}>
             <MenuButton name="windows" href={downloads.windows} sound="select" hint={details.windows} />
             <MenuButton name="linux" href={downloads.linux} sound="select" hint={details.linux} />
             <MenuButton name="linuxArm" href={downloads.linuxArm} sound="select" hint={details.linuxArm} />
           </div>
-          <div className={styles.text}>
-            <p>{copy.requirement}</p>
-            <p>{copy.platformNote}</p>
-            <p>{copy.haveLauncher}</p>
-          </div>
+          <p className={styles.text}>{copy.platformNote}</p>
         </Page>
 
         <Page open={page === "live"} header={1} title="Watch Live" from={363}>

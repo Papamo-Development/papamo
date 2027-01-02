@@ -9,6 +9,8 @@ export type Cs13Copy = {
   intro: string;
   /** The line beside each menu button. */
   menu: Record<"configuration" | "play" | "watch" | "discord" | "about" | "quit", string>;
+  /** The web app starts an installed CS 1.3; unlike the launcher it does not install the game. */
+  webPlay: string;
   requirement: string;
   stepsTitle: string;
   steps: [string, string, string];
@@ -34,6 +36,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "What 1.3 Competitive is and how to get started.",
       quit: "Quit Counter-Strike.",
     },
+    webPlay: "Play from your browser if CS 1.3 is already installed. Uses Web Helper.",
     requirement: "Free to play. The launcher downloads and sets up CS 1.3 for you.",
     stepsTitle: "From download to your first 1.3 match",
     steps: [
@@ -65,6 +68,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "Apa itu 1.3 Competitive dan cara memulainya.",
       quit: "Keluar dari Counter-Strike.",
     },
+    webPlay: "Main dari browser jika CS 1.3 sudah terpasang. Memakai Web Helper.",
     requirement: "Gratis dimainkan. Launcher mengunduh dan menyiapkan CS 1.3 untukmu.",
     stepsTitle: "Dari unduhan ke pertandingan 1.3 pertama",
     steps: [
@@ -96,6 +100,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "Что такое 1.3 Competitive и как начать играть.",
       quit: "Выйти из Counter-Strike.",
     },
+    webPlay: "Играйте из браузера, если CS 1.3 уже установлена. Нужен Web Helper.",
     requirement: "Игра бесплатна. Лаунчер сам скачает и настроит CS 1.3.",
     stepsTitle: "От загрузки до первого матча 1.3",
     steps: [
@@ -127,6 +132,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "1.3 Competitive là gì và cách bắt đầu.",
       quit: "Thoát Counter-Strike.",
     },
+    webPlay: "Chơi từ trình duyệt nếu đã cài CS 1.3. Cần Web Helper.",
     requirement: "Miễn phí. Launcher tự tải và cài đặt CS 1.3 cho bạn.",
     stepsTitle: "Từ tải xuống đến trận 1.3 đầu tiên",
     steps: [
@@ -158,6 +164,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "1.3 Competitive คืออะไร และเริ่มเล่นอย่างไร",
       quit: "ออกจาก Counter-Strike",
     },
+    webPlay: "เล่นจากเบราว์เซอร์หากติดตั้ง CS 1.3 ไว้แล้ว โดยใช้ Web Helper",
     requirement: "เล่นฟรี ลันเชอร์จะดาวน์โหลดและติดตั้ง CS 1.3 ให้คุณ",
     stepsTitle: "จากดาวน์โหลดถึงแมตช์ 1.3 แรก",
     steps: [
@@ -189,6 +196,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "Ano ang 1.3 Competitive at paano magsimula.",
       quit: "Umalis sa Counter-Strike.",
     },
+    webPlay: "Maglaro sa browser kung naka-install na ang CS 1.3. Gumagamit ng Web Helper.",
     requirement: "Libre laruin. Ang launcher na ang magda-download at magse-setup ng CS 1.3.",
     stepsTitle: "Mula download hanggang unang 1.3 match",
     steps: [
@@ -220,6 +228,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "1.3 Competitive क्या है और शुरुआत कैसे करें।",
       quit: "Counter-Strike से बाहर निकलें।",
     },
+    webPlay: "CS 1.3 पहले से इंस्टॉल है तो ब्राउज़र से खेलें। Web Helper चाहिए।",
     requirement: "खेलना मुफ़्त है। लॉन्चर आपके लिए CS 1.3 डाउनलोड और सेट अप करता है।",
     stepsTitle: "डाउनलोड से पहले 1.3 मैच तक",
     steps: [
@@ -251,6 +260,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "1.3 Competitive の紹介と始め方。",
       quit: "Counter-Strike を終了します。",
     },
+    webPlay: "CS 1.3 がインストール済みならブラウザからプレイできます。Web Helper を使用します。",
     requirement: "無料プレイ。CS 1.3 のダウンロードとセットアップはランチャーが行います。",
     stepsTitle: "ダウンロードから最初の 1.3 の試合まで",
     steps: [
@@ -282,6 +292,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "O que é o 1.3 Competitive e como começar.",
       quit: "Sair do Counter-Strike.",
     },
+    webPlay: "Jogue pelo navegador se o CS 1.3 já estiver instalado. Usa o Web Helper.",
     requirement: "Grátis para jogar. O launcher baixa e configura o CS 1.3 para você.",
     stepsTitle: "Do download à primeira partida de 1.3",
     steps: [
@@ -313,6 +324,7 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
       about: "Qué es 1.3 Competitive y cómo empezar.",
       quit: "Salir de Counter-Strike.",
     },
+    webPlay: "Juega desde el navegador si ya tienes CS 1.3 instalado. Usa Web Helper.",
     requirement: "Gratis para jugar. El launcher descarga y configura CS 1.3 por ti.",
     stepsTitle: "De la descarga a tu primera partida de 1.3",
     steps: [

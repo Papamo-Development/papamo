@@ -19,6 +19,14 @@ async function pageLocale(params: SearchParams): Promise<Locale> {
   );
 }
 
+/** Macs and phones cannot run CS 1.3, so they are offered the Windows download. Android also calls itself Linux. */
+async function visitorPlatform(): Promise<"windows" | "linux" | "linuxArm" | "other"> {
+  const agent = (await headers()).get("user-agent") ?? "";
+  if (/windows nt/i.test(agent)) return "windows";
+  if (!/linux/i.test(agent) || /android/i.test(agent)) return "other";
+  return /aarch64|arm64/i.test(agent) ? "linuxArm" : "linux";
+}
+
 export async function generateMetadata({ searchParams }: { searchParams: Promise<SearchParams> }): Promise<Metadata> {
   const locale = await pageLocale(await searchParams);
   const copy = cs13Copy[locale];
@@ -59,7 +67,9 @@ export default async function Cs13CompetitivePage({ searchParams }: { searchPara
     <WonMenu
       locale={locale}
       copy={copy}
+      platform={await visitorPlatform()}
       downloads={{ windows: downloadUrl("windows"), linux: downloadUrl("linux", "x64"), linuxArm: downloadUrl("linux", "arm64") }}
+      webPlay={`https://16competitive.papamo.dev/web${partnerId ? `?partnerId=${partnerId}` : ""}`}
       details={{
         windows: site.download.windowsDetail,
         linux: `${site.download.intelAmd} · AppImage`,
