@@ -7,8 +7,8 @@ export type Cs13Copy = {
   /** Wraps the linked product name: text before and after it. */
   poweredBy: [before: string, after: string];
   intro: string;
-  downloadWindows: string;
-  otherDownloads: string;
+  /** The line beside each menu button. */
+  menu: Record<"configuration" | "play" | "watch" | "discord" | "about" | "quit", string>;
   requirement: string;
   stepsTitle: string;
   steps: [string, string, string];
@@ -26,8 +26,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 by Papamo",
     poweredBy: ["Powered by ", ""],
     intro: "Classic Counter-Strike 1.3 with matchmaking, ranked games and custom rooms. This download sets up CS 1.3 first.",
-    downloadWindows: "Download for Windows",
-    otherDownloads: "Linux and other options",
+    menu: {
+      configuration: "Change Counter-Strike's video, audio, and control settings.",
+      play: "Download the launcher and play Counter-Strike with others from around the world.",
+      watch: "Follow live matches and replays in your browser.",
+      discord: "Meet other players and organize matches.",
+      about: "What 1.3 Competitive is and how to get started.",
+      quit: "Quit Counter-Strike.",
+    },
     requirement: "Free to play. The launcher downloads and sets up CS 1.3 for you.",
     stepsTitle: "From download to your first 1.3 match",
     steps: [
@@ -51,8 +57,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 oleh Papamo",
     poweredBy: ["Didukung oleh ", ""],
     intro: "Counter-Strike 1.3 klasik dengan matchmaking, pertandingan ranked, dan room kustom. Unduhan ini menyiapkan CS 1.3 lebih dulu.",
-    downloadWindows: "Unduh untuk Windows",
-    otherDownloads: "Linux dan opsi lain",
+    menu: {
+      configuration: "Ubah pengaturan video, audio, dan kontrol Counter-Strike.",
+      play: "Unduh launcher dan main Counter-Strike bersama pemain dari seluruh dunia.",
+      watch: "Ikuti pertandingan langsung dan tayangan ulang di browser.",
+      discord: "Bertemu pemain lain dan atur pertandingan.",
+      about: "Apa itu 1.3 Competitive dan cara memulainya.",
+      quit: "Keluar dari Counter-Strike.",
+    },
     requirement: "Gratis dimainkan. Launcher mengunduh dan menyiapkan CS 1.3 untukmu.",
     stepsTitle: "Dari unduhan ke pertandingan 1.3 pertama",
     steps: [
@@ -76,8 +88,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 от Papamo",
     poweredBy: ["Работает на ", ""],
     intro: "Классическая Counter-Strike 1.3 с подбором матчей, рейтинговыми играми и своими комнатами. Эта загрузка сначала настроит CS 1.3.",
-    downloadWindows: "Скачать для Windows",
-    otherDownloads: "Linux и другие варианты",
+    menu: {
+      configuration: "Настройки видео, звука и управления Counter-Strike.",
+      play: "Скачайте лаунчер и играйте в Counter-Strike с игроками со всего мира.",
+      watch: "Смотрите матчи в эфире и записи в браузере.",
+      discord: "Знакомьтесь с игроками и собирайте матчи.",
+      about: "Что такое 1.3 Competitive и как начать играть.",
+      quit: "Выйти из Counter-Strike.",
+    },
     requirement: "Игра бесплатна. Лаунчер сам скачает и настроит CS 1.3.",
     stepsTitle: "От загрузки до первого матча 1.3",
     steps: [
@@ -101,8 +119,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 bởi Papamo",
     poweredBy: ["Vận hành bởi ", ""],
     intro: "Counter-Strike 1.3 cổ điển với ghép trận, trận xếp hạng và phòng tùy chỉnh. Bản tải này cài CS 1.3 trước.",
-    downloadWindows: "Tải cho Windows",
-    otherDownloads: "Linux và lựa chọn khác",
+    menu: {
+      configuration: "Thay đổi cài đặt hình ảnh, âm thanh và điều khiển của Counter-Strike.",
+      play: "Tải launcher và chơi Counter-Strike cùng mọi người trên khắp thế giới.",
+      watch: "Xem trận trực tiếp và xem lại ngay trên trình duyệt.",
+      discord: "Gặp gỡ người chơi khác và tổ chức trận đấu.",
+      about: "1.3 Competitive là gì và cách bắt đầu.",
+      quit: "Thoát Counter-Strike.",
+    },
     requirement: "Miễn phí. Launcher tự tải và cài đặt CS 1.3 cho bạn.",
     stepsTitle: "Từ tải xuống đến trận 1.3 đầu tiên",
     steps: [
@@ -126,8 +150,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 โดย Papamo",
     poweredBy: ["ขับเคลื่อนโดย ", ""],
     intro: "Counter-Strike 1.3 แบบคลาสสิก พร้อมระบบจับคู่ แมตช์แรงก์ และห้องกำหนดเอง ตัวดาวน์โหลดนี้จะตั้งค่า CS 1.3 ให้ก่อน",
-    downloadWindows: "ดาวน์โหลดสำหรับ Windows",
-    otherDownloads: "Linux และตัวเลือกอื่น",
+    menu: {
+      configuration: "เปลี่ยนการตั้งค่าภาพ เสียง และการควบคุมของ Counter-Strike",
+      play: "ดาวน์โหลดลันเชอร์แล้วเล่น Counter-Strike กับผู้เล่นจากทั่วโลก",
+      watch: "ดูแมตช์สดและรีเพลย์ในเบราว์เซอร์",
+      discord: "พบผู้เล่นคนอื่นและนัดแข่งกัน",
+      about: "1.3 Competitive คืออะไร และเริ่มเล่นอย่างไร",
+      quit: "ออกจาก Counter-Strike",
+    },
     requirement: "เล่นฟรี ลันเชอร์จะดาวน์โหลดและติดตั้ง CS 1.3 ให้คุณ",
     stepsTitle: "จากดาวน์โหลดถึงแมตช์ 1.3 แรก",
     steps: [
@@ -151,8 +181,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 by Papamo",
     poweredBy: ["Powered by ", ""],
     intro: "Classic Counter-Strike 1.3 na may matchmaking, ranked games at custom rooms. Itong download, CS 1.3 agad ang ise-setup.",
-    downloadWindows: "I-download para sa Windows",
-    otherDownloads: "Linux at iba pang options",
+    menu: {
+      configuration: "Baguhin ang video, audio at control settings ng Counter-Strike.",
+      play: "I-download ang launcher at makipaglaro ng Counter-Strike sa mga player sa buong mundo.",
+      watch: "Manood ng live matches at replays sa browser mo.",
+      discord: "Makilala ang ibang players at mag-organize ng matches.",
+      about: "Ano ang 1.3 Competitive at paano magsimula.",
+      quit: "Umalis sa Counter-Strike.",
+    },
     requirement: "Libre laruin. Ang launcher na ang magda-download at magse-setup ng CS 1.3.",
     stepsTitle: "Mula download hanggang unang 1.3 match",
     steps: [
@@ -176,8 +212,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Papamo का Counter-Strike 1.3",
     poweredBy: ["", " द्वारा संचालित"],
     intro: "क्लासिक Counter-Strike 1.3, मैचमेकिंग, रैंक्ड गेम और कस्टम रूम के साथ। यह डाउनलोड पहले CS 1.3 सेट करता है।",
-    downloadWindows: "Windows के लिए डाउनलोड करें",
-    otherDownloads: "Linux और अन्य विकल्प",
+    menu: {
+      configuration: "Counter-Strike की वीडियो, ऑडियो और कंट्रोल सेटिंग बदलें।",
+      play: "लॉन्चर डाउनलोड करें और दुनिया भर के खिलाड़ियों के साथ Counter-Strike खेलें।",
+      watch: "अपने ब्राउज़र में लाइव मैच और रीप्ले देखें।",
+      discord: "दूसरे खिलाड़ियों से मिलें और मैच आयोजित करें।",
+      about: "1.3 Competitive क्या है और शुरुआत कैसे करें।",
+      quit: "Counter-Strike से बाहर निकलें।",
+    },
     requirement: "खेलना मुफ़्त है। लॉन्चर आपके लिए CS 1.3 डाउनलोड और सेट अप करता है।",
     stepsTitle: "डाउनलोड से पहले 1.3 मैच तक",
     steps: [
@@ -201,8 +243,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 by Papamo",
     poweredBy: ["", " で動いています"],
     intro: "マッチメイキング、ランク戦、カスタムルームで遊べるクラシックな Counter-Strike 1.3。このダウンロードは最初に CS 1.3 をセットアップします。",
-    downloadWindows: "Windows 版をダウンロード",
-    otherDownloads: "Linux とその他の選択肢",
+    menu: {
+      configuration: "Counter-Strike の映像、音声、操作の設定を変更します。",
+      play: "ランチャーをダウンロードして、世界中のプレイヤーと Counter-Strike をプレイ。",
+      watch: "ライブの試合とリプレイをブラウザで観戦。",
+      discord: "ほかのプレイヤーと出会い、試合を企画しよう。",
+      about: "1.3 Competitive の紹介と始め方。",
+      quit: "Counter-Strike を終了します。",
+    },
     requirement: "無料プレイ。CS 1.3 のダウンロードとセットアップはランチャーが行います。",
     stepsTitle: "ダウンロードから最初の 1.3 の試合まで",
     steps: [
@@ -226,8 +274,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 da Papamo",
     poweredBy: ["Com a tecnologia do ", ""],
     intro: "O clássico Counter-Strike 1.3 com matchmaking, partidas ranqueadas e salas personalizadas. Este download prepara o CS 1.3 primeiro.",
-    downloadWindows: "Baixar para Windows",
-    otherDownloads: "Linux e outras opções",
+    menu: {
+      configuration: "Altere as configurações de vídeo, áudio e controles do Counter-Strike.",
+      play: "Baixe o launcher e jogue Counter-Strike com pessoas do mundo todo.",
+      watch: "Acompanhe partidas ao vivo e replays no navegador.",
+      discord: "Conheça outros jogadores e organize partidas.",
+      about: "O que é o 1.3 Competitive e como começar.",
+      quit: "Sair do Counter-Strike.",
+    },
     requirement: "Grátis para jogar. O launcher baixa e configura o CS 1.3 para você.",
     stepsTitle: "Do download à primeira partida de 1.3",
     steps: [
@@ -251,8 +305,14 @@ export const cs13Copy: Record<Locale, Cs13Copy> = {
     eyebrow: "Counter-Strike 1.3 de Papamo",
     poweredBy: ["Con la tecnología de ", ""],
     intro: "El clásico Counter-Strike 1.3 con emparejamiento, partidas clasificatorias y salas personalizadas. Esta descarga prepara primero CS 1.3.",
-    downloadWindows: "Descargar para Windows",
-    otherDownloads: "Linux y otras opciones",
+    menu: {
+      configuration: "Cambia la configuración de video, audio y controles de Counter-Strike.",
+      play: "Descarga el launcher y juega Counter-Strike con gente de todo el mundo.",
+      watch: "Sigue partidas en vivo y repeticiones en tu navegador.",
+      discord: "Conoce a otros jugadores y organiza partidas.",
+      about: "Qué es 1.3 Competitive y cómo empezar.",
+      quit: "Salir de Counter-Strike.",
+    },
     requirement: "Gratis para jugar. El launcher descarga y configura CS 1.3 por ti.",
     stepsTitle: "De la descarga a tu primera partida de 1.3",
     steps: [
